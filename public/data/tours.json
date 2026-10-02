@@ -1,0 +1,36 @@
+{
+  "tours": [
+    {
+      "id": "old-city", "name": "Old City Walk", "status": "live",
+      "description": "Basantapur, Indra Chowk and Asan: the streets inside the first detailed zone.",
+      "stops": [
+        { "discovery": "kasthamandap", "dwell": 6 },
+        { "discovery": "kaal-bhairav", "dwell": 6 },
+        { "discovery": "indra-chowk", "dwell": 6 },
+        { "discovery": "asan", "dwell": 6 },
+        { "discovery": "dharahara", "dwell": 7 }
+      ]
+    },
+    {
+      "id": "heritage", "name": "Heritage Kathmandu", "status": "preview",
+      "description": "Swayambhu → Basantapur → Patan → Bhaktapur",
+      "stops": [
+        { "landmark": "swayambhunath", "dwell": 6 },
+        { "landmark": "kathmandu-durbar", "dwell": 7 },
+        { "landmark": "patan-durbar", "dwell": 6 },
+        { "landmark": "bhaktapur-durbar", "dwell": 6 }
+      ]
+    },
+    {
+      "id": "sacred", "name": "Sacred Valley", "status": "preview",
+      "description": "Pashupatinath → Boudha → Gokarna → Budhanilkantha → Dakshinkali",
+      "stops": [
+        { "landmark": "pashupatinath", "dwell": 6 },
+        { "landmark": "boudhanath", "dwell": 6 },
+        { "landmark": "gokarna", "dwell": 5 },
+        { "landmark": "budhanilkantha", "dwell": 5 },
+        { "landmark": "dakshinkali", "dwell": 6 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,246 @@
+import * as THREE from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import './ui/styles.css';
+
+import { store } from './core/Store.js';
+import { loadJSON } from './core/assets.js';
+import { Quality } from './core/Quality.js';
+import { geoToThree } from './core/coords.js';
+import { U } from './world/CityMaterials.js';
+import { Environment } from './world/Environment.js';
+import { Terrain } from './world/Terrain.js';
+import { WorldStreamer } from './world/WorldStreamer.js';
+import { StreetLights } from './world/StreetLights.js';
+import { CameraRig } from './camera/CameraRig.js';
+import { LabelLayer } from './ui/LabelLayer.js';
+import { Landmarks } from './landmarks/Landmarks.js';
+import { Discovery } from './discovery/Discovery.js';
+import { ExperienceManager } from './experiences/ExperienceManager.js';
+import { Tours } from './tours/Tours.js';
+import { Traffic } from './traffic/Traffic.js';
+import { Pedestrians } from './life/Pedestrians.js';
+import { Pigeons, Aircraft, Clouds } from './life/Ambient.js';
+import { AudioSystem } from './audio/AudioSystem.js';
+import { UI } from './ui/UI.js';
+
+const $ = (s) => document.querySelector(s);
+const setProgress = (f, msg) => { $('#progress-bar').style.width = `${Math.round(f * 100)}%`; if (msg) $('#loader-status').textContent = msg; };
+
+async function boot() {
+  const canvas = $('#scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.info.autoReset = false;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.3, 30000);
+
+  setProgress(0.03, 'Reading the map…');
+  const [manifest, qualityData, landmarkData, experienceData, tourData, discoveryData, worldData] = await Promise.all([
+    loadJSON('data/zones.json'), loadJSON('data/quality.json'), loadJSON('data/landmarks.json'),
+    loadJSON('data/experiences.json'), loadJSON('data/tours.json'), loadJSON('data/discoveries.json'), loadJSON('data/world-data.json'),
+  ]);
+
+  const quality = new Quality(qualityData.profiles, renderer);
+  const env = new Environment(renderer, scene, camera, U);
+
+  setProgress(0.08, 'Raising the valley…');
+  const terrain = await new Terrain(scene).load(manifest.terrain.url);
+
+  const streamer = new WorldStreamer(scene, manifest);
+  const rig = new CameraRig(camera, canvas, terrain);
+  const labels = new LabelLayer(camera, document.body);
+  labels.setVisible(false);
+  const landmarks = new Landmarks({ data: landmarkData, terrain, labels, rig, streamer });
+  const discovery = new Discovery({ data: discoveryData, terrain, scene, labels, rig });
+  const experiences = new ExperienceManager(experienceData);
+  const tours = new Tours({ data: tourData, rig, landmarks, discovery });
+  const traffic = new Traffic(scene, terrain);
+  const pedestrians = new Pedestrians(scene, terrain);
+  const lights = new StreetLights(scene, terrain);
+  const pigeons = new Pigeons(scene, terrain);
+  const aircraft = new Aircraft(scene, terrain);
+  const clouds = new Clouds(scene);
+  const audio = new AudioSystem();
+
+  // post-processing (bloom only on desktop profiles)
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.38, 0.5, 1.8);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+
+  const applyQuality = () => {
+    const p = quality.profile;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
+    composer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
+    bloom.enabled = p.bloom;
+    env.setQuality(p); streamer.setQuality(p); traffic.setQuality(p); pedestrians.setQuality(p); pigeons.setQuality(p); clouds.setQuality(p);
+  };
+  store.on('quality', applyQuality);
+
+  // streamed zones bring their streets, lamps and crowds with them
+  const streetsCache = new Map();
+  store.on('zone:loaded', async (z) => {
+    try {
+      const s = streetsCache.get(z.id) || await loadJSON(`data/streets-${z.id}.json`);
+      streetsCache.set(z.id, s);
+      if (!z.streetsAdded) { traffic.addStreets(s); pedestrians.addWalks(s); z.streetsAdded = true; }
+      lights.addZone(z.id, s, quality.profile.streetlights);
+    } catch (e) { console.info('no street data for', z.id); }
+  });
+  store.on('zone:unloaded', (z) => lights.removeZone(z.id));
+
+  setProgress(0.15, 'Building the old city…');
+  await traffic.init(worldData, manifest.vehicles.url);
+  const core = streamer.zones.find((z) => z.id === 'kathmandu-core');
+  const coreBytes = core.bytes || 6e6;
+  const fakeTick = setInterval(() => { const cur = parseFloat($('#progress-bar').style.width) / 100; if (cur < 0.9) setProgress(cur + (0.9 - cur) * 0.04); }, 200);
+  await streamer.ensure('kathmandu-core');
+  clearInterval(fakeTick);
+  applyQuality();
+  setProgress(1, 'Welcome to the valley');
+  console.info(`[explore-kathmandu] core zone ${(coreBytes / 1e6).toFixed(1)} MB, quality ${store.get('quality')}`);
+
+  const app = {
+    renderer, scene, camera, rig, terrain, streamer, landmarks, discovery, experiences, tours, quality, audio,
+    overview: () => {
+      tours.stop();
+      const c = geoToThree(27.695, 85.335); c.y = terrain.heightAt(c.x, c.z);
+      rig.flyTo(c, { distance: 1500, elevation: 46, azimuth: 195, duration: 4 });
+    },
+    flyToZone: (z) => {
+      const [x0, y0, x1, y1] = z.bbox_blender;
+      const c = new THREE.Vector3((x0 + x1) / 2, 0, -(y0 + y1) / 2); c.y = terrain.heightAt(c.x, c.z);
+      rig.flyTo(c, { distance: Math.max(x1 - x0, y1 - y0) * 0.9, elevation: 40 });
+    },
+  };
+  const ui = new UI(app);
+  rig.onUserInput = () => { if (tours.current) tours.stop(); };
+
+  // experiences registry: densities follow the time layer; further systems register here
+  experiences.register('traffic', { enable: () => {}, disable: () => {} });
+  store.on('selected', (s) => { if (!s && store.get('phase') === 'explore') rig.autoOrbit = 0; });
+
+  // ---------------------------------------------------------------- intro
+  const basantapur = geoToThree(27.70415, 85.3066); basantapur.y = terrain.heightAt(basantapur.x, basantapur.z);
+  const introFrom = rig.poseFor(basantapur, 2600, 34, 210);
+  camera.position.copy(introFrom); rig.controls.target.copy(basantapur);
+  camera.lookAt(basantapur);
+  store.set('time', 0.31); store.set('timeTarget', 0.42);
+
+  let introT = 0; const INTRO = 11;
+  const introTo = rig.poseFor(basantapur, 90, 30, 160);
+  store.set('phase', 'intro');
+  $('#loader').classList.add('done');
+  setTimeout(() => { if (store.get('phase') === 'intro') $('#intro').hidden = false; }, 3200);
+
+  const enter = (withSound) => {
+    $('#intro').classList.add('leaving');
+    setTimeout(() => { $('#intro').hidden = true; }, 1200);
+    if (withSound) audio.setEnabled(true);
+    store.set('phase', 'explore');
+    ui.showHUD(); labels.setVisible(true);
+    rig.setEnabled(true);
+    rig.flyTo(basantapur, { distance: 46, elevation: 30, azimuth: 205, duration: 3.6 });
+  };
+  $('#enter').addEventListener('click', () => enter(true));
+  $('#enter-quiet').addEventListener('click', () => enter(false));
+
+  // deep links: ?t=0.93 (time of day), ?skipintro&d=46&el=30&az=205, ?landmark=<id>
+  const qp = new URLSearchParams(location.search);
+  if (qp.has('t')) { const tv = parseFloat(qp.get('t')); store.set('time', tv); store.set('timeTarget', tv); }
+  if (qp.has('skipintro') || qp.has('landmark')) {
+    enter(false); rig.cancelFlight();
+    rig.controls.target.copy(basantapur);
+    camera.position.copy(rig.poseFor(basantapur, +(qp.get('d') || 46), +(qp.get('el') || 30), +(qp.get('az') || 205)));
+    if (qp.has('landmark')) landmarks.select(qp.get('landmark'));
+  }
+
+  // ---------------------------------------------------------------- loop
+  const clock = new THREE.Clock();
+  let elapsed = 0, lastZone;
+  const coreRect = core.rect;
+  const loop = () => {
+    const dt = Math.min(clock.getDelta(), 0.1);
+    renderer.info.reset();
+    elapsed += dt;
+    U.uTime.value = elapsed;
+    quality.sample(dt);
+
+    // time of day eases forward toward its target (never pops)
+    const t = store.get('time'), tt = store.get('timeTarget');
+    let delta = (tt - t + 1) % 1;
+    if (delta > 0.0005) {
+      const step = Math.min(delta, dt * (0.04 + delta * 0.25));
+      store.set('time', (t + step) % 1);
+    }
+
+    if (store.get('phase') === 'intro') {
+      introT = Math.min(INTRO, introT + dt);
+      const k = introT / INTRO, e = 1 - Math.pow(1 - k, 3);
+      camera.position.lerpVectors(introFrom, introTo, e);
+      if (k >= 1) { const v = camera.position.clone().sub(basantapur).applyAxisAngle(THREE.Object3D.DEFAULT_UP, dt * 0.03); camera.position.copy(basantapur).add(v); }
+      camera.lookAt(basantapur);
+    } else {
+      rig.update(dt);
+    }
+
+    const focus = rig.controls.target;
+    const altitude = rig.altitude();
+    const e = env.update(dt, focus);
+    streamer.update(dt, focus, altitude);
+    const zone = streamer.zoneAt(focus);
+    if (zone !== lastZone) { lastZone = zone; store.emit('zone:current', zone && zone.url ? zone : { name: 'Kathmandu Valley' }); }
+
+    const dens = THREE.MathUtils.lerp(1, 0.4, e.night);
+    traffic.setDensity(dens); pedestrians.setDensity(THREE.MathUtils.lerp(1, 0.35, e.night));
+    traffic.update(dt);
+    pedestrians.update(dt, elapsed);
+    pigeons.update(dt, elapsed, 1 - e.night);
+    aircraft.update(dt);
+    clouds.update(dt, e.day);
+    discovery.update(dt, elapsed, camera.position);
+    labels.update();
+
+    const dCore = Math.hypot(Math.max(coreRect.minX - focus.x, 0, focus.x - coreRect.maxX), Math.max(coreRect.minZ - focus.z, 0, focus.z - coreRect.maxZ));
+    let templeProx = 0;
+    for (const p of discovery.points) templeProx = Math.max(templeProx, 1 - Math.min(1, p.position.distanceTo(focus) / 12));
+    audio.update(dt, { altitude, cityProx: 1 - Math.min(1, dCore / 150), templeProx, night: e.night, traffic: dens });
+
+    if (bloom.enabled) composer.render(); else renderer.render(scene, camera);
+    store.emit('frame');
+    requestAnimationFrame(loop);
+  };
+  loop();
+
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+    lights.resize();
+  });
+
+  if (qp.has('stats')) {
+    const el = document.createElement('div');
+    el.style.cssText = 'position:fixed;left:8px;top:80px;z-index:99;font:11px/1.4 monospace;color:#9f9;background:rgba(0,0,0,.6);padding:6px 8px;border-radius:6px;pointer-events:none';
+    document.body.appendChild(el);
+    let frames = 0, acc = 0;
+    const tick = () => { frames++; };
+    store.on('frame', tick);
+    setInterval(() => { const i = renderer.info; el.textContent = `${frames} fps · ${i.render.calls} calls · ${(i.render.triangles / 1e3).toFixed(0)}k tris · ${store.get('quality')}`; frames = 0; }, 1000);
+  }
+  app.traffic = traffic; app.pedestrians = pedestrians;
+  window.__ek = app; // handy for debugging in the console
+}
+
+boot().catch((e) => {
+  console.error(e);
+  $('#loader-status').textContent = 'Something went wrong while loading the valley. Please refresh.';
+});

@@ -1,0 +1,35 @@
+{
+  "_note": "Geographic chunk boundaries (WGS84 lat/lon). 1 Blender unit = 12 m, origin Maju Dega (27.70426N, 85.30617E) at (0, 1.9). 'status' tracks which zones have been exported for the web.",
+  "origin": { "lat": 27.70426, "lon": 85.30617, "y_offset": 1.9, "metres_per_unit": 12 },
+  "zones": [
+    { "id": "kathmandu-core", "name": "Kathmandu Core", "subtitle": "Basantapur · New Road · Asan · Indra Chowk",
+      "bbox": [27.694, 85.300, 27.712, 85.322], "grid": 3, "status": "exported" },
+    { "id": "thamel", "name": "Thamel", "subtitle": "Thamel · Narayanhiti · Lazimpat edge",
+      "bbox": [27.712, 85.300, 27.726, 85.322], "grid": 2, "status": "planned" },
+    { "id": "swayambhu", "name": "Swayambhu", "subtitle": "Swayambhunath hill",
+      "bbox": [27.706, 85.280, 27.722, 85.300], "grid": 2, "status": "planned" },
+    { "id": "patan", "name": "Patan", "subtitle": "Lalitpur · Patan Durbar Square",
+      "bbox": [27.660, 85.312, 27.684, 85.340], "grid": 2, "status": "planned" },
+    { "id": "pashupatinath", "name": "Pashupatinath", "subtitle": "Bagmati ghats · Gaushala",
+      "bbox": [27.700, 85.338, 27.718, 85.356], "grid": 2, "status": "planned" },
+    { "id": "boudha", "name": "Boudha", "subtitle": "Boudhanath Stupa",
+      "bbox": [27.714, 85.352, 27.730, 85.372], "grid": 2, "status": "planned" },
+    { "id": "bhaktapur", "name": "Bhaktapur", "subtitle": "Durbar Square · Taumadhi · Nyatapola",
+      "bbox": [27.664, 85.418, 27.680, 85.440], "grid": 2, "status": "planned" },
+    { "id": "budhanilkantha", "name": "Budhanilkantha", "subtitle": "Sleeping Vishnu",
+      "bbox": [27.758, 85.356, 27.772, 85.374], "grid": 1, "status": "planned" },
+    { "id": "gokarna", "name": "Gokarna", "subtitle": "Gokarna Mahadev · Bagmati",
+      "bbox": [27.732, 85.382, 27.744, 85.396], "grid": 1, "status": "planned" },
+    { "id": "dakshinkali", "name": "Dakshinkali / Pharping", "subtitle": "Southern valley rim",
+      "bbox": [27.596, 85.250, 27.616, 85.272], "grid": 1, "status": "planned" }
+  ],
+  "categories": {
+    "buildings": ["KTM_OSM_Buildings", "KTM_CityFill", "KTM_Rooftops", "WH_House", "KTM_Asan", "KTM_NewRoad", "KTM_Thamel", "KTM_Sundhara", "KTM_East", "KTM_Patan", "KTM_Outer", "KTM_Valley", "KTM_Airport"],
+    "landmarks": ["WH_Landmarks", "KTM_Landmarks2", "KTM_Landmarks3", "KTM_Dharahara", "KTM_TempleDetail", "WH_Square"],
+    "ground": ["KTM_OSM_Roads", "KTM_LocalStreets", "KTM_CityGround", "WH_Base", "KTM_Parks"],
+    "detail": ["KTM_StreetLife", "KTM_OldCityDetail", "KTM_Wires", "KTM_Greenery", "WH_Trees", "WH_Props"],
+    "_skip": ["KTM_Terrain", "KTM_MovingTraffic", "KTM_Traffic", "KTM_Routes", "KTM_Labels", "KTM_ReplacedGeneric", "WH_Env", "Collection", "KTM_Cinematic", "WH_Anim"]
+  },
+  "tri_budget": { "buildings": 700000, "landmarks": 450000, "ground": 200000, "detail": 300000 },
+  "skip_objects": ["ShopSigns_Text", "Atmos_DustyAir"]
+}
