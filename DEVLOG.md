@@ -60,3 +60,37 @@ Runtime on the default "Balanced" profile: 150 instanced vehicles, 700 pedestria
 - Coordinates marked `approximate` (Bhaktapur, Nyatapola, Budhanilkantha, Dakshinkali, TIA runway) need checking against OSM.
 - Festivals, monsoon and RUDRA are defined in data (`status: planned`) but not built yet.
 - The whole-city OSM tile rebuild in the master Blender file is still running (3/81 tiles at the time of this export). Zones should be re-exported after it finishes.
+
+## Phase 2, 2026-10-02: more of the valley
+
+### Pedestrians
+- Removed the bouncing "hop". Figures now have separate legs and arms, which swing in a vertex-shader walk cycle (one InstancedMesh, per-instance phase, gait and step rate). The step rate matches walking speed, and the gait fades out when someone stops. Turns are smoothed instead of snapping. Speeds are now 1.0–1.6 m/s.
+
+### Six new detailed zones
+| Zone | Raw | Web | Triangles (buildings · detail · landmarks · ground) |
+|---|---|---|---|
+| Thamel | 10.18 MB | 1.91 MB | 169 k · 41 k · 2 k · 7 k |
+| Swayambhu | 7.63 MB | 1.56 MB | 120 k · 53 k · 10 k · 5 k |
+| Patan | 17.66 MB | 3.35 MB | 291 k · 70 k · 20 k · 9 k |
+| Pashupatinath | 10.26 MB | 2.04 MB | 160 k · 87 k · 5 k · 6 k |
+| Boudha | 14.13 MB | 2.62 MB | 255 k · 46 k · 4 k · 6 k |
+| Bhaktapur | 10.07 MB | 2.02 MB | 150 k · 54 k · 17 k · 5 k |
+
+Budhanilkantha, Gokarna and Dakshinkali were exported too, but the Blender scene has no temple models there yet (only 4–9 k triangles of generic buildings). They are marked `needs-blender-model` and are not shipped.
+
+Street graphs for every zone are now merged from the core, ring-2 and tile OSM caches (`build_streets.py` takes several files).
+
+### Orphaned rooftop props
+Water tanks, rails, solar panels and sheds were floating over squares and stupas, where the Blender builder had removed the buildings under them. `optimize.mjs` now splits rooftop props into islands and keeps only those with a building roof directly beneath. This removed 2 k–16 k floating triangles per zone (Boudha was the worst).
+
+### Valley-wide city layer
+- `pipeline/build_city_lod.py` turns OSM footprints into oriented boxes. Heights use the same 0.42-units-per-floor rule as Blender. The output is a 1.03 MB binary covering **73,402 buildings** in 19 chunks.
+- At runtime (`world/CityLOD.js`) the boxes are drawn with one InstancedMesh per chunk, using the same window and night-light shader as the detailed buildings. A fragment discard hides them inside zones that are streamed in detail, so there is no doubled geometry or hard edge.
+- Coverage depends on the OSM tiles downloaded so far: core, ring-2 and 18 of the 81 city tiles. Overpass has been slow and timing out. A new 4-server parallel downloader (`fetch_tiles2.py`) is running on the Mac. Re-run `build_city_lod.py` as tiles arrive.
+- Mobile draws 45 % of the boxes. The altitude-based load boost is capped per profile (mobile 60, balanced 240, high 400 units).
+
+### Coordinates verified (Nominatim / OSM)
+Nyatapola, Bhaktapur Durbar Square, Dakshinkali (27.60526, 85.26349), Gokarna, Swayambhu, Boudha, Pashupati, Patan and Kathmandu Durbar Square are now `osm`. Budhanilkantha is still approximate because Nominatim had no match. The TIA runway is now centred on the OSM aerodrome on a 022° heading.
+
+### Total streamed asset size
+21 MB for all seven zones, the terrain and the city layer. Only the zones near the camera are loaded at any time.

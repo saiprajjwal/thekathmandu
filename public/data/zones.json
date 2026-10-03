@@ -29,7 +29,7 @@
     73.43
    ],
    "url": "assets/valley/kathmandu-core.glb",
-   "bytes": 5960196
+   "bytes": 5942564
   },
   {
    "id": "thamel",
@@ -46,7 +46,9 @@
     73.43,
     130.02,
     202.81
-   ]
+   ],
+   "url": "assets/valley/thamel.glb",
+   "bytes": 1907124
   },
   {
    "id": "swayambhu",
@@ -63,7 +65,9 @@
     17.98,
     -50.68,
     165.85
-   ]
+   ],
+   "url": "assets/valley/swayambhu.glb",
+   "bytes": 1561160
   },
   {
    "id": "patan",
@@ -80,7 +84,9 @@
     -407.14,
     277.86,
     -185.34
-   ]
+   ],
+   "url": "assets/valley/patan.glb",
+   "bytes": 3346052
   },
   {
    "id": "pashupatinath",
@@ -97,7 +103,9 @@
     -37.47,
     409.27,
     128.88
-   ]
+   ],
+   "url": "assets/valley/pashupatinath.glb",
+   "bytes": 2036704
   },
   {
    "id": "boudha",
@@ -114,7 +122,9 @@
     91.91,
     540.68,
     239.78
-   ]
+   ],
+   "url": "assets/valley/boudha.glb",
+   "bytes": 2616624
   },
   {
    "id": "bhaktapur",
@@ -131,7 +141,9 @@
     -370.17,
     1099.19,
     -222.3
-   ]
+   ],
+   "url": "assets/valley/bhaktapur.glb",
+   "bytes": 2016984
   },
   {
    "id": "budhanilkantha",

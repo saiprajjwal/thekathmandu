@@ -13,8 +13,16 @@ varying vec3 vWPos;
 varying vec3 vWN;
 `;
 const WORLD_VERT = /* glsl */`
-vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
-vWN = normalize(mat3(modelMatrix) * objectNormal);
+{
+  vec4 wp = vec4(transformed, 1.0);
+  vec3 wn = objectNormal;
+  #ifdef USE_INSTANCING
+    wp = instanceMatrix * wp;
+    wn = mat3(instanceMatrix) * wn;
+  #endif
+  vWPos = (modelMatrix * wp).xyz;
+  vWN = normalize(mat3(modelMatrix) * wn);
+}
 `;
 const NOISE = /* glsl */`
 float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
@@ -39,28 +47,45 @@ const header = (sh, extraFrag = '') => {
     '#include <common>\n' + COMMON_VERT + 'uniform float uTime; uniform float uNight; uniform float uDay; uniform float uWet;\n' + NOISE + extraFrag);
 };
 
-/** Building walls: dark glass windows by day, randomly lit warm windows at night. */
-export function patchBuilding(mat) {
-  patch(mat, 'bld', (sh) => {
-    header(sh);
+/** Building walls: dark glass windows by day, randomly lit warm windows at night.
+ *  opts.lod: instanced city-LOD boxes (per-instance ground height + roof colour, hidden inside detailed zones). */
+export function patchBuilding(mat, opts = {}) {
+  const lod = !!opts.lod;
+  patch(mat, lod ? 'bld-lod' : 'bld', (sh) => {
+    if (lod) {
+      sh.uniforms.uHide = opts.hide;
+      sh.uniforms.uHideCount = opts.hideCount;
+    }
+    header(sh, lod ? 'varying float vBase; varying float vRoof; uniform vec4 uHide[12]; uniform int uHideCount;\n' : '');
+    if (lod) {
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute float aBase; attribute float aRoof; varying float vBase; varying float vRoof;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBase = aBase; vRoof = aRoof;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        for (int i = 0; i < 12; i++) { if (i >= uHideCount) break; vec4 r = uHide[i];
+          if (vWPos.x > r.x && vWPos.x < r.z && vWPos.z > r.y && vWPos.z < r.w) discard; }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+        if (vWN.y > 0.6) diffuseColor.rgb = mix(vec3(0.50, 0.49, 0.46), vec3(0.50, 0.24, 0.17), vRoof) * (0.85 + 0.3 * h21(floor(vWPos.xz * 3.0)));`);
+    }
     sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', /* glsl */`
       #include <emissivemap_fragment>
       {
+        float gy = ${lod ? 'vBase' : '0.0'};
+        float ly = vWPos.y - gy;
         float wall = 1.0 - smoothstep(0.25, 0.45, abs(vWN.y));
         vec2 dirXZ = normalize(vWN.xz + 1e-5);
         float along = dot(vWPos.xz, vec2(-dirXZ.y, dirXZ.x));
         vec2 cellSize = vec2(0.36, 0.42);
-        vec2 q = vec2(along, vWPos.y - 0.12) / cellSize;
+        vec2 q = vec2(along, ly - 0.12) / cellSize;
         vec2 cell = floor(q); vec2 f = fract(q);
         float win = step(0.22, f.x) * step(f.x, 0.78) * step(0.30, f.y) * step(f.y, 0.82);
-        win *= wall * step(0.30, vWPos.y);
+        win *= wall * step(0.30, ly);
         float r = h21(cell + floor(vWPos.xz * 0.05) * 17.0);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.38 + vec3(0.02, 0.03, 0.04), win * 0.75 * uDay);
         float lit = step(0.74, r) * win;
         vec3 warm = mix(vec3(1.0, 0.62, 0.30), vec3(1.0, 0.85, 0.6), h21(cell * 3.1));
         totalEmissiveRadiance += warm * lit * uNight * (1.3 + 1.4 * h21(cell + 7.0));
-        // shopfront glow on the ground floor at night
-        float shop = wall * (1.0 - smoothstep(0.05, 0.32, vWPos.y)) * step(0.02, vWPos.y);
+        float shop = wall * (1.0 - smoothstep(0.05, 0.32, ly)) * step(0.02, ly);
         totalEmissiveRadiance += vec3(1.0, 0.7, 0.4) * shop * uNight * 0.55 * step(0.35, h21(floor(vec2(along * 1.4, 0.0))));
       }
     `);

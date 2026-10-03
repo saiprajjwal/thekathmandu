@@ -14,6 +14,7 @@ import { Environment } from './world/Environment.js';
 import { Terrain } from './world/Terrain.js';
 import { WorldStreamer } from './world/WorldStreamer.js';
 import { StreetLights } from './world/StreetLights.js';
+import { CityLOD } from './world/CityLOD.js';
 import { CameraRig } from './camera/CameraRig.js';
 import { LabelLayer } from './ui/LabelLayer.js';
 import { Landmarks } from './landmarks/Landmarks.js';
@@ -54,6 +55,8 @@ async function boot() {
   setProgress(0.08, 'Raising the valley…');
   const terrain = await new Terrain(scene).load(manifest.terrain.url);
 
+  setProgress(0.11, 'Laying out the city…');
+  const cityLod = await new CityLOD(scene, terrain).load();
   const streamer = new WorldStreamer(scene, manifest);
   const rig = new CameraRig(camera, canvas, terrain);
   const labels = new LabelLayer(camera, document.body);
@@ -82,7 +85,7 @@ async function boot() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
     composer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
     bloom.enabled = p.bloom;
-    env.setQuality(p); streamer.setQuality(p); traffic.setQuality(p); pedestrians.setQuality(p); pigeons.setQuality(p); clouds.setQuality(p);
+    env.setQuality(p); streamer.setQuality(p); cityLod.setQuality(p); traffic.setQuality(p); pedestrians.setQuality(p); pigeons.setQuality(p); clouds.setQuality(p);
   };
   store.on('quality', applyQuality);
 
@@ -96,7 +99,8 @@ async function boot() {
       lights.addZone(z.id, s, quality.profile.streetlights);
     } catch (e) { console.info('no street data for', z.id); }
   });
-  store.on('zone:unloaded', (z) => lights.removeZone(z.id));
+  store.on('zone:unloaded', (z) => { lights.removeZone(z.id); cityLod.setHidden(streamer.loadedRects()); });
+  store.on('zone:loaded', () => cityLod.setHidden(streamer.loadedRects()));
 
   setProgress(0.15, 'Building the old city…');
   await traffic.init(worldData, manifest.vehicles.url);

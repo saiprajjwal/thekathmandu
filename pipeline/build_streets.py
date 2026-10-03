@@ -1,6 +1,6 @@
 """Convert cached OpenStreetMap road ways into compact street graphs for the web traffic/pedestrian systems.
 
-  python3 pipeline/build_streets.py <osm_roads.json> <zone_id> <out.json>
+  python3 pipeline/build_streets.py <osm_roads.json[,more.json,...]> <zone_id> <out.json>
 
 Output coordinates are Blender units (x east, y north), same mapping as the Blender project.
 """
@@ -21,9 +21,17 @@ VEHICLE = {"primary": 3, "primary_link": 3, "secondary": 3, "tertiary": 2, "uncl
 WALK = {"pedestrian": 3, "living_street": 3, "footway": 2, "residential": 2, "steps": 1, "service": 1, "path": 1, "tertiary": 1}
 
 roads, walks = [], []
-for e in json.load(open(src))["elements"]:
-    if e.get("type") != "way" or "geometry" not in e:
+seen = set()
+elements = []
+for f in src.split(","):
+    try:
+        elements += json.load(open(f))["elements"]
+    except (OSError, ValueError):
+        pass
+for e in elements:
+    if e.get("type") != "way" or "geometry" not in e or e.get("id") in seen:
         continue
+    seen.add(e.get("id"))
     hw = e.get("tags", {}).get("highway")
     pts = [g for g in e["geometry"] if la0 <= g["lat"] <= la1 and lo0 <= g["lon"] <= lo1]
     if len(pts) < 2:

@@ -59,10 +59,10 @@ export class Pigeons {
 }
 
 export class Aircraft {
-  // Approximate ends of TIA runway 02/20 (to be refined with surveyed coordinates).
+  // TIA runway 02/20: centred on the OSM aerodrome position, 3,350 m long on a 022° heading (approximate).
   constructor(scene, terrain) {
     this.scene = scene;
-    const a = geoToThree(27.6833, 85.3531), b = geoToThree(27.7104, 85.3654);
+    const a = geoToThree(27.6799, 85.3518), b = geoToThree(27.7079, 85.3646);
     a.y = terrain.heightAt(a.x, a.z) + 0.05; b.y = terrain.heightAt(b.x, b.z) + 0.05;
     this.a = a; this.b = b;
     const dir = b.clone().sub(a); const len = dir.length(); dir.normalize();

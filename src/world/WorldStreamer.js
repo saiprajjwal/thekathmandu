@@ -17,7 +17,7 @@ export class WorldStreamer {
     this.timer = 0;
   }
 
-  setQuality(p) { this.loadRadius = p.loadRadius; this.unloadRadius = p.unloadRadius; }
+  setQuality(p) { this.loadRadius = p.loadRadius; this.unloadRadius = p.unloadRadius; this.boostMax = p.altitudeBoost ?? 400; }
 
   dist(rect, p) {
     const dx = Math.max(rect.minX - p.x, 0, p.x - rect.maxX);
@@ -35,7 +35,7 @@ export class WorldStreamer {
     if (this.timer > 0) return;
     this.timer = 0.5;
     this.pred.copy(focus).addScaledVector(this.vel, 2.5);
-    const boost = Math.min(height * 0.6, 400);
+    const boost = Math.min(height * 0.6, this.boostMax ?? 400);
     for (const z of this.zones) {
       if (!z.url) continue;
       const d = Math.min(this.dist(z.rect, focus), this.dist(z.rect, this.pred));
@@ -81,6 +81,8 @@ export class WorldStreamer {
     if (z && z.url && z.state === 'idle') await this.load(z);
     return z;
   }
+
+  loadedRects() { return this.zones.filter((z) => z.state === 'loaded').map((z) => z.rect); }
 
   loadedMeshes(category) {
     const out = [];

@@ -14,13 +14,46 @@ const SQUARES = [
   [27.70610, 85.31520, 3.0], // Ratna Park
 ];
 
+// Figure parts are tagged (aPart) so the vertex shader can swing legs and arms around hip/shoulder.
+// 0 = torso/head, 1 = left leg, 2 = right leg, 3 = left arm, 4 = right arm.
+const HIP = 0.088, SHOULDER = 0.162;
 function personGeometry() {
-  const legs = new THREE.CylinderGeometry(0.022, 0.026, 0.085, 5).translate(0, 0.0425, 0);
-  const body = new THREE.CylinderGeometry(0.026, 0.03, 0.085, 6).translate(0, 0.125, 0);
-  const head = new THREE.SphereGeometry(0.021, 6, 4).translate(0, 0.19, 0);
-  const tone = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
-  // vertex colour = multiplier: legs dark, body = instance colour, head = skin
-  return mergeGeometries([tone(legs, [0.35, 0.33, 0.32]), tone(body, [1, 1, 1]), tone(head, [0.62, 0.45, 0.33])]).scale(1.15, 1.15, 1.15);
+  const tag = (g, c, part) => {
+    const n = g.attributes.position.count, a = new Float32Array(n * 3), pa = new Float32Array(n).fill(part);
+    for (let i = 0; i < n; i++) a.set(c, i * 3);
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+    g.setAttribute('aPart', new THREE.BufferAttribute(pa, 1));
+    return g.toNonIndexed ? g : g;
+  };
+  const trouser = [0.3, 0.29, 0.28], skin = [0.62, 0.45, 0.33];
+  const legL = new THREE.CylinderGeometry(0.011, 0.009, HIP, 5).translate(-0.012, HIP / 2, 0);
+  const legR = new THREE.CylinderGeometry(0.011, 0.009, HIP, 5).translate(0.012, HIP / 2, 0);
+  const body = new THREE.CylinderGeometry(0.022, 0.026, 0.082, 7).translate(0, HIP + 0.04, 0);
+  const head = new THREE.SphereGeometry(0.018, 7, 5).translate(0, 0.192, 0);
+  const armL = new THREE.CylinderGeometry(0.007, 0.006, 0.07, 4).translate(-0.03, SHOULDER - 0.035, 0);
+  const armR = new THREE.CylinderGeometry(0.007, 0.006, 0.07, 4).translate(0.03, SHOULDER - 0.035, 0);
+  const parts = [tag(legL, trouser, 1), tag(legR, trouser, 2), tag(body, [1, 1, 1], 0), tag(head, skin, 0), tag(armL, [0.92, 0.92, 0.92], 3), tag(armR, [0.92, 0.92, 0.92], 4)];
+  return mergeGeometries(parts.map((g) => g.index ? g.toNonIndexed() : g)).scale(1.15, 1.15, 1.15);
+}
+
+function walkMaterial(uTime) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = uTime;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>
+        uniform float uTime; attribute float aPart; attribute float aPhase; attribute float aGait; attribute float aRate;
+        vec3 swingX(vec3 p, float pivot, float a){ p.y -= pivot; float c = cos(a), s = sin(a); p = vec3(p.x, c*p.y - s*p.z, s*p.y + c*p.z); p.y += pivot; return p; }`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        float cyc = uTime * aRate + aPhase;
+        float sw = sin(cyc) * 0.55 * aGait;
+        if (aPart > 0.5 && aPart < 1.5) transformed = swingX(transformed, ${(HIP * 1.15).toFixed(4)}, sw);
+        else if (aPart > 1.5 && aPart < 2.5) transformed = swingX(transformed, ${(HIP * 1.15).toFixed(4)}, -sw);
+        else if (aPart > 2.5 && aPart < 3.5) transformed = swingX(transformed, ${(SHOULDER * 1.15).toFixed(4)}, -sw * 0.8);
+        else if (aPart > 3.5) transformed = swingX(transformed, ${(SHOULDER * 1.15).toFixed(4)}, sw * 0.8);
+        transformed.y += abs(cos(cyc)) * 0.0035 * aGait;`);
+  };
+  return m;
 }
 
 export class Pedestrians {
@@ -28,7 +61,7 @@ export class Pedestrians {
     this.scene = scene; this.terrain = terrain;
     this.walks = []; this.people = []; this.max = 600; this.density = 1;
     this.geo = personGeometry();
-    this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
+    this.mat = walkMaterial(this.uTime = { value: 0 });
     this.m = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.p = new THREE.Vector3(); this.d = new THREE.Vector3();
     this.up = new THREE.Vector3(0, 1, 0); this.one = new THREE.Vector3(1, 1, 1);
   }
@@ -51,6 +84,11 @@ export class Pedestrians {
     if (!this.walks.length) return;
     if (this.mesh) { this.scene.remove(this.mesh); this.mesh.dispose(); }
     const n = this.max;
+    this.geo = personGeometry();
+    this.aPhase = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
+    this.aGait = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
+    this.aRate = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
+    this.geo.setAttribute('aPhase', this.aPhase); this.geo.setAttribute('aGait', this.aGait); this.geo.setAttribute('aRate', this.aRate);
     this.mesh = new THREE.InstancedMesh(this.geo, this.mat, n);
     this.mesh.frustumCulled = false; this.mesh.castShadow = false;
     const total = this.walks.reduce((a, w) => a + w.len * w.w, 0);
@@ -58,7 +96,7 @@ export class Pedestrians {
     this.people = [];
     for (let i = 0; i < n; i++) {
       const linger = i % 3 === 0;
-      const per = { linger, phase: Math.random() * 10, speed: THREE.MathUtils.randFloat(0.12, 0.22), off: THREE.MathUtils.randFloatSpread(0.5), order: Math.random() };
+      const per = { linger, phase: Math.random() * 10, speed: THREE.MathUtils.randFloat(0.08, 0.13), gait: 0, off: THREE.MathUtils.randFloatSpread(0.5), order: Math.random() };
       if (linger) {
         const sq = this.squares[(Math.random() * this.squares.length) | 0];
         per.sq = sq; per.pos = sq.c.clone().add(new THREE.Vector3(THREE.MathUtils.randFloatSpread(sq.r * 2), 0, THREE.MathUtils.randFloatSpread(sq.r * 2)));
@@ -70,6 +108,8 @@ export class Pedestrians {
       }
       col.set(CLOTH[(Math.random() * CLOTH.length) | 0]);
       this.mesh.setColorAt(i, col);
+      this.aPhase.setX(i, per.phase);
+      this.aRate.setX(i, Math.PI * 2 * 0.95 * (per.speed / 0.105));
       this.people.push(per);
     }
     this.mesh.instanceColor.needsUpdate = true;
@@ -101,12 +141,17 @@ export class Pedestrians {
         this.p.x += -this.d.z * per.off; this.p.z += this.d.x * per.off;
         per.face = Math.atan2(this.d.x, this.d.z);
       }
-      const bob = moving ? Math.abs(Math.sin(t * 9 + per.phase)) * 0.012 : 0;
-      this.p.y += bob;
-      this.q.setFromAxisAngle(this.up, per.face || 0);
+      per.gait += ((moving ? 1 : 0) - per.gait) * Math.min(1, dt * 5);
+      this.aGait.setX(i, per.gait);
+      const target = per.face || 0;
+      let df = target - (per.yaw ?? target); df = Math.atan2(Math.sin(df), Math.cos(df));
+      per.yaw = (per.yaw ?? target) + df * Math.min(1, dt * 6);
+      this.q.setFromAxisAngle(this.up, per.yaw);
       this.m.compose(this.p, this.q, this.one);
       this.mesh.setMatrixAt(i, this.m);
     }
     this.mesh.instanceMatrix.needsUpdate = true;
+    this.aGait.needsUpdate = true;
+    this.uTime.value = t;
   }
 }

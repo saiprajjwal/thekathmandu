@@ -1,14 +1,20 @@
 {
-  "_note": "Structured landmark content. Facts are kept short and conservative; every entry lists sources and a 'verified' flag so content can be reviewed and edited independently of the code. coord_confidence: 'osm' (taken from OpenStreetMap / project SITES table), 'wikipedia', or 'approximate' (needs checking).",
+  "_note": "Structured landmark content. Facts are kept short and conservative; every entry lists sources and a 'verified' flag so content can be reviewed and edited independently of the code. coord_confidence: 'osm' (taken from OpenStreetMap / project SITES table), 'wikipedia', or 'approximate' (needs checking). Coordinates re-checked against OpenStreetMap (Nominatim) on 2026-10-02; Budhanilkantha still approximate.",
   "landmarks": [
     {
       "id": "kathmandu-durbar",
       "name": "Kathmandu Durbar Square",
       "local_name": "हनुमानढोका दरबार क्षेत्र",
       "subtitle": "Basantapur · Hanuman Dhoka",
-      "lat": 27.70440, "lon": 85.30690, "coord_confidence": "osm",
+      "lat": 27.70429,
+      "lon": 85.30656,
+      "coord_confidence": "osm",
       "zone": "kathmandu-core",
-      "camera": { "distance": 34, "elevation": 32, "azimuth": 200 },
+      "camera": {
+        "distance": 34,
+        "elevation": 32,
+        "azimuth": 200
+      },
       "summary": "The old royal palace square of Kathmandu, with temples, courtyards and the Hanuman Dhoka palace complex at the heart of the old city.",
       "facts": [
         "Part of the Kathmandu Valley UNESCO World Heritage Site, inscribed in 1979.",
@@ -16,7 +22,10 @@
         "Several monuments were damaged in the April 2015 Gorkha earthquake and have been undergoing reconstruction."
       ],
       "image": null,
-      "sources": ["https://whc.unesco.org/en/list/121/", "https://en.wikipedia.org/wiki/Kathmandu_Durbar_Square"],
+      "sources": [
+        "https://whc.unesco.org/en/list/121/",
+        "https://en.wikipedia.org/wiki/Kathmandu_Durbar_Square"
+      ],
       "verified": false
     },
     {
@@ -24,9 +33,15 @@
       "name": "Swayambhunath",
       "local_name": "स्वयम्भूनाथ",
       "subtitle": "The hilltop stupa",
-      "lat": 27.71490, "lon": 85.29040, "coord_confidence": "osm",
+      "lat": 27.71494,
+      "lon": 85.29039,
+      "coord_confidence": "osm",
       "zone": "swayambhu",
-      "camera": { "distance": 40, "elevation": 30, "azimuth": 120 },
+      "camera": {
+        "distance": 40,
+        "elevation": 30,
+        "azimuth": 120
+      },
       "summary": "An ancient Buddhist stupa crowning a hill on the western edge of Kathmandu, revered by Buddhists and Hindus alike.",
       "facts": [
         "Part of the Kathmandu Valley UNESCO World Heritage Site.",
@@ -34,7 +49,10 @@
         "The stupa's harmika is painted with the eyes of the Buddha looking in four directions."
       ],
       "image": null,
-      "sources": ["https://whc.unesco.org/en/list/121/", "https://en.wikipedia.org/wiki/Swayambhunath"],
+      "sources": [
+        "https://whc.unesco.org/en/list/121/",
+        "https://en.wikipedia.org/wiki/Swayambhunath"
+      ],
       "verified": false
     },
     {
@@ -42,9 +60,15 @@
       "name": "Boudhanath",
       "local_name": "बौद्धनाथ",
       "subtitle": "The great stupa",
-      "lat": 27.72150, "lon": 85.36200, "coord_confidence": "osm",
+      "lat": 27.72139,
+      "lon": 85.36204,
+      "coord_confidence": "osm",
       "zone": "boudha",
-      "camera": { "distance": 40, "elevation": 34, "azimuth": 210 },
+      "camera": {
+        "distance": 40,
+        "elevation": 34,
+        "azimuth": 210
+      },
       "summary": "One of the largest spherical stupas in the world and a major centre of Tibetan Buddhism in Nepal.",
       "facts": [
         "Part of the Kathmandu Valley UNESCO World Heritage Site.",
@@ -52,7 +76,10 @@
         "The surrounding area is home to many Tibetan Buddhist monasteries (gompas)."
       ],
       "image": null,
-      "sources": ["https://whc.unesco.org/en/list/121/", "https://en.wikipedia.org/wiki/Boudhanath"],
+      "sources": [
+        "https://whc.unesco.org/en/list/121/",
+        "https://en.wikipedia.org/wiki/Boudhanath"
+      ],
       "verified": false
     },
     {
@@ -60,9 +87,15 @@
       "name": "Pashupatinath",
       "local_name": "पशुपतिनाथ",
       "subtitle": "On the banks of the Bagmati",
-      "lat": 27.71050, "lon": 85.34870, "coord_confidence": "osm",
+      "lat": 27.71046,
+      "lon": 85.34867,
+      "coord_confidence": "osm",
       "zone": "pashupatinath",
-      "camera": { "distance": 38, "elevation": 30, "azimuth": 250 },
+      "camera": {
+        "distance": 38,
+        "elevation": 30,
+        "azimuth": 250
+      },
       "summary": "One of the most sacred Hindu temples dedicated to Shiva as Pashupati, set along the Bagmati River.",
       "facts": [
         "Part of the Kathmandu Valley UNESCO World Heritage Site.",
@@ -70,7 +103,10 @@
         "The main temple is a two-tiered pagoda with gilded roofs."
       ],
       "image": null,
-      "sources": ["https://whc.unesco.org/en/list/121/", "https://en.wikipedia.org/wiki/Pashupatinath_Temple"],
+      "sources": [
+        "https://whc.unesco.org/en/list/121/",
+        "https://en.wikipedia.org/wiki/Pashupatinath_Temple"
+      ],
       "verified": false
     },
     {
@@ -78,9 +114,15 @@
       "name": "Patan Durbar Square",
       "local_name": "पाटन दरबार क्षेत्र",
       "subtitle": "Lalitpur",
-      "lat": 27.67280, "lon": 85.32530, "coord_confidence": "osm",
+      "lat": 27.67345,
+      "lon": 85.32504,
+      "coord_confidence": "osm",
       "zone": "patan",
-      "camera": { "distance": 36, "elevation": 32, "azimuth": 180 },
+      "camera": {
+        "distance": 36,
+        "elevation": 32,
+        "azimuth": 180
+      },
       "summary": "The royal square of Lalitpur, famous for its Newar architecture, stone temples and the palace of the Malla kings.",
       "facts": [
         "Part of the Kathmandu Valley UNESCO World Heritage Site.",
@@ -88,7 +130,10 @@
         "Part of the old palace now houses the Patan Museum."
       ],
       "image": null,
-      "sources": ["https://whc.unesco.org/en/list/121/", "https://en.wikipedia.org/wiki/Patan_Durbar_Square"],
+      "sources": [
+        "https://whc.unesco.org/en/list/121/",
+        "https://en.wikipedia.org/wiki/Patan_Durbar_Square"
+      ],
       "verified": false
     },
     {
@@ -96,9 +141,15 @@
       "name": "Bhaktapur Durbar Square",
       "local_name": "भक्तपुर दरबार क्षेत्र",
       "subtitle": "Bhaktapur",
-      "lat": 27.67220, "lon": 85.42810, "coord_confidence": "approximate",
+      "lat": 27.67208,
+      "lon": 85.42813,
+      "coord_confidence": "osm",
       "zone": "bhaktapur",
-      "camera": { "distance": 36, "elevation": 30, "azimuth": 190 },
+      "camera": {
+        "distance": 36,
+        "elevation": 30,
+        "azimuth": 190
+      },
       "summary": "The palace square of Bhaktapur, home to the Palace of 55 Windows and the gilded Golden Gate.",
       "facts": [
         "Part of the Kathmandu Valley UNESCO World Heritage Site.",
@@ -106,7 +157,10 @@
         "Bhaktapur is renowned for its pottery, woodcarving and juju dhau (king curd)."
       ],
       "image": null,
-      "sources": ["https://whc.unesco.org/en/list/121/", "https://en.wikipedia.org/wiki/Bhaktapur_Durbar_Square"],
+      "sources": [
+        "https://whc.unesco.org/en/list/121/",
+        "https://en.wikipedia.org/wiki/Bhaktapur_Durbar_Square"
+      ],
       "verified": false
     },
     {
@@ -114,9 +168,15 @@
       "name": "Nyatapola",
       "local_name": "न्यातपोल",
       "subtitle": "Taumadhi Square, Bhaktapur",
-      "lat": 27.67130, "lon": 85.42940, "coord_confidence": "approximate",
+      "lat": 27.67141,
+      "lon": 85.42937,
+      "coord_confidence": "osm",
       "zone": "bhaktapur",
-      "camera": { "distance": 26, "elevation": 26, "azimuth": 200 },
+      "camera": {
+        "distance": 26,
+        "elevation": 26,
+        "azimuth": 200
+      },
       "summary": "A five-tiered pagoda temple in Bhaktapur's Taumadhi Square, the tallest temple in Nepal.",
       "facts": [
         "Commissioned by King Bhupatindra Malla and built between 1701 and 1702.",
@@ -124,7 +184,9 @@
         "It survived the 1934 Nepal–Bihar earthquake and the 2015 Gorkha earthquake."
       ],
       "image": null,
-      "sources": ["https://en.wikipedia.org/wiki/Nyatapola"],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Nyatapola"
+      ],
       "verified": false
     },
     {
@@ -132,9 +194,15 @@
       "name": "Budhanilkantha",
       "local_name": "बूढानीलकण्ठ",
       "subtitle": "The sleeping Vishnu",
-      "lat": 27.76530, "lon": 85.36500, "coord_confidence": "approximate",
+      "lat": 27.7653,
+      "lon": 85.365,
+      "coord_confidence": "approximate",
       "zone": "budhanilkantha",
-      "camera": { "distance": 24, "elevation": 34, "azimuth": 180 },
+      "camera": {
+        "distance": 24,
+        "elevation": 34,
+        "azimuth": 180
+      },
       "summary": "An open-air Hindu shrine at the foot of Shivapuri hill where a large stone image of Vishnu reclines on a bed of serpents in a pool of water.",
       "facts": [
         "The reclining statue is carved from a single block of black basalt.",
@@ -142,7 +210,9 @@
         "It is believed to be more than 1,400 years old."
       ],
       "image": null,
-      "sources": ["https://en.wikipedia.org/wiki/Budhanilkantha_Temple"],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Budhanilkantha_Temple"
+      ],
       "verified": false
     },
     {
@@ -150,9 +220,15 @@
       "name": "Gokarna Mahadev",
       "local_name": "गोकर्णेश्वर महादेव",
       "subtitle": "Gokarna, on the Bagmati",
-      "lat": 27.73944, "lon": 85.38778, "coord_confidence": "wikipedia",
+      "lat": 27.73934,
+      "lon": 85.38783,
+      "coord_confidence": "osm",
       "zone": "gokarna",
-      "camera": { "distance": 26, "elevation": 30, "azimuth": 220 },
+      "camera": {
+        "distance": 26,
+        "elevation": 30,
+        "azimuth": 220
+      },
       "summary": "A temple of Shiva near Gokarna village, north-east of Boudha, known for the many stone sculptures of deities gathered around it.",
       "facts": [
         "The sanctum holds an important Shiva lingam.",
@@ -160,7 +236,9 @@
         "It stands beside the Bagmati River."
       ],
       "image": null,
-      "sources": ["https://en.wikipedia.org/wiki/Gokarna_Mahadev_Temple"],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Gokarna_Mahadev_Temple"
+      ],
       "verified": false
     },
     {
@@ -168,9 +246,15 @@
       "name": "Dakshinkali",
       "local_name": "दक्षिणकाली",
       "subtitle": "Near Pharping, southern valley",
-      "lat": 27.60450, "lon": 85.26200, "coord_confidence": "approximate",
+      "lat": 27.60526,
+      "lon": 85.26349,
+      "coord_confidence": "osm",
       "zone": "dakshinkali",
-      "camera": { "distance": 30, "elevation": 32, "azimuth": 160 },
+      "camera": {
+        "distance": 30,
+        "elevation": 32,
+        "azimuth": 160
+      },
       "summary": "A temple of the goddess Kali in a forested gorge near Pharping, in the southern part of the Kathmandu Valley.",
       "facts": [
         "Dedicated to Dakshinakali, a form of the goddess Kali.",
@@ -178,7 +262,9 @@
         "It is a popular pilgrimage and hiking destination from Kathmandu."
       ],
       "image": null,
-      "sources": ["https://en.wikipedia.org/wiki/Dakshinkali_Temple"],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dakshinkali_Temple"
+      ],
       "verified": false
     }
   ]
