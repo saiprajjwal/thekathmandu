@@ -19,7 +19,7 @@ export function loadGLB(path, onProgress) {
 }
 
 export async function loadJSON(path) {
-  const r = await fetch((import.meta.env.BASE_URL || '/') + path.replace(/^\//, ''));
+  const r = await fetch((import.meta.env.BASE_URL || '/') + path.replace(/^\//, ''), { cache: 'no-cache' });
   if (!r.ok) throw new Error(`${path}: ${r.status}`);
   return r.json();
 }
