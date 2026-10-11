@@ -214,7 +214,8 @@ async function boot() {
     const dens = THREE.MathUtils.lerp(1, 0.4, e.night) * (1 - 0.25 * wl);
     traffic.setDensity(dens); pedestrians.setDensity(THREE.MathUtils.lerp(1, 0.35, e.night) * (1 - 0.55 * wl));
     traffic.update(dt);
-    pedestrians.update(dt, elapsed);
+    pedestrians.setFocus(focus);
+    pedestrians.update(dt, elapsed, camera);
     pigeons.update(dt, elapsed, (1 - e.night) * (1 - wl));
     aircraft.update(dt);
     clouds.update(dt, e.day * (1 - 0.6 * wl), 0.2 + 0.6 * wl);
