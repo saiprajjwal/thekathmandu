@@ -115,13 +115,12 @@
       "layer": "festival",
       "label": "Dashain",
       "icon": "◆",
-      "status": "planned",
-      "description": "Kites over the rooftops, bamboo swings (linge ping) in open fields, busy markets and families travelling home.",
+      "status": "live",
+      "description": "Kites over the rooftops, tall bamboo swings (linge ping) in Tundikhel, Jawalakhel and Bhaktapur, busy bazaars in Asan, Indra Chowk and New Road, and the goat market by Tundikhel.",
       "activates": [
         "kites",
         "pings",
-        "marketCrowds",
-        "travel"
+        "marketCrowds"
       ],
       "research": [
         "https://en.wikipedia.org/wiki/Dashain"
@@ -129,7 +128,10 @@
       "audio": [
         "city",
         "crowd"
-      ]
+      ],
+      "params": {
+        "time": 0.56
+      }
     },
     {
       "id": "tihar",

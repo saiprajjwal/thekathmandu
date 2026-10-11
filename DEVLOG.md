@@ -114,3 +114,15 @@ New collection `KTM_Temples3` in the master scene. The earlier placeholder piece
 | Dakshinkali | 0.14 MB |
 
 All ten landmarks now have a detailed zone, and all three tours are live.
+
+## Phase 3b, 2026-10-11: Dashain + crowd fixes
+
+- **Jumping people:** the prayer-flag vertex flutter was being applied to the `Cloth*` materials, which are the clothes of the Blender-modelled people and bike riders, so their bodies bobbed. Flutter now applies to `Knit_Flag*` only. This was verified on the live site.
+- **Crowds:** nine Nepali figure types (daura-suruwal with dhaka topi, Newar men in black topi, sari, haku patasi, kurta-suruwal, modern clothes, monks near the stupas, porters with doko). Walkers continue along the footway graph, and the crowd pool follows the camera instead of being rebuilt on every zone load.
+- **Dashain** (`src/festivals/Dashain.js`, experience `dashain`, `?festival=dashain`):
+  - Kites flown from roof terraces around the camera, on strings and swaying (80 on mobile, 200 on desktop).
+  - Linge ping bamboo swings with a swinging rider, at Tundikhel (2), Jawalakhel and Bhaktapur.
+  - Bazaar stalls lining the footways of Asan, Indra Chowk, New Road and Khichapokhari (260 stalls).
+  - A goat market by Tundikhel.
+  - Part of the crowd gathers at the bazaars, swings and goat market.
+  - Everything eases in and out, and is removed when the festival is switched off.

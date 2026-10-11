@@ -26,6 +26,7 @@ import { Pedestrians } from './life/Pedestrians.js';
 import { Pigeons, Aircraft, Clouds } from './life/Ambient.js';
 import { AudioSystem } from './audio/AudioSystem.js';
 import { Weather } from './weather/Weather.js';
+import { Dashain } from './festivals/Dashain.js';
 import { UI } from './ui/UI.js';
 
 const $ = (s) => document.querySelector(s);
@@ -75,6 +76,7 @@ async function boot() {
   const clouds = new Clouds(scene);
   const audio = new AudioSystem();
   const weather = new Weather(scene, camera, env, audio);
+  const dashain = new Dashain({ scene, terrain, pedestrians });
 
   // post-processing (bloom only on desktop profiles)
   const composer = new EffectComposer(renderer);
@@ -88,7 +90,7 @@ async function boot() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
     composer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
     bloom.enabled = p.bloom;
-    env.setQuality(p); streamer.setQuality(p); cityLod.setQuality(p); traffic.setQuality(p); pedestrians.setQuality(p); pigeons.setQuality(p); clouds.setQuality(p); weather.setQuality(p);
+    env.setQuality(p); streamer.setQuality(p); cityLod.setQuality(p); traffic.setQuality(p); pedestrians.setQuality(p); pigeons.setQuality(p); clouds.setQuality(p); weather.setQuality(p); dashain.setQuality(p);
   };
   store.on('quality', applyQuality);
 
@@ -135,6 +137,7 @@ async function boot() {
   // experiences registry: densities follow the time layer; further systems register here
   experiences.register('traffic', { enable: () => {}, disable: () => {} });
   experiences.register('rain', { enable: (p) => weather.enable(p), disable: () => weather.disable() });
+  for (const name of ['kites', 'pings', 'marketCrowds']) experiences.register(name, { enable: () => dashain.enable(), disable: () => dashain.disable() });
   store.on('selected', (s) => { if (!s && store.get('phase') === 'explore') rig.autoOrbit = 0; });
 
   // ---------------------------------------------------------------- intro
@@ -165,6 +168,7 @@ async function boot() {
   // deep links: ?t=0.93 (time of day), ?skipintro&d=46&el=30&az=205, ?landmark=<id>
   const qp = new URLSearchParams(location.search);
   if (qp.get('weather') === 'monsoon') experiences.activate('monsoon');
+  if (qp.has('festival')) experiences.activate(qp.get('festival'));
   if (qp.has('t')) { const tv = parseFloat(qp.get('t')); store.set('time', tv); store.set('timeTarget', tv); }
   if (qp.has('skipintro') || qp.has('landmark')) {
     enter(false); rig.cancelFlight();
@@ -210,6 +214,7 @@ async function boot() {
     if (zone !== lastZone) { lastZone = zone; store.emit('zone:current', zone && zone.url ? zone : { name: 'Kathmandu Valley' }); }
 
     weather.update(dt, focus, altitude, e.night);
+    dashain.update(dt, elapsed, focus);
     const wl = weather.level;
     const dens = THREE.MathUtils.lerp(1, 0.4, e.night) * (1 - 0.25 * wl);
     traffic.setDensity(dens); pedestrians.setDensity(THREE.MathUtils.lerp(1, 0.35, e.night) * (1 - 0.55 * wl));
@@ -248,7 +253,7 @@ async function boot() {
     store.on('frame', tick);
     setInterval(() => { const i = renderer.info; el.textContent = `${frames} fps · ${i.render.calls} calls · ${(i.render.triangles / 1e3).toFixed(0)}k tris · ${store.get('quality')}`; frames = 0; }, 1000);
   }
-  app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather;
+  app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather; app.dashain = dashain;
   window.__ek = app; // handy for debugging in the console
 }
 
