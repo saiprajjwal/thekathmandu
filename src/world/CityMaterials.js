@@ -147,10 +147,12 @@ export function patchFlag(mat) {
       .replace('#include <common>', '#include <common>\nuniform float uTime;')
       .replace('#include <begin_vertex>', /* glsl */`
         #include <begin_vertex>
+        // zone meshes are quantized: local units are scaled by the node transform, so the
+        // flutter offset is defined in world units and converted back into local space
         vec4 wp0 = modelMatrix * vec4(position, 1.0);
         float ph = wp0.x * 3.1 + wp0.z * 2.3;
-        transformed.y += sin(uTime * 5.0 + ph) * 0.012;
-        transformed.x += sin(uTime * 3.7 + ph * 1.3) * 0.008;
+        vec3 wDisp = vec3(sin(uTime * 3.7 + ph * 1.3) * 0.006, sin(uTime * 5.0 + ph) * 0.008, 0.0);
+        transformed += inverse(mat3(modelMatrix)) * wDisp;
       `);
   });
 }
