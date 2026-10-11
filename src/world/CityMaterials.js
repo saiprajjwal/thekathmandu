@@ -225,7 +225,7 @@ export function prepareZoneMaterials(root) {
       const n = m.name || '';
       if (/Lamp_Glow|Glow|Fountain_Jet/.test(n)) patchNightGlow(m, 4);
       else if (/Glass_Window/.test(n)) patchNightGlow(m, 1.5);
-      else if (/Flag|Tarp|Cloth/.test(n) && cat === 'detail') patchFlag(m);
+      else if (/Knit_Flag/.test(n)) patchFlag(m); // prayer flags only (Cloth* is people's clothing)
       else if (cat === 'buildings' && !/Roof|Solar|Rail|WaterTank|Steel/.test(n)) patchBuilding(m);
       else if (cat === 'landmarks' && !/Water|Asphalt|Sidewalk|Grass|Pave|Floor/.test(n)) patchLandmark(m);
       else if (cat === 'ground' || /Asphalt|Pave|Sidewalk|Street|Floor/.test(n)) patchGround(m);
