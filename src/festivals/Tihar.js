@@ -30,7 +30,7 @@ const POINT_VERT = /* glsl */`
     float flick = 0.75 + 0.25 * sin(uTime * 13.0 + aPhase * 40.0) * sin(uTime * 7.3 + aPhase * 17.0);
     vB = aMode < 0.5 ? tw : (aMode < 1.5 ? mix(0.35, 1.0, chase) : flick);
     vColor = aColor;
-    gl_PointSize = clamp(uScale * uSize / -mv.z, 1.0, 18.0);
+    gl_PointSize = clamp(uScale * uSize / -mv.z, 1.0, 28.0);
   }`;
 const POINT_FRAG = /* glsl */`
   uniform float uNight; uniform float uLevel;
@@ -67,7 +67,7 @@ export class Tihar {
 
   pointsMaterial(size) {
     const m = new THREE.ShaderMaterial({
-      uniforms: { uTime: U.uTime, uNight: U.uNight, uLevel: this.uLevel, uScale: { value: innerHeight * 0.5 }, uSize: { value: size } },
+      uniforms: { uTime: U.uTime, uNight: U.uNight, uLevel: this.uLevel, uScale: { value: innerHeight * 0.5 * Math.min(devicePixelRatio || 1, 2) }, uSize: { value: size } },
       vertexShader: POINT_VERT, fragmentShader: POINT_FRAG,
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     });
@@ -251,5 +251,5 @@ export class Tihar {
     if (focus.distanceTo(this.center) > this.radius * 0.6) this.build(focus);
   }
 
-  resize() { for (const m of this.mats) m.uniforms.uScale.value = innerHeight * 0.5; }
+  resize() { for (const m of this.mats) m.uniforms.uScale.value = innerHeight * 0.5 * Math.min(devicePixelRatio || 1, 2); }
 }
