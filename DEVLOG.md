@@ -94,3 +94,23 @@ Nyatapola, Bhaktapur Durbar Square, Dakshinkali (27.60526, 85.26349), Gokarna, S
 
 ### Total streamed asset size
 21 MB for all seven zones, the terrain and the city layer. Only the zones near the camera are loaded at any time.
+
+## Phase 3a, 2026-10-11: the three missing temples (built in Blender)
+
+New collection `KTM_Temples3` in the master scene. The earlier placeholder pieces (`BN_*` and the `DK_*` shrine parts) were moved to the excluded `KTM_ReplacedGeneric` collection rather than deleted.
+- **Budhanilkantha** (`BNK_*`, about 400 objects): a walled compound with a south gateway, and a stone-rimmed pond with a bronze railing. In the pond, Vishnu reclines on Shesha's coils with the eleven-hooded canopy. Also an offering platform with lamps and marigolds, two corner shrines, a bell frame, trees and stalls along the approach.
+- **Gokarna Mahadev** (`GKM_*`): kept the existing three-roofed pagoda and added a paved, walled courtyard with a ring of stone sculptures on pedestals (the temple is known for them). Also three small shrines, a sattal, lingams, ghats with two pavilions, and the Bagmati placed on the downhill side of the real terrain.
+- **Dakshinkali** (`DKK_*`): moved to the verified OSM position (it was about 150 m off). It has a sunken court with a gilded railing and a red dais under a gilded four-post canopy. Also a bell row, a Ganesh shrine, a stair climbing the slope lined with stalls, a stream with a footbridge, and forest on both slopes.
+- Everything that follows the ground is placed by ray-casting the actual `Valley_Terrain` mesh. `terrain_h()` uses flattened city "flats" and had buried trees by up to 6 units in the gorge.
+- `blender_export.py` no longer calls `select_all` (it failed in background mode with the current file).
+- The streamer clears the city layer only around a small rural zone's temple compound, not across its whole 2 km box.
+- The city layer was rebuilt from 57 of 81 OSM tiles: **161,791 buildings**, 2.27 MB.
+- `?q=mobile|balanced|high` forces a quality profile (useful for testing).
+
+| Zone | Web size |
+|---|---|
+| Budhanilkantha | 0.12 MB |
+| Gokarna | 0.16 MB |
+| Dakshinkali | 0.14 MB |
+
+All ten landmarks now have a detailed zone, and all three tours are live.

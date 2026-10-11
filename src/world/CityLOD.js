@@ -24,6 +24,8 @@ export class CityLOD {
     this.meta = meta; this.data = new Int16Array(buf);
     const geo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
     geo.deleteAttribute('uv');
+    // drop the bottom face (never visible): BoxGeometry face order is +x,-x,+y,-y,+z,-z
+    const ix = Array.from(geo.index.array); ix.splice(18, 6); geo.setIndex(ix); geo.clearGroups();
     this.geo = geo;
     this.mat = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0 });
     patchBuilding(this.mat, { lod: true, hide: this.hide, hideCount: this.hideCount });

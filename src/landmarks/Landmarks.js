@@ -35,6 +35,11 @@ export class Landmarks {
   }
 
   /** is this landmark's zone streamed in detail yet? */
+  isApprox(l) {
+    const z = this.streamer.zones.find((q) => q.id === l.zone);
+    return !!(z && z.model === 'landmark');
+  }
+
   isDetailed(l) {
     const z = this.streamer.zones.find((q) => q.id === l.zone);
     return !!(z && z.url);

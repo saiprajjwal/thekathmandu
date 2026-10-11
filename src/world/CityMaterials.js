@@ -47,6 +47,25 @@ const header = (sh, extraFrag = '') => {
     '#include <common>\n' + COMMON_VERT + 'uniform float uTime; uniform float uNight; uniform float uDay; uniform float uWet;\n' + NOISE + extraFrag);
 };
 
+
+const WET_FRAG = /* glsl */`
+  {
+    float up = smoothstep(0.6, 0.95, vWN.y);
+    float pud = smoothstep(0.55, 0.75, vnoise(vWPos.xz * 0.9) * 0.7 + vnoise(vWPos.xz * 3.1) * 0.3);
+    float w = uWet * up;
+    diffuseColor.rgb *= 1.0 - 0.38 * w - 0.15 * w * pud;
+    roughnessFactor = mix(roughnessFactor, mix(0.22, 0.03, pud), w);
+  }
+`;
+const injectWet = (sh) => {
+  sh.fragmentShader = sh.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + WET_FRAG);
+};
+
+/** Roads, plazas, ground: darken and turn glossy (with puddles) when wet. */
+export function patchGround(mat) {
+  patch(mat, 'ground', (sh) => { header(sh); injectWet(sh); });
+}
+
 /** Building walls: dark glass windows by day, randomly lit warm windows at night.
  *  opts.lod: instanced city-LOD boxes (per-instance ground height + roof colour, hidden inside detailed zones). */
 export function patchBuilding(mat, opts = {}) {
@@ -70,6 +89,7 @@ export function patchBuilding(mat, opts = {}) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', /* glsl */`
       #include <emissivemap_fragment>
       {
+        diffuseColor.rgb *= 1.0 - 0.14 * uWet;
         float gy = ${lod ? 'vBase' : '0.0'};
         float ly = vWPos.y - gy;
         float wall = 1.0 - smoothstep(0.25, 0.45, abs(vWN.y));
@@ -168,9 +188,10 @@ export function patchTerrain(mat, urban) {
         roofs = mix(roofs, vec3(0.70, 0.40, 0.30), step(0.82, vnoise(vWPos.xz * 1.7)) * 0.6);
         vec3 city = mix(roofs, vec3(0.30, 0.29, 0.28), street * 0.8);
         c = mix(c, city, u * 0.85);
-        diffuseColor.rgb = c;
+        diffuseColor.rgb = c * (1.0 - 0.25 * uWet);
       }
     `);
+    injectWet(sh);
     sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', /* glsl */`
       #include <emissivemap_fragment>
       {
@@ -207,6 +228,7 @@ export function prepareZoneMaterials(root) {
       else if (/Flag|Tarp|Cloth/.test(n) && cat === 'detail') patchFlag(m);
       else if (cat === 'buildings' && !/Roof|Solar|Rail|WaterTank|Steel/.test(n)) patchBuilding(m);
       else if (cat === 'landmarks' && !/Water|Asphalt|Sidewalk|Grass|Pave|Floor/.test(n)) patchLandmark(m);
+      else if (cat === 'ground' || /Asphalt|Pave|Sidewalk|Street|Floor/.test(n)) patchGround(m);
       if (/Water/.test(n)) { m.roughness = 0.12; m.metalness = 0.0; }
       if (/Gold|Bronze/.test(n)) { m.metalness = 0.85; m.roughness = 0.3; }
       return m;

@@ -109,7 +109,7 @@
         85.374
       ],
       "grid": 1,
-      "status": "needs-blender-model"
+      "status": "exported"
     },
     {
       "id": "gokarna",
@@ -122,7 +122,7 @@
         85.396
       ],
       "grid": 1,
-      "status": "needs-blender-model"
+      "status": "exported"
     },
     {
       "id": "dakshinkali",
@@ -135,7 +135,7 @@
         85.272
       ],
       "grid": 1,
-      "status": "needs-blender-model"
+      "status": "exported"
     }
   ],
   "categories": {
@@ -160,7 +160,8 @@
       "KTM_Landmarks3",
       "KTM_Dharahara",
       "KTM_TempleDetail",
-      "WH_Square"
+      "WH_Square",
+      "KTM_Temples3"
     ],
     "ground": [
       "KTM_OSM_Roads",

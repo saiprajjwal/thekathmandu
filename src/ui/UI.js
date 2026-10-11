@@ -108,7 +108,7 @@ export class UI {
         <p class="small">Preview tours fly over areas whose detailed 3D models are still being prepared.</p>`;
     } else if (id === 'landmarks') {
       html += `<p class="eyebrow">Ten places</p><h2>Landmarks</h2><p class="lede">Fly to the temples, stupas and royal squares of the valley.</p>
-        ${a.landmarks.list.map((l) => `<button class="item" data-lm="${l.id}"><span class="ic">◈</span><span><div class="t">${esc(l.name)}</div><div class="s">${esc(l.subtitle)}</div></span><span class="tag ${a.landmarks.isDetailed(l) ? 'live' : ''}">${a.landmarks.isDetailed(l) ? 'Detailed' : 'Overview'}</span></button>`).join('')}`;
+        ${a.landmarks.list.map((l) => `<button class="item" data-lm="${l.id}"><span class="ic">◈</span><span><div class="t">${esc(l.name)}</div><div class="s">${esc(l.subtitle)}</div></span><span class="tag ${a.landmarks.isDetailed(l) ? 'live' : ''}">${a.landmarks.isApprox(l) ? 'Model' : a.landmarks.isDetailed(l) ? 'Detailed' : 'Overview'}</span></button>`).join('')}`;
     } else if (id === 'discover') {
       const d = a.discovery, n = d.count;
       html += `<p class="eyebrow">Kathmandu Discovery</p><h2>${n} / ${d.total}</h2>
@@ -141,7 +141,7 @@ export class UI {
     if (sel.type === 'landmark') {
       const l = a.landmarks.get(sel.id);
       html += `${l.local_name ? `<p class="local">${esc(l.local_name)}</p>` : ''}<h2>${esc(l.name)}</h2><p class="sub">${esc(l.subtitle)}</p>
-        ${a.landmarks.isDetailed(l) ? '' : `<p class="note">The detailed 3D model of this area is still being prepared. You are seeing it on the valley terrain.</p>`}
+        ${!a.landmarks.isDetailed(l) ? `<p class="note">The detailed 3D model of this area is still being prepared. You are seeing it on the valley terrain.</p>` : a.landmarks.isApprox(l) ? `<p class="note">A simplified first model of this site. A more detailed version is on the way.</p>` : ''}
         ${l.image ? `<img src="${esc(l.image)}" alt="" style="width:100%;border-radius:14px;margin-bottom:16px" />` : ''}
         <p class="summary">${esc(l.summary)}</p>
         <ul>${l.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>

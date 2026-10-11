@@ -16,6 +16,7 @@ def geo(lat, lon):
     return ((lon - O["lon"]) * 98560 / 12, (lat - O["lat"]) * 110900 / 12 + O["y_offset"])
 
 
+LM = {l["zone"]: l for l in json.load(open(os.path.join(ROOT, "public", "data", "landmarks.json")))["landmarks"]}
 zones = []
 for z in cfg["zones"]:
     la0, lo0, la1, lo1 = z["bbox"]
@@ -24,9 +25,16 @@ for z in cfg["zones"]:
     glb = os.path.join(ROOT, "public", "assets", "valley", z["id"] + ".glb")
     e = {"id": z["id"], "name": z["name"], "subtitle": z["subtitle"],
          "bbox_geo": z["bbox"], "bbox_blender": [round(x0, 2), round(y0, 2), round(x1, 2), round(y1, 2)]}
+    lmk = os.path.join(ROOT, "public", "assets", "landmarks", z["id"] + ".glb")
     if os.path.exists(glb):
         e["url"] = f"assets/valley/{z['id']}.glb"
         e["bytes"] = os.path.getsize(glb)
+    elif os.path.exists(lmk) and z["id"] in LM:
+        # stand-alone landmark model built in local space: placed at the landmark on the terrain
+        e["url"] = f"assets/landmarks/{z['id']}.glb"
+        e["bytes"] = os.path.getsize(lmk)
+        e["anchor"] = [LM[z["id"]]["lat"], LM[z["id"]]["lon"]]
+        e["model"] = "landmark"
     zones.append(e)
 
 out = {"origin": O, "terrain": {"url": "assets/valley/valley-terrain.glb"},

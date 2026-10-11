@@ -11,7 +11,10 @@ export class Environment {
   constructor(renderer, scene, camera, uniforms) {
     this.renderer = renderer; this.scene = scene; this.camera = camera; this.U = uniforms;
     this.sunDir = new THREE.Vector3();
-    this.lastEnvTime = -1;
+    this.lastEnvTime = -1; this.lastEnvCloud = -1;
+    this.cloud = 0;      // 0 clear .. 1 monsoon overcast (set by Weather)
+    this.flash = 0;      // lightning flash 0..1
+    this.cStorm = new THREE.Color('#7d848c'); this.cStormNight = new THREE.Color('#0a0d12');
 
     this.sky = new Sky();
     this.sky.scale.setScalar(20000);
@@ -87,13 +90,15 @@ export class Environment {
 
     const su = this.sky.material.uniforms;
     su.sunPosition.value.copy(this.sunDir);
-    su.rayleigh.value = 0.6 + 1.2 * day + dusk * 1.5;
-    su.turbidity.value = 4 + dusk * 6;
+    const cl = this.cloud;
+    su.rayleigh.value = (0.6 + 1.2 * day + dusk * 1.5) * (1 - 0.7 * cl);
+    su.turbidity.value = 4 + dusk * 6 + cl * 14;
+    su.mieCoefficient.value = 0.006 + cl * 0.03;
     this.sky.visible = night < 0.995;
 
     // sun
     const f = focus || new THREE.Vector3();
-    this.sun.intensity = 2.3 * day;
+    this.sun.intensity = 2.3 * day * (1 - 0.85 * cl);
     this.sun.color.copy(this.cSunNoon).lerp(this.cSunWarm, Math.min(1, dusk * 1.3 + (1 - smooth(0.05, 0.45, h)) * 0.6));
     this.sun.position.copy(f).addScaledVector(this.sunDir, 400);
     this.sun.target.position.copy(f);
@@ -102,20 +107,22 @@ export class Environment {
     this.moon.position.copy(f).add(new THREE.Vector3(-0.4, 0.8, 0.3).multiplyScalar(400));
     this.moon.target.position.copy(f);
 
-    this.hemi.intensity = 0.18 + 0.42 * day;
+    this.hemi.intensity = (0.18 + 0.42 * day) * (1 + 0.25 * cl) + this.flash * 4.0;
     this.hemi.color.copy(this.cHemiNight).lerp(this.cHemiDay, day);
     this.hemi.groundColor.copy(this.cGroundNight).lerp(this.cGroundDay, day);
 
     this.tmp.copy(this.cNightFog).lerp(this.cDayFog, day).lerp(this.cDuskFog, dusk * 0.75);
+    this.tmp.lerp(this.cStormNight.clone().lerp(this.cStorm, day), cl * 0.85);
+    if (this.flash > 0) this.tmp.lerp(this.cHemiDay, this.flash * 0.6);
     this.scene.fog.color.copy(this.tmp);
-    this.scene.fog.density = 0.00032 + 0.00025 * night + 0.00018 * dusk;
+    this.scene.fog.density = 0.00032 + 0.00025 * night + 0.00018 * dusk + 0.0011 * cl;
     this.renderer.toneMappingExposure = 0.5 + 0.25 * night;
 
     this.starMat.opacity = night * 0.95;
     this.stars.position.copy(this.camera.position);
 
-    if (this.useEnv && Math.abs(t - this.lastEnvTime) > 0.012) {
-      this.lastEnvTime = t;
+    if (this.useEnv && (Math.abs(t - this.lastEnvTime) > 0.012 || Math.abs(cl - this.lastEnvCloud) > 0.1)) {
+      this.lastEnvTime = t; this.lastEnvCloud = cl;
       const eu = this.envSky.material.uniforms;
       for (const k of ['sunPosition', 'rayleigh', 'turbidity', 'mieCoefficient', 'mieDirectionalG']) {
         if (eu[k].value.copy) eu[k].value.copy(su[k].value); else eu[k].value = su[k].value;
@@ -123,8 +130,8 @@ export class Environment {
       if (this.envRT) this.envRT.dispose();
       this.envRT = this.pmrem.fromScene(this.envScene, 0, 1, 2000);
       this.scene.environment = this.envRT.texture;
-      this.scene.environmentIntensity = 0.08 + 0.3 * day;
+      this.scene.environmentIntensity = (0.08 + 0.3 * day) * (1 - 0.4 * cl) + 0.15 * cl;
     }
-    return { day, dusk, night, sunDir: this.sunDir };
+    return { day, dusk, night, cloud: cl, sunDir: this.sunDir };
   }
 }

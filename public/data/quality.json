@@ -15,7 +15,8 @@
    "unloadRadius": 600,
    "antialias": true,
    "cityLod": 1.0,
-   "altitudeBoost": 400
+   "altitudeBoost": 400,
+   "rain": 14000
   },
   "balanced": {
    "label": "Desktop Balanced",
@@ -31,8 +32,9 @@
    "loadRadius": 320,
    "unloadRadius": 460,
    "antialias": true,
-   "cityLod": 1.0,
-   "altitudeBoost": 240
+   "cityLod": 0.8,
+   "altitudeBoost": 240,
+   "rain": 8000
   },
   "mobile": {
    "label": "Mobile",
@@ -48,8 +50,9 @@
    "loadRadius": 220,
    "unloadRadius": 320,
    "antialias": false,
-   "cityLod": 0.45,
-   "altitudeBoost": 60
+   "cityLod": 0.3,
+   "altitudeBoost": 60,
+   "rain": 3000
   }
  }
 }

@@ -10,7 +10,9 @@ export class Quality {
     this.userChosen = false;
     let saved = null;
     try { saved = localStorage.getItem(KEY); } catch { /* storage unavailable */ }
-    if (saved && profiles[saved]) { this.userChosen = true; store.set('quality', saved); }
+    const forced = new URLSearchParams(location.search).get('q');
+    if (forced && profiles[forced]) { this.userChosen = true; store.set('quality', forced); }
+    else if (saved && profiles[saved]) { this.userChosen = true; store.set('quality', saved); }
     else store.set('quality', this.detect());
   }
 

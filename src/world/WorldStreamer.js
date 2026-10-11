@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { loadGLB } from '../core/assets.js';
-import { blenderRectToThree } from '../core/coords.js';
+import { blenderRectToThree, geoToThree } from '../core/coords.js';
 import { prepareZoneMaterials } from './CityMaterials.js';
 import { store } from '../core/Store.js';
 
@@ -52,7 +52,19 @@ export class WorldStreamer {
       if (z.state !== 'loading') return;
       z.root = gltf.scene;
       z.root.name = 'zone:' + z.id;
+      if (z.anchor) {
+        const p = geoToThree(z.anchor[0], z.anchor[1]);
+        p.y = this.terrain ? this.terrain.heightAt(p.x, p.z) : 0;
+        z.root.position.copy(p);
+      }
       prepareZoneMaterials(z.root);
+      if ((z.bytes || 0) < 1e6) {
+        // small rural zones: only clear the city layer around the temple compound itself
+        const box = new THREE.Box3();
+        z.root.updateMatrixWorld(true);
+        z.root.traverse((o) => { if (o.isMesh && o.userData.category === 'landmarks') box.expandByObject(o); });
+        if (!box.isEmpty()) z.hideRect = { minX: box.min.x - 2, maxX: box.max.x + 2, minZ: box.min.z - 2, maxZ: box.max.z + 2 };
+      }
       this.group.add(z.root);
       z.state = 'loaded';
       store.emit('zone:loaded', z);
@@ -82,7 +94,14 @@ export class WorldStreamer {
     return z;
   }
 
-  loadedRects() { return this.zones.filter((z) => z.state === 'loaded').map((z) => z.rect); }
+  loadedRects() {
+    return this.zones.filter((z) => z.state === 'loaded').map((z) => {
+      if (z.hideRect) return z.hideRect;
+      if (!z.anchor || !z.root) return z.rect;
+      const p = z.root.position, r = 7; // stand-alone landmark: only clear the compound itself
+      return { minX: p.x - r, maxX: p.x + r, minZ: p.z - r, maxZ: p.z + r };
+    });
+  }
 
   loadedMeshes(category) {
     const out = [];

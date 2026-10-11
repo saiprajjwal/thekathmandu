@@ -1,65 +1,197 @@
 {
   "_note": "Data-driven experience definitions. 'layer' decides which slot an experience occupies; experiences on different layers combine (e.g. night + monsoon, night + tihar). 'status': live | preview | planned. Systems listed under 'activates' are looked up in the system registry (src/experiences/registry.js); unknown systems are ignored, so new experiences can be added here before their code exists.",
-  "layers": ["time", "weather", "festival", "realm"],
+  "layers": [
+    "time",
+    "weather",
+    "festival",
+    "realm"
+  ],
   "experiences": [
     {
-      "id": "day", "layer": "time", "label": "Normal Day", "icon": "☀", "status": "live",
+      "id": "day",
+      "layer": "time",
+      "label": "Normal Day",
+      "icon": "☀",
+      "status": "live",
       "description": "Bright natural Kathmandu light, moving traffic, pedestrians, pigeons and aircraft.",
-      "params": { "time": 0.42, "trafficDensity": 1.0, "pedestrianDensity": 1.0 },
-      "activates": ["traffic", "pedestrians", "pigeons", "aircraft", "flags", "clouds"],
-      "audio": ["city", "birds"]
+      "params": {
+        "time": 0.42,
+        "trafficDensity": 1.0,
+        "pedestrianDensity": 1.0
+      },
+      "activates": [
+        "traffic",
+        "pedestrians",
+        "pigeons",
+        "aircraft",
+        "flags",
+        "clouds"
+      ],
+      "audio": [
+        "city",
+        "birds"
+      ]
     },
     {
-      "id": "night", "layer": "time", "label": "Kathmandu at Night", "icon": "☾", "status": "live",
+      "id": "night",
+      "layer": "time",
+      "label": "Kathmandu at Night",
+      "icon": "☾",
+      "status": "live",
       "description": "Dusk fades into night: streetlights, lit windows, warm shopfronts, headlights, temple lighting and stars.",
-      "params": { "time": 0.93, "trafficDensity": 0.4, "pedestrianDensity": 0.35 },
-      "activates": ["traffic", "pedestrians", "streetlights", "windows", "templeLights", "headlights", "stars"],
-      "audio": ["city-night"]
+      "params": {
+        "time": 0.93,
+        "trafficDensity": 0.4,
+        "pedestrianDensity": 0.35
+      },
+      "activates": [
+        "traffic",
+        "pedestrians",
+        "streetlights",
+        "windows",
+        "templeLights",
+        "headlights",
+        "stars"
+      ],
+      "audio": [
+        "city-night"
+      ]
     },
     {
-      "id": "monsoon", "layer": "weather", "label": "Monsoon", "icon": "☂", "status": "planned",
+      "id": "monsoon",
+      "layer": "weather",
+      "label": "Monsoon",
+      "icon": "☂",
+      "status": "live",
       "description": "Overcast sky, rain, wet reflective roads, swollen rivers, mist on the hills and distant lightning.",
-      "params": { "cloud": 0.9, "rain": 1.0, "wet": 1.0 },
-      "activates": ["rain", "wetRoads", "mist", "lightning"],
-      "audio": ["rain"]
+      "params": {
+        "cloud": 0.9,
+        "rain": 1.0,
+        "wet": 1.0,
+        "trafficDensity": 0.75,
+        "pedestrianDensity": 0.45
+      },
+      "activates": [
+        "rain",
+        "wetRoads",
+        "mist",
+        "lightning"
+      ],
+      "audio": [
+        "rain"
+      ]
     },
     {
-      "id": "indra-jatra", "layer": "festival", "label": "Indra Jatra", "icon": "✦", "status": "planned",
+      "id": "indra-jatra",
+      "layer": "festival",
+      "label": "Indra Jatra",
+      "icon": "✦",
+      "status": "planned",
       "description": "Basantapur and the old-city chariot routes come alive with crowds, masked dances, musicians and the Kumari's chariot procession.",
-      "focus": ["kathmandu-durbar"],
-      "params": { "time": 0.7 },
-      "activates": ["festivalCrowds", "yosinPole", "chariots", "lakhey", "musicians", "festivalLights"],
-      "research": ["https://en.wikipedia.org/wiki/Indra_Jatra"],
-      "audio": ["dhime", "crowd"]
+      "focus": [
+        "kathmandu-durbar"
+      ],
+      "params": {
+        "time": 0.7
+      },
+      "activates": [
+        "festivalCrowds",
+        "yosinPole",
+        "chariots",
+        "lakhey",
+        "musicians",
+        "festivalLights"
+      ],
+      "research": [
+        "https://en.wikipedia.org/wiki/Indra_Jatra"
+      ],
+      "audio": [
+        "dhime",
+        "crowd"
+      ]
     },
     {
-      "id": "dashain", "layer": "festival", "label": "Dashain", "icon": "◆", "status": "planned",
+      "id": "dashain",
+      "layer": "festival",
+      "label": "Dashain",
+      "icon": "◆",
+      "status": "planned",
       "description": "Kites over the rooftops, bamboo swings (linge ping) in open fields, busy markets and families travelling home.",
-      "activates": ["kites", "pings", "marketCrowds", "travel"],
-      "research": ["https://en.wikipedia.org/wiki/Dashain"],
-      "audio": ["city", "crowd"]
+      "activates": [
+        "kites",
+        "pings",
+        "marketCrowds",
+        "travel"
+      ],
+      "research": [
+        "https://en.wikipedia.org/wiki/Dashain"
+      ],
+      "audio": [
+        "city",
+        "crowd"
+      ]
     },
     {
-      "id": "tihar", "layer": "festival", "label": "Tihar", "icon": "✺", "status": "planned",
+      "id": "tihar",
+      "layer": "festival",
+      "label": "Tihar",
+      "icon": "✺",
+      "status": "planned",
       "description": "Diyas and strings of lights on every house, rangoli at the doorsteps and marigold garlands. Best combined with night.",
-      "params": { "time": 0.9 },
-      "activates": ["diyas", "houseLights", "rangoli", "marigolds", "festivalLights"],
-      "research": ["https://en.wikipedia.org/wiki/Tihar_(festival)"],
-      "audio": ["bhailo", "city-night"]
+      "params": {
+        "time": 0.9
+      },
+      "activates": [
+        "diyas",
+        "houseLights",
+        "rangoli",
+        "marigolds",
+        "festivalLights"
+      ],
+      "research": [
+        "https://en.wikipedia.org/wiki/Tihar_(festival)"
+      ],
+      "audio": [
+        "bhailo",
+        "city-night"
+      ]
     },
     {
-      "id": "holi", "layer": "festival", "label": "Holi", "icon": "❋", "status": "planned",
+      "id": "holi",
+      "layer": "festival",
+      "label": "Holi",
+      "icon": "❋",
+      "status": "planned",
       "description": "A daytime celebration of colour in Basantapur and other public squares, with crowds and drifting coloured powder.",
-      "focus": ["kathmandu-durbar"],
-      "params": { "time": 0.45 },
-      "activates": ["holiCrowds", "colourPowder", "colourGround"],
-      "research": ["https://en.wikipedia.org/wiki/Holi"],
-      "audio": ["crowd"]
+      "focus": [
+        "kathmandu-durbar"
+      ],
+      "params": {
+        "time": 0.45
+      },
+      "activates": [
+        "holiCrowds",
+        "colourPowder",
+        "colourGround"
+      ],
+      "research": [
+        "https://en.wikipedia.org/wiki/Holi"
+      ],
+      "audio": [
+        "crowd"
+      ]
     },
     {
-      "id": "rudra", "layer": "realm", "label": "Enter Rudra", "icon": "☲", "status": "planned", "hidden": true,
+      "id": "rudra",
+      "layer": "realm",
+      "label": "Enter Rudra",
+      "icon": "☲",
+      "status": "planned",
+      "hidden": true,
       "description": "Reserved: transforms peaceful Kathmandu into the supernatural world of the RUDRA game.",
-      "activates": ["realmShift"]
+      "activates": [
+        "realmShift"
+      ]
     }
   ]
 }

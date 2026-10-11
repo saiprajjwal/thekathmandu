@@ -31,6 +31,8 @@ export class AudioSystem {
     layer('city', noise('brown'), 'lowpass', 420);       // distant traffic rumble
     layer('night', noise('brown'), 'lowpass', 220);      // quiet night hum
     layer('wind', noise('pink'), 'bandpass', 520, 0.4);  // altitude wind
+    layer('rain', noise('pink'), 'highpass', 1200, 0.5); // monsoon rain hiss
+    layer('rainLow', noise('brown'), 'lowpass', 600);    // drops on roofs / gutters
     this.birdGain = ctx.createGain(); this.birdGain.gain.value = 0; this.birdGain.connect(this.master);
     this.templeGain = ctx.createGain(); this.templeGain.gain.value = 0; this.templeGain.connect(this.master);
     this.hornGain = ctx.createGain(); this.hornGain.gain.value = 0; this.hornGain.connect(this.master);
@@ -71,6 +73,22 @@ export class AudioSystem {
     o.connect(f); o2.connect(f); f.connect(g); g.connect(this.hornGain); o.start(t); o2.start(t); o.stop(t + dur + 0.1); o2.stop(t + dur + 0.1);
   }
 
+  setRain(level) { this.rainLevel = level; }
+
+  /** distant thunder: low rumble arriving `delay` seconds after the flash */
+  thunder(delay = 3) {
+    if (!this.ctx || !this.enabled) return;
+    const c = this.ctx, t = c.currentTime + delay, len = 3.5;
+    const buf = c.createBuffer(1, c.sampleRate * len, c.sampleRate), d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < d.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 6; }
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 180;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.25); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    src.connect(f); f.connect(g); g.connect(this.master); src.start(t); src.stop(t + len);
+  }
+
   /** altitude: camera height above ground; cityProx: 0..1 closeness to a detailed zone; templeProx 0..1; night 0..1 */
   update(dt, { altitude, cityProx, templeProx, night, traffic = 1 }) {
     if (!this.ctx || !this.enabled) return;
@@ -79,9 +97,12 @@ export class AudioSystem {
     const set = (g, v) => g.gain.setTargetAtTime(v, now, k);
     set(this.layers.city.g, (0.12 + 0.55 * low * cityProx) * (1 - 0.7 * night) * traffic);
     set(this.layers.night.g, 0.25 * night * (0.4 + 0.6 * low));
-    set(this.layers.wind.g, 0.06 + 0.3 * Math.min(1, altitude / 500));
+    set(this.layers.wind.g, 0.06 + 0.3 * Math.min(1, altitude / 500) + 0.12 * (this.rainLevel || 0));
+    const rl = this.rainLevel || 0;
+    set(this.layers.rain.g, 0.32 * rl * (0.5 + 0.5 * low));
+    set(this.layers.rainLow.g, 0.22 * rl * low);
     this.layers.wind.f.frequency.setTargetAtTime(380 + 300 * Math.sin(now * 0.13), now, 1.5);
-    set(this.birdGain, 0.5 * (1 - night) * Math.max(0.2, low));
+    set(this.birdGain, 0.5 * (1 - night) * Math.max(0.2, low) * (1 - 0.85 * (this.rainLevel || 0)));
     set(this.templeGain, 0.7 * templeProx * low);
     set(this.hornGain, 0.8 * low * cityProx * (1 - 0.8 * night) * traffic);
     if (now > this.nextBird) { this.chirp(now + 0.02); if (Math.random() < 0.6) this.chirp(now + 0.16); this.nextBird = now + 0.4 + Math.random() * 2.6; }

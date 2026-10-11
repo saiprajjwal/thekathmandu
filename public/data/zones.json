@@ -160,7 +160,9 @@
     498.55,
     557.11,
     627.93
-   ]
+   ],
+   "url": "assets/valley/budhanilkantha.glb",
+   "bytes": 122176
   },
   {
    "id": "gokarna",
@@ -177,7 +179,9 @@
     258.26,
     737.8,
     369.16
-   ]
+   ],
+   "url": "assets/valley/gokarna.glb",
+   "bytes": 163392
   },
   {
    "id": "dakshinkali",
@@ -194,7 +198,9 @@
     -998.6,
     -280.65,
     -813.77
-   ]
+   ],
+   "url": "assets/valley/dakshinkali.glb",
+   "bytes": 137152
   }
  ]
 }

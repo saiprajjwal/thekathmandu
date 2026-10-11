@@ -148,7 +148,8 @@ def tri_count(me):
 
 
 def export_glb(objs, path):
-    bpy.ops.object.select_all(action='DESELECT')
+    for ob in bpy.context.view_layer.objects:
+        ob.select_set(False)
     for o in objs:
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
