@@ -47,7 +47,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* top bar */
 .topbar { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: calc(var(--pad) * 0.75) var(--pad); z-index: 20;
-  background: linear-gradient(180deg, rgba(0,0,0,0.42), rgba(0,0,0,0)); animation: fadeIn 1.2s var(--ease); }
+  background: linear-gradient(180deg, rgba(8,8,10,0.62) 0%, rgba(8,8,10,0.28) 60%, rgba(8,8,10,0) 100%); animation: fadeIn 1.2s var(--ease); }
 @keyframes fadeIn { from { opacity: 0; } }
 .wordmark { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; text-transform: uppercase; text-shadow: 0 1px 14px rgba(0,0,0,0.55); }
 .wm-a { font-size: 10px; letter-spacing: 0.42em; color: var(--ink-2); }
@@ -58,7 +58,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .nav button:hover, .nav button.active { color: var(--ink); }
 .nav button.active::after { transform: scaleX(1); }
 .badge { display: inline-block; min-width: 18px; padding: 1px 5px; margin-left: 4px; border-radius: 9px; font-size: 9px; letter-spacing: 0.05em; background: rgba(231, 166, 74, 0.22); color: var(--accent); }
-.icon-btn { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(0,0,0,0.2); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
+.icon-btn { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(14,13,16,0.45); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
 .icon-btn[aria-pressed="true"] { border-color: rgba(231, 166, 74, 0.6); color: var(--accent); }
 .i-sound { width: 14px; height: 12px; display: inline-flex; gap: 2px; align-items: flex-end; }
 .i-sound::before, .i-sound::after { content: ''; width: 3px; background: currentColor; height: 4px; border-radius: 1px; }
