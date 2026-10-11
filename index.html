@@ -56,15 +56,21 @@
   <article id="card" class="card" hidden></article>
 
   <footer id="bottombar" class="bottombar" hidden>
-    <div class="timebar glass">
-      <div class="time-chips" role="radiogroup" aria-label="Time of day">
-        <button data-time="0.255">Sunrise</button>
-        <button data-time="0.35">Morning</button>
-        <button data-time="0.58">Afternoon</button>
-        <button data-time="0.745">Sunset</button>
-        <button data-time="0.93">Night</button>
+    <div class="timebar glass" id="timebar">
+      <div class="tb-now">
+        <span class="tb-icon" id="tb-icon" aria-hidden="true"></span>
+        <span class="tb-text"><span class="tb-clock" id="tb-clock">10:05</span><span class="tb-phase" id="tb-phase">Morning</span></span>
       </div>
-      <input id="time-slider" type="range" min="0" max="1000" value="420" aria-label="Time of day slider" />
+      <div class="tb-track">
+        <input id="time-slider" type="range" min="0" max="1000" value="420" aria-label="Time of day" />
+        <div class="time-chips" role="radiogroup" aria-label="Jump to time of day">
+          <button data-time="0.255" style="--p:25.5%">Sunrise</button>
+          <button data-time="0.35" style="--p:35%">Morning</button>
+          <button data-time="0.58" style="--p:58%">Afternoon</button>
+          <button data-time="0.745" style="--p:74.5%">Sunset</button>
+          <button data-time="0.93" style="--p:93%">Night</button>
+        </div>
+      </div>
     </div>
     <div class="right-tools">
       <span id="zone-name" class="zone-name"></span>

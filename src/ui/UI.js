@@ -16,6 +16,14 @@ export class UI {
     // time of day
     const slider = $('#time-slider');
     slider.addEventListener('input', () => { const t = slider.value / 1000; store.set('time', t); store.set('timeTarget', t); });
+    // the slider must not keep focus: arrow keys fly the camera and the wheel zooms, neither should
+    // change the time of day by accident
+    const release = () => slider.blur();
+    slider.addEventListener('change', release); slider.addEventListener('pointerup', release);
+    slider.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow')) { e.preventDefault(); release(); } });
+    $('#timebar').addEventListener('wheel', (e) => { e.preventDefault(); e.stopPropagation(); }, { passive: false });
+    const clock = $('#tb-clock'), phase = $('#tb-phase'), icon = $('#tb-icon');
+    const PHASES = [[0.21, 'Night'], [0.3, 'Sunrise'], [0.46, 'Morning'], [0.7, 'Afternoon'], [0.79, 'Sunset'], [1.01, 'Night']];
     document.querySelectorAll('[data-time]').forEach((b) => b.addEventListener('click', () => {
       const t = parseFloat(b.dataset.time);
       store.set('timeTarget', t);
@@ -24,6 +32,10 @@ export class UI {
     }));
     store.on('time', (t) => {
       if (document.activeElement !== slider) slider.value = Math.round(t * 1000);
+      const mins = Math.round(t * 24 * 60) % (24 * 60), h = Math.floor(mins / 60), m = mins % 60;
+      clock.textContent = `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+      phase.textContent = PHASES.find(([lim]) => t < lim)[1];
+      icon.classList.toggle('moon', t < 0.24 || t > 0.79);
       const near = [...document.querySelectorAll('[data-time]')].reduce((a, b) => (Math.abs(b.dataset.time - t) < Math.abs(a.dataset.time - t) ? b : a));
       document.querySelectorAll('[data-time]').forEach((b) => b.classList.toggle('active', b === near));
     });
