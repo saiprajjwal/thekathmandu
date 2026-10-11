@@ -138,8 +138,8 @@
       "layer": "festival",
       "label": "Tihar",
       "icon": "✺",
-      "status": "planned",
-      "description": "Diyas and strings of lights on every house, rangoli at the doorsteps and marigold garlands. Best combined with night.",
+      "status": "live",
+      "description": "Strings of lights along every roofline, diyas flickering on the doorsteps, rangoli at the doors, marigold garlands and rings of lamps around the temples. Best at night.",
       "params": {
         "time": 0.9
       },
@@ -147,8 +147,7 @@
         "diyas",
         "houseLights",
         "rangoli",
-        "marigolds",
-        "festivalLights"
+        "marigolds"
       ],
       "research": [
         "https://en.wikipedia.org/wiki/Tihar_(festival)"

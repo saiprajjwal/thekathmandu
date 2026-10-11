@@ -126,3 +126,17 @@ All ten landmarks now have a detailed zone, and all three tours are live.
   - A goat market by Tundikhel.
   - Part of the crowd gathers at the bazaars, swings and goat market.
   - Everything eases in and out, and is removed when the festival is switched off.
+
+## Phase 3c, 2026-10-11: Tihar + fixes
+
+- **Flying-roof shards:** the prayer-flag flutter offset was in quantized local units, which the node scale (×28) blew up. The offset is now defined in world space.
+- **Time bar:** redesigned as a compact pill (icon, clock, phase, gradient slider with ticks). It ignores the mouse wheel and releases focus so arrow keys and scrolling can't change the time. The header nav now sits on a translucent pill.
+- **Caching:** data and 3D assets are revalidated on every load (`max-age=0, must-revalidate`), so updates appear immediately.
+- **Tihar** (`src/festivals/Tihar.js`, `?festival=tihar`), regenerated around the camera:
+  - Fairy lights along the rooflines of OSM buildings, using the city-layer boxes, with hanging corner strands. Themes are warm white, gold, multicolour chasing, or white with marigold.
+  - Marigold strands over ground-floor fronts.
+  - Flickering diyas on both sides of every footway.
+  - Rangoli mandalas (procedural shader) at doorsteps.
+  - Rings of diyas around the temples and discovery sites.
+  - Around Basantapur this comes to about 14 k roof lights, 18 k diyas and 940 rangoli on the mobile profile.
+  - Everything fades with night and with the festival level.

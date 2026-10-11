@@ -196,3 +196,5 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 @media (prefers-reduced-motion: reduce) {
   .fade-up { animation-duration: .01s; }
 }
+/* time-bar labels: keep Sunrise/Morning from colliding when the bar is narrow */
+@media (max-width: 1500px) { .time-chips button[data-time="0.35"] { font-size: 0; } .time-chips button[data-time="0.35"]::before { top: -9px; } }
