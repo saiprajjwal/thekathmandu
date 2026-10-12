@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { loadGLB } from '../core/assets.js';
+import { loadGLB, loadJSON } from '../core/assets.js';
 import { blenderRectToThree, geoToThree } from '../core/coords.js';
 import { prepareZoneMaterials } from './CityMaterials.js';
 import { store } from '../core/Store.js';
@@ -57,6 +57,9 @@ export class WorldStreamer {
         p.y = this.terrain ? this.terrain.heightAt(p.x, p.z) : 0;
         z.root.position.copy(p);
       }
+      if (z.relief && this.terrain) {
+        try { z.reliefData = await loadJSON(z.relief); this.terrain.addPatch(z.id, z.reliefData); } catch (e) { console.warn('relief', e); }
+      }
       prepareZoneMaterials(z.root);
       if ((z.bytes || 0) < 1e6) {
         // small rural zones: only clear the city layer around the temple compound itself
@@ -84,6 +87,7 @@ export class WorldStreamer {
       }
     });
     z.root = null; z.state = 'idle';
+    if (z.relief && this.terrain) this.terrain.removePatch(z.id);
     store.emit('zone:unloaded', z);
   }
 

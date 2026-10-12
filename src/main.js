@@ -261,7 +261,7 @@ async function boot() {
     setInterval(() => { const i = renderer.info; el.textContent = `${frames} fps · ${i.render.calls} calls · ${(i.render.triangles / 1e3).toFixed(0)}k tris · ${store.get('quality')}`; frames = 0; }, 1000);
   }
   app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather; app.dashain = dashain; app.tihar = tihar; app.indra = indra;
-  window.__ek = app; // handy for debugging in the console
+  window.__ek = app; app.THREE_V = THREE.Vector3; // handy for debugging in the console
 }
 
 boot().catch((e) => {

@@ -161,11 +161,15 @@ export function patchFlag(mat) {
  *  for zones that are not streamed yet). */
 export function patchTerrain(mat, urban) {
   mat.color.set(0xffffff);
+  const holes = { uHole: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uHoleCount: { value: 0 } };
   patch(mat, 'terrain', (sh) => {
     sh.uniforms.uUrban = { value: urban };
-    header(sh, `uniform vec4 uUrban[${urban.length}];\n`);
+    sh.uniforms.uHole = holes.uHole; sh.uniforms.uHoleCount = holes.uHoleCount;
+    header(sh, `uniform vec4 uUrban[${urban.length}];\nuniform vec4 uHole[4]; uniform int uHoleCount;\n`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', /* glsl */`
       #include <color_fragment>
+      for (int i = 0; i < 4; i++) { if (i >= uHoleCount) break; vec4 r = uHole[i];
+        if (vWPos.x > r.x && vWPos.x < r.z && vWPos.z > r.y && vWPos.z < r.w) discard; }
       {
         float h = vWPos.y;
         float slope = 1.0 - clamp(vWN.y, 0.0, 1.0);
@@ -206,7 +210,7 @@ export function patchTerrain(mat, urban) {
         totalEmissiveRadiance += vec3(1.0, 0.72, 0.42) * sparkle * u * uNight * 1.4 * (1.0 - smoothstep(8.0, 20.0, vWPos.y));
       }
     `);
-  });
+  });  return holes;
 }
 
 /** Decide how to treat every material of a freshly loaded zone. */

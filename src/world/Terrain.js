@@ -28,7 +28,7 @@ export class Terrain {
     root.traverse((o) => {
       if (o.isMesh) {
         o.receiveShadow = true;
-        patchTerrain(o.material, urban);
+        this.holeU = patchTerrain(o.material, urban);
         o.material.roughness = 1; o.material.metalness = 0;
         this.mesh = o;
       }
@@ -73,7 +73,40 @@ export class Terrain {
     Object.assign(this, { grid, W, H, sx, sz });
   }
 
+  /** A loaded zone can replace the terrain inside a rect with its own relief (e.g. the Bagmati gorge
+   *  at Pashupatinath): heightAt() then reads the zone's height grid and the terrain is cut out there. */
+  addPatch(id, r) {
+    const bin = atob(r.h), buf = new ArrayBuffer(bin.length), u8 = new Uint8Array(buf);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const [x0, y0, x1, y1] = r.rect_blender;
+    this.patches = (this.patches || []).filter((q) => q.id !== id);
+    this.patches.push({ id, x0, y0, x1, y1, step: r.step, nx: r.nx, ny: r.ny, h: new Int16Array(buf), scale: r.scale });
+    this.updateHoles();
+  }
+
+  removePatch(id) { this.patches = (this.patches || []).filter((q) => q.id !== id); this.updateHoles(); }
+
+  updateHoles() {
+    const U = this.holeU; if (!U) return;
+    const ps = (this.patches || []).slice(0, 4);
+    ps.forEach((q, i) => U.uHole.value[i].set(q.x0 + 0.05, -q.y1 + 0.05, q.x1 - 0.05, -q.y0 - 0.05));
+    U.uHoleCount.value = ps.length;
+  }
+
+  patchAt(x, z) {
+    if (!this.patches) return null;
+    const bx = x, by = -z;
+    for (const q of this.patches) {
+      if (bx < q.x0 || bx > q.x1 || by < q.y0 || by > q.y1) continue;
+      const fx = (bx - q.x0) / q.step, fy = (by - q.y0) / q.step;
+      const i0 = Math.min(Math.floor(fx), q.nx - 2), j0 = Math.min(Math.floor(fy), q.ny - 2), tx = fx - i0, ty = fy - j0, H = q.h, N = q.nx;
+      return ((H[j0 * N + i0] * (1 - tx) + H[j0 * N + i0 + 1] * tx) * (1 - ty) + (H[(j0 + 1) * N + i0] * (1 - tx) + H[(j0 + 1) * N + i0 + 1] * tx) * ty) * q.scale;
+    }
+    return null;
+  }
+
   heightAt(x, z) {
+    if (this.patches && this.patches.length) { const p = this.patchAt(x, z); if (p !== null) return p; }
     if (!this.grid) return 0;
     const fx = (x - this.box.min.x) / this.sx, fz = (z - this.box.min.z) / this.sz;
     if (fx < 0 || fz < 0 || fx > this.W - 1 || fz > this.H - 1) return 0;
