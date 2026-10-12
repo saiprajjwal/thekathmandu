@@ -78,7 +78,7 @@ async function boot() {
   const audio = new AudioSystem();
   const weather = new Weather(scene, camera, env, audio);
   const dashain = new Dashain({ scene, terrain, pedestrians });
-  const tihar = new Tihar({ scene, terrain, pedestrians, cityLod, landmarks, discovery });
+  const tihar = new Tihar({ scene, terrain, pedestrians, cityLod, landmarks, discovery, audio });
 
   // post-processing (bloom only on desktop profiles)
   const composer = new EffectComposer(renderer);
@@ -140,7 +140,7 @@ async function boot() {
   experiences.register('traffic', { enable: () => {}, disable: () => {} });
   experiences.register('rain', { enable: (p) => weather.enable(p), disable: () => weather.disable() });
   for (const name of ['kites', 'pings', 'marketCrowds']) experiences.register(name, { enable: () => dashain.enable(), disable: () => dashain.disable() });
-  for (const name of ['diyas', 'houseLights', 'rangoli', 'marigolds']) experiences.register(name, { enable: () => tihar.enable(), disable: () => tihar.disable() });
+  for (const name of ['diyas', 'houseLights', 'rangoli', 'marigolds', 'bazaars', 'fireworks']) experiences.register(name, { enable: () => tihar.enable(), disable: () => tihar.disable() });
   store.on('selected', (s) => { if (!s && store.get('phase') === 'explore') rig.autoOrbit = 0; });
 
   // ---------------------------------------------------------------- intro

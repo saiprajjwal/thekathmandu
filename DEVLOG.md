@@ -140,3 +140,7 @@ All ten landmarks now have a detailed zone, and all three tours are live.
   - Rings of diyas around the temples and discovery sites.
   - Around Basantapur this comes to about 14 k roof lights, 18 k diyas and 940 rangoli on the mobile profile.
   - Everything fades with night and with the festival level.
+
+## Phase 3d — Tihar, the full festival
+- `src/festivals/TiharLife.js`: Tihar bazaars (Asan, Indra Chowk, New Road, Khichapokhari) with garland/diya/sel-roti stalls and crowds; gamala (potted marigolds) and Laxmi paila at doors; deusi-bhailo groups; garlanded dogs (Kukur Tihar) and cows (Gai Tihar); crows on rooftops (Kaag Tihar); at night jhirjhire sparklers, charkhi spinners and GPU fireworks.
+- `AudioSystem.firework()` / `cracker()` — rocket whistle, boom, crackle and firecracker strings.

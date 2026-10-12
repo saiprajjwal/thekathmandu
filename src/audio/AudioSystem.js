@@ -89,6 +89,35 @@ export class AudioSystem {
     src.connect(f); f.connect(g); g.connect(this.master); src.start(t); src.stop(t + len);
   }
 
+  noiseBurst(t, len, type, freq, peak) {
+    const c = this.ctx, buf = c.createBuffer(1, Math.ceil(c.sampleRate * len), c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+    const g = c.createGain(); g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(0.0005, t + len);
+    src.connect(f); f.connect(g); g.connect(this.master); src.start(t); src.stop(t + len);
+  }
+
+  /** Tihar sky rocket: whistle up, then a boom and crackle; `delay` = distance lag in seconds */
+  firework(delay = 0.5) {
+    if (!this.ctx || !this.enabled) return;
+    const c = this.ctx, t0 = c.currentTime, t = t0 + delay;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(900, t0); o.frequency.exponentialRampToValueAtTime(2400, t0 + 0.7);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.025, t0 + 0.1); g.gain.linearRampToValueAtTime(0, t0 + 0.7);
+    o.connect(g); g.connect(this.master); o.start(t0); o.stop(t0 + 0.75);
+    const vol = 0.35 / (1 + delay);
+    this.noiseBurst(t + 0.2, 1.2, 'lowpass', 260, vol);
+    for (let i = 0; i < 10; i++) this.noiseBurst(t + 0.35 + Math.random() * 0.9, 0.04, 'highpass', 2500, vol * 0.25);
+  }
+
+  /** a string of firecrackers popping somewhere nearby */
+  cracker() {
+    if (!this.ctx || !this.enabled) return;
+    const t = this.ctx.currentTime, n = 1 + ((Math.random() * 6) | 0), v = 0.06 + Math.random() * 0.1;
+    for (let i = 0; i < n; i++) this.noiseBurst(t + i * (0.05 + Math.random() * 0.08), 0.06, 'bandpass', 1200 + Math.random() * 1500, v);
+  }
+
   /** altitude: camera height above ground; cityProx: 0..1 closeness to a detailed zone; templeProx 0..1; night 0..1 */
   update(dt, { altitude, cityProx, templeProx, night, traffic = 1 }) {
     if (!this.ctx || !this.enabled) return;

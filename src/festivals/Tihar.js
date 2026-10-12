@@ -1,14 +1,13 @@
 import * as THREE from 'three';
 import { geoToThree } from '../core/coords.js';
 import { U } from '../world/CityMaterials.js';
+import { TiharLife } from './TiharLife.js';
 
-// TIHAR, the festival of lights (best with night).
-//  - Strings of fairy lights (jhilimili) along the rooflines of houses around the visitor, with
-//    some strands hanging down the corners; warm white, gold or multicolour, gently twinkling/chasing.
-//  - Diyas (oil lamps) flickering along the doorsteps of every street.
-//  - Rangoli mandalas on the ground at doorsteps, and rings of diyas around the temples.
-//  - Marigold-orange strands over ground-floor doorways.
-// Lights regenerate around the camera as it moves, fade with night and with the festival level.
+// TIHAR, the festival of lights, and much more (see TiharLife.js for bazaars, gamala, animals, fireworks).
+//  - Strings of fairy lights (jhilimili) along the rooflines of houses around the visitor.
+//  - Diyas flickering along the doorsteps, rangoli at the doors, rings of diyas around temples.
+//  - Marigold strands over ground-floor doorways.
+// Everything regenerates around the camera as it moves and fades with the festival level.
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const THEMES = [
@@ -43,8 +42,8 @@ const POINT_FRAG = /* glsl */`
   }`;
 
 export class Tihar {
-  constructor({ scene, terrain, pedestrians, cityLod, landmarks, discovery }) {
-    Object.assign(this, { scene, terrain, pedestrians, cityLod, landmarks, discovery });
+  constructor({ scene, terrain, pedestrians, cityLod, landmarks, discovery, audio }) {
+    Object.assign(this, { scene, terrain, pedestrians, cityLod, landmarks, discovery, audio });
     this.group = new THREE.Group(); this.group.name = 'festival:tihar'; this.group.visible = false;
     scene.add(this.group);
     this.level = 0; this.target = 0;
@@ -52,6 +51,7 @@ export class Tihar {
     this.radius = 150; this.maxBuildings = 2200;
     this.uLevel = { value: 0 };
     this.mats = [];
+    this.life = new TiharLife({ group: this.group, terrain, pedestrians, audio, uLevel: this.uLevel });
   }
 
   setQuality(p) {
@@ -76,6 +76,7 @@ export class Tihar {
   }
 
   clear() {
+    this.life.removeCrowds();
     for (const c of [...this.group.children]) { this.group.remove(c); c.geometry?.dispose(); c.material?.dispose(); }
     this.mats = [];
   }
@@ -87,6 +88,7 @@ export class Tihar {
     this.buildHouseLights(center);
     this.buildStreetDiyasAndRangoli(center);
     this.buildTempleDiyas();
+    this.life.build(center, this.radius, this.sites);
   }
 
   // fairy lights along rooflines (from the OSM building boxes of the city layer)
@@ -154,7 +156,7 @@ export class Tihar {
   buildStreetDiyasAndRangoli(c) {
     const walks = this.pedestrians.walks.filter((w) => w.pts.some((p) => Math.hypot(p.x - c.x, p.z - c.z) < this.radius));
     const pos = [], col = [], ph = [], mode = [], tmp = new THREE.Color();
-    const rangoli = [];
+    const rangoli = []; this.sites = [];
     for (const w of walks) {
       for (let i = 0; i < w.pts.length - 1; i++) {
         const a = w.pts[i], b = w.pts[i + 1], L = a.distanceTo(b), d = b.clone().sub(a).normalize(), n = new THREE.Vector3(-d.z, 0, d.x);
@@ -165,6 +167,7 @@ export class Tihar {
             if (Math.random() < 0.35) continue;
             const q = p.clone().addScaledVector(n, side * rnd(0.42, 0.5));
             pos.push(q.x, this.ground(q.x, q.z) + 0.03, q.z);
+            if (Math.random() < 0.5) this.sites.push({ x: q.x, y: this.ground(q.x, q.z) + 0.03, z: q.z, dir: n.clone().multiplyScalar(side) });
             tmp.setHSL(rnd(0.07, 0.11), 1, rnd(0.55, 0.65)); col.push(tmp.r, tmp.g, tmp.b);
             ph.push(Math.random()); mode.push(2);
             if (Math.random() < 0.05) rangoli.push({ p: p.clone().addScaledVector(n, side * 0.3), r: rnd(0.1, 0.17) });
@@ -249,6 +252,7 @@ export class Tihar {
     if (this.level < 0.01 && this.target === 0) { if (this.group.visible) { this.group.visible = false; this.clear(); this.center.set(1e9, 0, 0); } return; }
     if (!this.pedestrians.walks.length) return; // street data still streaming
     if (focus.distanceTo(this.center) > this.radius * 0.6) this.build(focus);
+    this.life.update(dt, t, this.level, U.uNight.value);
   }
 
   resize() { for (const m of this.mats) m.uniforms.uScale.value = innerHeight * 0.5 * Math.min(devicePixelRatio || 1, 2); }

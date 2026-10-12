@@ -139,7 +139,7 @@
       "label": "Tihar",
       "icon": "✺",
       "status": "live",
-      "description": "Strings of lights along every roofline, diyas flickering on the doorsteps, rangoli at the doors, marigold garlands and rings of lamps around the temples. Best at night.",
+      "description": "Tihar in full: bazaars of Asan and Indra Chowk heaped with sayapatri and makhamali garlands, diyas and sel roti; gamala of marigolds and Laxmi's footprints at the doors; garlanded dogs, cows and crows; deusi-bhailo groups; and at night jhilimili lights, diyas, jhirjhire sparklers, charkhi and fireworks over the valley.",
       "params": {
         "time": 0.9
       },
@@ -147,7 +147,9 @@
         "diyas",
         "houseLights",
         "rangoli",
-        "marigolds"
+        "marigolds",
+        "bazaars",
+        "fireworks"
       ],
       "research": [
         "https://en.wikipedia.org/wiki/Tihar_(festival)"
