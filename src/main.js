@@ -27,6 +27,7 @@ import { Pigeons, Aircraft, Clouds } from './life/Ambient.js';
 import { AudioSystem } from './audio/AudioSystem.js';
 import { Weather } from './weather/Weather.js';
 import { Dashain } from './festivals/Dashain.js';
+import { IndraJatra } from './festivals/IndraJatra.js';
 import { Tihar } from './festivals/Tihar.js';
 import { UI } from './ui/UI.js';
 
@@ -78,6 +79,7 @@ async function boot() {
   const audio = new AudioSystem();
   const weather = new Weather(scene, camera, env, audio);
   const dashain = new Dashain({ scene, terrain, pedestrians });
+  const indra = new IndraJatra({ scene, terrain, pedestrians, streamer, audio });
   const tihar = new Tihar({ scene, terrain, pedestrians, cityLod, landmarks, discovery, audio });
 
   // post-processing (bloom only on desktop profiles)
@@ -92,7 +94,7 @@ async function boot() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
     composer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
     bloom.enabled = p.bloom;
-    env.setQuality(p); streamer.setQuality(p); cityLod.setQuality(p); traffic.setQuality(p); pedestrians.setQuality(p); pigeons.setQuality(p); clouds.setQuality(p); weather.setQuality(p); dashain.setQuality(p); tihar.setQuality(p);
+    env.setQuality(p); streamer.setQuality(p); cityLod.setQuality(p); traffic.setQuality(p); pedestrians.setQuality(p); pigeons.setQuality(p); clouds.setQuality(p); weather.setQuality(p); dashain.setQuality(p); tihar.setQuality(p); indra.setQuality(p);
   };
   store.on('quality', applyQuality);
 
@@ -140,6 +142,7 @@ async function boot() {
   experiences.register('traffic', { enable: () => {}, disable: () => {} });
   experiences.register('rain', { enable: (p) => weather.enable(p), disable: () => weather.disable() });
   for (const name of ['kites', 'pings', 'marketCrowds']) experiences.register(name, { enable: () => dashain.enable(), disable: () => dashain.disable() });
+  for (const name of ['festivalCrowds', 'yosinPole', 'chariots', 'lakhey', 'musicians', 'festivalLights']) experiences.register(name, { enable: () => indra.enable(), disable: () => indra.disable() });
   for (const name of ['diyas', 'houseLights', 'rangoli', 'marigolds', 'bazaars', 'fireworks']) experiences.register(name, { enable: () => tihar.enable(), disable: () => tihar.disable() });
   store.on('selected', (s) => { if (!s && store.get('phase') === 'explore') rig.autoOrbit = 0; });
 
@@ -217,7 +220,7 @@ async function boot() {
     if (zone !== lastZone) { lastZone = zone; store.emit('zone:current', zone && zone.url ? zone : { name: 'Kathmandu Valley' }); }
 
     weather.update(dt, focus, altitude, e.night);
-    dashain.update(dt, elapsed, focus);
+    dashain.update(dt, elapsed, focus); indra.update(dt, elapsed, focus);
     tihar.update(dt, elapsed, focus);
     const wl = weather.level;
     const dens = THREE.MathUtils.lerp(1, 0.4, e.night) * (1 - 0.25 * wl);
@@ -245,7 +248,7 @@ async function boot() {
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
-    lights.resize(); tihar.resize();
+    lights.resize(); tihar.resize(); indra.resize();
   });
 
   if (qp.has('stats')) {
@@ -257,7 +260,7 @@ async function boot() {
     store.on('frame', tick);
     setInterval(() => { const i = renderer.info; el.textContent = `${frames} fps · ${i.render.calls} calls · ${(i.render.triangles / 1e3).toFixed(0)}k tris · ${store.get('quality')}`; frames = 0; }, 1000);
   }
-  app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather; app.dashain = dashain; app.tihar = tihar;
+  app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather; app.dashain = dashain; app.tihar = tihar; app.indra = indra;
   window.__ek = app; // handy for debugging in the console
 }
 

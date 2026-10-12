@@ -144,3 +144,7 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 ## Phase 3d — Tihar, the full festival
 - `src/festivals/TiharLife.js`: Tihar bazaars (Asan, Indra Chowk, New Road, Khichapokhari) with garland/diya/sel-roti stalls and crowds; gamala (potted marigolds) and Laxmi paila at doors; deusi-bhailo groups; garlanded dogs (Kukur Tihar) and cows (Gai Tihar); crows on rooftops (Kaag Tihar); at night jhirjhire sparklers, charkhi spinners and GPU fireworks.
 - `AudioSystem.firework()` / `cracker()` — rocket whistle, boom, crackle and firecracker strings.
+
+## Phase 3e — Indra Jatra
+- `src/festivals/IndraJatra.js`: Yosin pole with Indradhwaja at Hanuman Dhoka; Swet Bhairav's gilded mask with flowing jand; Indra displayed (arms outstretched, bound); dabali stage with Dasavatar dancers; Lakhey dancers and Pulu Kisi roaming Basantapur; Ganesh, Bhairav and Kumari chariots hauled with rope pullers and a dhime band along Basantapur → Makhan → Indra Chowk → Kel Tole → Asan (street-snapped), with crowds that follow; bunting across the route by day, dagin butter lamps at night.
+- `AudioSystem.dhime()` / `bhusya()` — drum and cymbal rhythm near the procession.

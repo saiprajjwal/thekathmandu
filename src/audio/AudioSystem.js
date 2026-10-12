@@ -111,6 +111,22 @@ export class AudioSystem {
     for (let i = 0; i < 10; i++) this.noiseBurst(t + 0.35 + Math.random() * 0.9, 0.04, 'highpass', 2500, vol * 0.25);
   }
 
+  /** dhime drum hit (Newar barrel drum) */
+  dhime(v = 0.5) {
+    if (!this.ctx || !this.enabled) return;
+    const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.18);
+    g.gain.setValueAtTime(0.32 * v, t); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.25);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.3);
+    this.noiseBurst(t, 0.03, 'bandpass', 900, 0.08 * v);
+  }
+
+  /** bhusya cymbals */
+  bhusya(v = 0.5) {
+    if (!this.ctx || !this.enabled) return;
+    this.noiseBurst(this.ctx.currentTime, 0.35, 'highpass', 5000, 0.05 * v);
+  }
+
   /** a string of firecrackers popping somewhere nearby */
   cracker() {
     if (!this.ctx || !this.enabled) return;
