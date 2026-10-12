@@ -27,6 +27,7 @@ import { Pigeons, Aircraft, Clouds } from './life/Ambient.js';
 import { AudioSystem } from './audio/AudioSystem.js';
 import { Weather } from './weather/Weather.js';
 import { Dashain } from './festivals/Dashain.js';
+import { PashupatiLife } from './life/PashupatiLife.js';
 import { IndraJatra } from './festivals/IndraJatra.js';
 import { Tihar } from './festivals/Tihar.js';
 import { UI } from './ui/UI.js';
@@ -79,6 +80,7 @@ async function boot() {
   const audio = new AudioSystem();
   const weather = new Weather(scene, camera, env, audio);
   const dashain = new Dashain({ scene, terrain, pedestrians });
+  const pashupati = new PashupatiLife({ scene, terrain, streamer, pedestrians, audio });
   const indra = new IndraJatra({ scene, terrain, pedestrians, streamer, audio });
   const tihar = new Tihar({ scene, terrain, pedestrians, cityLod, landmarks, discovery, audio });
 
@@ -220,7 +222,7 @@ async function boot() {
     if (zone !== lastZone) { lastZone = zone; store.emit('zone:current', zone && zone.url ? zone : { name: 'Kathmandu Valley' }); }
 
     weather.update(dt, focus, altitude, e.night);
-    dashain.update(dt, elapsed, focus); indra.update(dt, elapsed, focus);
+    dashain.update(dt, elapsed, focus); indra.update(dt, elapsed, focus); pashupati.update(dt, elapsed, focus, store.get('time'));
     tihar.update(dt, elapsed, focus);
     const wl = weather.level;
     const dens = THREE.MathUtils.lerp(1, 0.4, e.night) * (1 - 0.25 * wl);
@@ -248,7 +250,7 @@ async function boot() {
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
-    lights.resize(); tihar.resize(); indra.resize();
+    lights.resize(); tihar.resize(); indra.resize(); pashupati.resize();
   });
 
   if (qp.has('stats')) {
@@ -260,7 +262,7 @@ async function boot() {
     store.on('frame', tick);
     setInterval(() => { const i = renderer.info; el.textContent = `${frames} fps · ${i.render.calls} calls · ${(i.render.triangles / 1e3).toFixed(0)}k tris · ${store.get('quality')}`; frames = 0; }, 1000);
   }
-  app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather; app.dashain = dashain; app.tihar = tihar; app.indra = indra;
+  app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather; app.dashain = dashain; app.tihar = tihar; app.indra = indra; app.pashupati = pashupati;
   window.__ek = app; app.THREE_V = THREE.Vector3; // handy for debugging in the console
 }
 
