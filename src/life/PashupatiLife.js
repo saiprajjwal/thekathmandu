@@ -256,6 +256,7 @@ export class PashupatiLife {
     if (!loaded) { this.group.visible = false; return; }
     if (!this.built) { if (!this.pedestrians.walks.length) return; this.build(z.reliefData); }
     const d = focus.distanceTo(this.temple);
+    if (this.stallCount === undefined && (this.stallTry = (this.stallTry || 0) - dt) <= 0) { this.stallTry = 3; this.buildStalls(); }
     this.group.visible = d < 90;
     if (!this.group.visible) return;
 
@@ -280,12 +281,12 @@ export class PashupatiLife {
       for (let k = 0; k < 24; k++) { const r = (k % 8) / 8 * Math.PI * 2, tier = Math.floor(k / 8); fp.setXYZ(i * 24 + k, wp.x + Math.cos(r) * (0.028 - tier * 0.008), wp.y + 0.03 + tier * 0.025, wp.z + Math.sin(r) * (0.028 - tier * 0.008)); }
     });
     fp.needsUpdate = true;
-    if (this.audio && this.aarati > 0.5 && d < 40) {
+    if (this.audio?.ctx && this.audio.enabled && this.aarati > 0.5 && d < 40) {
       this.beat -= dt;
-      if (this.beat <= 0) { this.beat = 0.42; this.step = ((this.step || 0) + 1) % 4; this.audio.dhime?.(this.step === 0 ? 0.5 : 0.25); if (this.step % 2 === 0) this.audio.bell?.(this.audio.ctx?.currentTime ?? 0); }
+      if (this.beat <= 0) { this.beat = 0.42; this.step = ((this.step || 0) + 1) % 4; this.audio.dhime?.(this.step === 0 ? 0.5 : 0.25); if (this.step % 2 === 0) this.audio.bell?.(this.audio.ctx.currentTime); }
     }
     // temple bells now and then whenever near
-    if (this.audio?.ctx && d < 25) { this.bellT -= dt; if (this.bellT <= 0) { this.bellT = rnd(2, 7); this.audio.bell?.(this.audio.ctx.currentTime); } }
+    if (this.audio?.ctx && this.audio.enabled && d < 25) { this.bellT -= dt; if (this.bellT <= 0) { this.bellT = rnd(2, 7); this.audio.bell?.(this.audio.ctx.currentTime); } }
 
     // pilgrims' queue shuffling towards the gate
     {

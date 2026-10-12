@@ -222,8 +222,11 @@ async function boot() {
     if (zone !== lastZone) { lastZone = zone; store.emit('zone:current', zone && zone.url ? zone : { name: 'Kathmandu Valley' }); }
 
     weather.update(dt, focus, altitude, e.night);
-    dashain.update(dt, elapsed, focus); indra.update(dt, elapsed, focus); pashupati.update(dt, elapsed, focus, store.get('time'));
-    tihar.update(dt, elapsed, focus);
+    // festival / life layers must never stop the render loop
+    for (const [name, fn] of [['dashain', () => dashain.update(dt, elapsed, focus)], ['indra', () => indra.update(dt, elapsed, focus)],
+      ['pashupati', () => pashupati.update(dt, elapsed, focus, store.get('time'))], ['tihar', () => tihar.update(dt, elapsed, focus)]]) {
+      try { fn(); } catch (err) { if (!loop.warned?.[name]) { (loop.warned ||= {})[name] = 1; console.error(name, err); } }
+    }
     const wl = weather.level;
     const dens = THREE.MathUtils.lerp(1, 0.4, e.night) * (1 - 0.25 * wl);
     traffic.setDensity(dens); pedestrians.setDensity(THREE.MathUtils.lerp(1, 0.35, e.night) * (1 - 0.55 * wl));
