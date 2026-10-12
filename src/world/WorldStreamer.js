@@ -48,7 +48,7 @@ export class WorldStreamer {
     z.state = 'loading';
     store.emit('zone:loading', z);
     try {
-      const gltf = await loadGLB(z.url);
+      const gltf = await loadGLB(z.url + (z.bytes ? `?v=${z.bytes}` : '')); // bust stale browser caches when a zone is re-exported
       if (z.state !== 'loading') return;
       z.root = gltf.scene;
       z.root.name = 'zone:' + z.id;
