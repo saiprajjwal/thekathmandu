@@ -179,7 +179,7 @@ export class Holi {
       fragmentShader: /* glsl */`uniform float uLevel; varying vec2 vUv; varying float vS;
         float h(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }
         void main(){ float r = length(vUv), a = atan(vUv.y, vUv.x);
-          float edge = 0.7 + 0.25 * sin(a * 5.0 + vS * 20.0) + 0.1 * sin(a * 13.0 + vS * 7.0);
+          float edge = 0.78 + 0.1 * sin(a * 3.0 + vS * 20.0) + 0.07 * sin(a * 7.0 + vS * 7.0) + 0.05 * sin(a * 17.0 + vS * 3.0);
           float k = fract(vS * 7.0);
           vec3 c = k < 0.2 ? vec3(1.0, 0.12, 0.55) : k < 0.4 ? vec3(0.12, 0.8, 0.3) : k < 0.6 ? vec3(1.0, 0.82, 0.1) : k < 0.8 ? vec3(0.25, 0.45, 1.0) : vec3(0.6, 0.2, 0.9);
           float alpha = smoothstep(edge, edge - 0.15, r) * (0.55 + 0.35 * h(floor(vUv * 6.0) + vS)) * uLevel;
