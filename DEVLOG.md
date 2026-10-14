@@ -161,3 +161,7 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 ## Phase 5a — Old Blender people replaced
 - The baked static crowds (Asan, Basantapur, Durbar Square, Indra Chowk, Patan, Taumadhi) and the Boudha kora rings were moved to `KTM_ReplacedGeneric` in the master scene; kathmandu-core, patan, bhaktapur and boudha re-exported.
 - Their positions (`public/data/static-people.json`) now hold the new Nepali crowd: standing groups turned towards each other (`src/life/StaticPeople.js`, `Pedestrians.makeGroup`), and pilgrims walking the kora clockwise around Boudha.
+
+## Phase 5b — Visual quality
+- Procedural surface detail for exported materials (`CityMaterials.js` DETAIL): brick courses with mortar, roof tiles, wood grain, paving joints, weathered plaster/stone with rain streaks, textured grass/earth; fades with distance.
+- Ambient occlusion (GTAOPass) on desktop profiles (`quality.json` `ao`).

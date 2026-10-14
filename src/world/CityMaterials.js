@@ -34,9 +34,78 @@ function patch(mat, key, fn) {
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     fn(sh);
+    const kind = mat.userData.detail;
+    if (kind) {
+      if (!sh.fragmentShader.includes('varying vec3 vWPos')) header(sh);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + DETAIL[kind]);
+    }
   };
-  mat.customProgramCacheKey = () => key;
+  mat.customProgramCacheKey = () => key + ':' + (mat.userData.detail || '');
+  mat.userData.patched = true;
   mat.needsUpdate = true;
+}
+
+// ---------------------------------------------------------------- procedural surface detail
+// The Blender "Knit" materials export as flat colours; these bring back brick courses, roof tiles,
+// wood grain, paving joints and weathering on plaster and stone, fading out with distance.
+const DETAIL_HEAD = /* glsl */`
+{
+  vec3 dn = normalize(vWN); float dVert = 1.0 - smoothstep(0.35, 0.6, abs(dn.y));
+  vec2 dDir = normalize(dn.xz + 1e-5); float dAlong = dot(vWPos.xz, vec2(-dDir.y, dDir.x));
+  vec2 uvW = vec2(dAlong, vWPos.y), uvG = vWPos.xz;
+  float dFade = 1.0 - smoothstep(5.0, 28.0, length(cameraPosition - vWPos));
+  float det = 1.0;
+`;
+const DETAIL_TAIL = `  diffuseColor.rgb *= det;\n}\n`;
+const DETAIL = {
+  brick: DETAIL_HEAD + /* glsl */`
+  vec2 b = uvW / vec2(0.024, 0.009); b.x += step(1.0, mod(b.y, 2.0)) * 0.5;
+  vec2 f = fract(b), id = floor(b); vec2 w = fwidth(b) * 1.2;
+  float lines = max(1.0 - smoothstep(0.07, 0.07 + w.y, f.y), 1.0 - smoothstep(0.035, 0.035 + w.x, f.x));
+  float near = mix(0.84 + 0.3 * h21(id), 1.28, lines * 0.75);
+  float far = 0.92 + 0.16 * vnoise(uvW * 3.0);
+  det = mix(far, near, dFade * dVert) * (0.94 + 0.1 * vnoise(uvW * 0.8));
+` + DETAIL_TAIL,
+  roof: DETAIL_HEAD + /* glsl */`
+  vec2 b = vec2(dAlong / 0.022, vWPos.y / 0.011); b.x += step(1.0, mod(b.y, 2.0)) * 0.5;
+  vec2 f = fract(b), w = fwidth(b) * 1.2;
+  float sl = smoothstep(0.25, 0.4, abs(dn.y)) * (1.0 - smoothstep(0.96, 0.995, abs(dn.y)));
+  float lines = max(1.0 - smoothstep(0.12, 0.12 + w.y, f.y), (1.0 - smoothstep(0.03, 0.03 + w.x, f.x)) * 0.6);
+  float near = mix(0.86 + 0.26 * h21(floor(b)), 0.62, lines);
+  det = mix(0.9 + 0.2 * vnoise(uvG * 2.5), near, dFade * sl) * (0.95 + 0.1 * vnoise(uvG * 0.7));
+` + DETAIL_TAIL,
+  wood: DETAIL_HEAD + /* glsl */`
+  float g = vnoise(vec2(dAlong * 160.0, vWPos.y * 6.0)) * 0.6 + vnoise(vec2(dAlong * 40.0, vWPos.y * 2.0)) * 0.4;
+  det = mix(0.95, 0.75 + 0.45 * g, dFade);
+` + DETAIL_TAIL,
+  pave: DETAIL_HEAD + /* glsl */`
+  vec2 b = uvG / vec2(0.05, 0.035); b.x += step(1.0, mod(b.y, 2.0)) * 0.5;
+  vec2 f = fract(b), w = fwidth(b) * 1.2;
+  float lines = max(1.0 - smoothstep(0.05, 0.05 + w.y, f.y), 1.0 - smoothstep(0.035, 0.035 + w.x, f.x));
+  float near = mix(0.86 + 0.24 * h21(floor(b)), 0.7, lines);
+  det = mix(0.93 + 0.14 * vnoise(uvG * 2.0), near, dFade * (1.0 - dVert)) * (0.92 + 0.14 * vnoise(uvG * 0.5));
+` + DETAIL_TAIL,
+  plaster: DETAIL_HEAD + /* glsl */`
+  det = 0.9 + 0.1 * vnoise(uvW * 3.5) + 0.06 * vnoise(uvW * 22.0) * dFade;
+  det -= 0.12 * smoothstep(0.55, 1.0, vnoise(vec2(dAlong * 28.0, vWPos.y * 1.2))) * dVert;   // rain streaks
+` + DETAIL_TAIL,
+  grass: DETAIL_HEAD + /* glsl */`
+  det = 0.78 + 0.3 * vnoise(uvG * 5.0) + 0.14 * vnoise(uvG * 31.0) * dFade;
+` + DETAIL_TAIL,
+  generic: DETAIL_HEAD + /* glsl */`
+  det = 0.93 + 0.12 * vnoise(vWPos.xz * 2.3 + vWPos.y * 3.1);
+` + DETAIL_TAIL,
+};
+
+function detailKind(n) {
+  if (/Water|Glass|Glow|Gold|Bronze|Flag|Cloth|Skin|Hair|Lamp|Silver|Brass|Sign|Helmet|Tire|Chrome|Metal/.test(n)) return null;
+  if (/Brick/.test(n)) return 'brick';
+  if (/Roof|Tin|Slate/.test(n)) return 'roof';
+  if (/Wood|Bark|Pyre/.test(n)) return 'wood';
+  if (/Pave|DharaFloor|Sidewalk|DurbarPave/.test(n)) return 'pave';
+  if (/Grass|Forest|Park|Terrain|CityGround|Earth|RiverBank|Terraces/.test(n)) return 'grass';
+  if (/Plaster|Stone|White|Cream|Facade|Concrete|Stupa|Palace|Gate|Mustard|Babar|Bishal|PaleGreen|Yellow|NHP|Dharahara|Stele/.test(n)) return 'plaster';
+  return 'generic';
 }
 
 const header = (sh, extraFrag = '') => {
@@ -229,6 +298,7 @@ export function prepareZoneMaterials(root) {
       m.flatShading = false;
       m.envMapIntensity = 0.6;
       const n = m.name || '';
+      m.userData.detail = detailKind(n);
       if (/Lamp_Glow|Glow|Fountain_Jet/.test(n)) patchNightGlow(m, 4);
       else if (/Glass_Window/.test(n)) patchNightGlow(m, 1.5);
       else if (/Knit_Flag/.test(n)) patchFlag(m); // prayer flags only (Cloth* is people's clothing)
@@ -236,6 +306,7 @@ export function prepareZoneMaterials(root) {
       else if (cat === 'landmarks' && !/Water|Asphalt|Sidewalk|Grass|Pave|Floor/.test(n)) patchLandmark(m);
       else if (cat === 'ground' || /Asphalt|Pave|Sidewalk|Street|Floor/.test(n)) patchGround(m);
       if (/Water/.test(n)) { m.roughness = 0.12; m.metalness = 0.0; if (!/Glow/.test(n)) { m.emissive?.setRGB(0.05, 0.075, 0.11); patchNightGlow(m, 1.6); } } // water keeps a faint moonlit sheen at night
+      if (m.userData.detail && !m.userData.patched) patch(m, 'det', () => {});
       if (/Gold|Bronze/.test(n)) { m.metalness = 0.55; m.roughness = 0.32; if (/Gold/.test(n)) { m.color.setRGB(0.95, 0.66, 0.18); m.emissive?.setRGB(0.16, 0.09, 0.0); } }
       return m;
     });

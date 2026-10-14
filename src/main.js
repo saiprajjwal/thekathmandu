@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
@@ -92,6 +93,10 @@ async function boot() {
   // post-processing (bloom only on desktop profiles)
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
+  // ambient occlusion: contact shadows in corners, under eaves and between buildings (desktop profiles)
+  const ao = new GTAOPass(scene, camera, innerWidth, innerHeight, undefined, { radius: 0.22, distanceExponent: 1.4, thickness: 0.6, scale: 1.0, samples: 12 }, { radius: 6, rings: 2, samples: 12 });
+  ao.blendIntensity = 0.85;
+  composer.addPass(ao);
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.38, 0.5, 1.8);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
@@ -100,7 +105,7 @@ async function boot() {
     const p = quality.profile;
     renderer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
     composer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
-    bloom.enabled = p.bloom;
+    bloom.enabled = p.bloom; ao.enabled = !!p.ao;
     env.setQuality(p); streamer.setQuality(p); cityLod.setQuality(p); traffic.setQuality(p); pedestrians.setQuality(p); pigeons.setQuality(p); clouds.setQuality(p); weather.setQuality(p); dashain.setQuality(p); tihar.setQuality(p); indra.setQuality(p); holi.setQuality(p);
   };
   store.on('quality', applyQuality);
@@ -251,7 +256,7 @@ async function boot() {
     for (const p of discovery.points) templeProx = Math.max(templeProx, 1 - Math.min(1, p.position.distanceTo(focus) / 12));
     audio.update(dt, { altitude, cityProx: 1 - Math.min(1, dCore / 150), templeProx, night: e.night, traffic: dens });
 
-    if (bloom.enabled) composer.render(); else renderer.render(scene, camera);
+    if (bloom.enabled || ao.enabled) composer.render(); else renderer.render(scene, camera);
     store.emit('frame');
     requestAnimationFrame(loop);
   };
