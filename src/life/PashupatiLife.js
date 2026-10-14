@@ -46,6 +46,7 @@ export class PashupatiLife {
     this.shiv = r.shivalaya.map(([x, y]) => { const v = B(x, y, 0); v.y = this.h(v.x, v.z); return v; });
     this.hillPath = r.hill_path.map(([x, y, z]) => B(x, y, z));
     this.buildFires();
+    this.buildGlow();
     this.buildAarati(toRiver);
     this.buildPeople(toRiver);
     this.buildMonkeys();
@@ -83,7 +84,7 @@ export class PashupatiLife {
       return m;
     };
     // flames: short-lived, rising and shrinking, yellow core -> red
-    mk(n * F, F, 0.16, /* glsl */`
+    mk(n * F, F, 0.3, /* glsl */`
       uniform float uNight; varying float vT; varying float vOn;
       void main(){ float d = length(gl_PointCoord - 0.5); vec3 c = mix(vec3(1.0, 0.85, 0.4), vec3(1.0, 0.25, 0.05), vT);
         gl_FragColor = vec4(c * (2.2 + uNight * 1.5), smoothstep(0.5, 0.0, d) * (1.0 - vT) * vOn * 0.9); }`,
@@ -99,6 +100,34 @@ export class PashupatiLife {
       /* glsl */`float t = fract(uTime * (0.05 + aSeed * 0.04) + aSeed * 7.0); vT = t;
         vec3 p = position + vec3(t * 0.9 + sin(uTime * 0.3 + aSeed * 20.0) * 0.08 * t, 0.15 + t * 2.2, -t * 0.4 + cos(uTime * 0.27 + aSeed * 9.0) * 0.08 * t);
         float sz = 0.5 + t * 2.5;`, THREE.NormalBlending);
+  }
+
+  // ---------------------------------------------------------------- night glow: halos over the pyres, oil lamps along the ghats
+  buildGlow() {
+    const pos = [], kind = [], seed = [];
+    this.pyres.forEach((p, i) => { pos.push(p.x, p.y + 0.12, p.z); kind.push(i); seed.push(Math.random()); });
+    const nP = this.pyres.length;
+    // lamps along the top of the ghat steps (both banks) and in front of each Shivalaya
+    const r = this.reliefPts || [];
+    for (const s of this.shiv) for (let k = -1; k <= 1; k++) { pos.push(s.x + k * 0.08, s.y + 0.08, s.z); kind.push(-1); seed.push(Math.random()); }
+    for (const p of this.pyres) for (let k = 0; k < 6; k++) { const q = p.clone().add(new THREE.Vector3(Math.sin(k) * 0.4, 0, Math.cos(k) * 0.4)); q.y = this.h(q.x, q.z) + 0.04; pos.push(q.x, q.y, q.z); kind.push(-1); seed.push(Math.random()); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('aKind', new THREE.Float32BufferAttribute(kind, 1));
+    g.setAttribute('aSeed', new THREE.Float32BufferAttribute(seed, 1));
+    const m = new THREE.ShaderMaterial({
+      uniforms: { uTime: U.uTime, uNight: U.uNight, uScale: this.uScale, uBurn: this.uBurn }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: /* glsl */`uniform float uTime; uniform float uScale; uniform float uBurn[${nP}]; attribute float aKind; attribute float aSeed; varying float vA; varying float vHalo;
+        void main(){ vHalo = aKind >= 0.0 ? 1.0 : 0.0; float on = aKind >= 0.0 ? uBurn[int(aKind + 0.5)] : 1.0;
+          vA = on * (0.8 + 0.2 * sin(uTime * (vHalo > 0.5 ? 7.0 : 13.0) + aSeed * 30.0));
+          vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
+          gl_PointSize = clamp(uScale * (vHalo > 0.5 ? 1.6 : 0.12) / -mv.z, 1.0, 400.0); }`,
+      fragmentShader: /* glsl */`uniform float uNight; varying float vA; varying float vHalo;
+        void main(){ float d = length(gl_PointCoord - 0.5);
+          float a = vHalo > 0.5 ? pow(smoothstep(0.5, 0.0, d), 2.2) * 0.55 : smoothstep(0.5, 0.0, d);
+          gl_FragColor = vec4(vec3(1.0, 0.55, 0.2) * (vHalo > 0.5 ? 1.2 : 2.6), a * vA * (0.15 + 0.85 * uNight)); }`,
+    });
+    const pts = new THREE.Points(g, m); pts.frustumCulled = false; this.group.add(pts);
   }
 
   // ---------------------------------------------------------------- evening aarati
@@ -133,7 +162,7 @@ export class PashupatiLife {
       uniforms: { uTime: U.uTime, uScale: this.uScale, uA: this.uAarati }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: /* glsl */`uniform float uTime; uniform float uScale; attribute float aSeed; varying float vB;
         void main(){ vB = 0.7 + 0.3 * sin(uTime * 17.0 + aSeed * 40.0); vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
-          gl_PointSize = clamp(uScale * 0.09 / -mv.z, 1.0, 24.0); }`,
+          gl_PointSize = clamp(uScale * 0.2 / -mv.z, 1.0, 40.0); }`,
       fragmentShader: /* glsl */`uniform float uA; varying float vB; void main(){ float d = length(gl_PointCoord - 0.5);
         gl_FragColor = vec4(vec3(1.0, 0.7, 0.3) * 3.0 * vB, smoothstep(0.5, 0.0, d) * uA); }`,
     }));
