@@ -16,7 +16,8 @@
    "antialias": true,
    "cityLod": 1.0,
    "altitudeBoost": 400,
-   "rain": 14000
+   "rain": 14000,
+   "ao": true
   },
   "balanced": {
    "label": "Desktop Balanced",
@@ -34,7 +35,8 @@
    "antialias": true,
    "cityLod": 0.8,
    "altitudeBoost": 240,
-   "rain": 8000
+   "rain": 8000,
+   "ao": true
   },
   "mobile": {
    "label": "Mobile",
@@ -52,7 +54,8 @@
    "antialias": false,
    "cityLod": 0.3,
    "altitudeBoost": 60,
-   "rain": 3000
+   "rain": 3000,
+   "ao": false
   }
  }
 }
