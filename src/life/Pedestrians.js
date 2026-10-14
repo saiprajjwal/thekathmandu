@@ -324,6 +324,38 @@ export class Pedestrians {
     }
   }
 
+  /** Fixed groups of people (standing crowds, kora walkers) that share the crowd look and shader.
+   *  items: [{ pos: Vector3, yaw, type?, gait? }] -> { items, meshes, set(i, pos, yaw, gait) } */
+  makeGroup(items) {
+    const byType = new Map(), col = new THREE.Color(), meshes = [];
+    for (const it of items) { it.type = it.type || this.pickType(it.pos); if (!byType.has(it.type)) byType.set(it.type, []); byType.get(it.type).push(it); }
+    for (const [type, list] of byType) {
+      const geo = this.geos[type].clone(), k = list.length;
+      const attrs = {
+        aPhase: new THREE.InstancedBufferAttribute(new Float32Array(k), 1), aGait: new THREE.InstancedBufferAttribute(new Float32Array(k), 1),
+        aRate: new THREE.InstancedBufferAttribute(new Float32Array(k), 1), aSkin: new THREE.InstancedBufferAttribute(new Float32Array(k * 3), 3),
+        aGarment: new THREE.InstancedBufferAttribute(new Float32Array(k * 3), 3),
+      };
+      for (const [n, v] of Object.entries(attrs)) geo.setAttribute(n, v);
+      const mesh = new THREE.InstancedMesh(geo, this.mat, k); mesh.frustumCulled = false; mesh.userData.attrs = attrs;
+      list.forEach((it, j) => {
+        it.mesh = mesh; it.idx = j;
+        attrs.aPhase.setX(j, Math.random() * 10); attrs.aRate.setX(j, Math.PI * 2 * 0.8); attrs.aGait.setX(j, it.gait ?? 0);
+        col.set(SKIN[(Math.random() * SKIN.length) | 0]); attrs.aSkin.setXYZ(j, col.r, col.g, col.b);
+        const g = GARMENT[type]; col.set(g[(Math.random() * g.length) | 0]); attrs.aGarment.setXYZ(j, col.r, col.g, col.b);
+        this.q.setFromAxisAngle(this.up, it.yaw || 0); this.m.compose(it.pos, this.q, this.one); mesh.setMatrixAt(j, this.m);
+      });
+      this.scene.add(mesh); meshes.push(mesh);
+    }
+    const self = this;
+    return {
+      items, meshes,
+      set(it, pos, yaw) { self.q.setFromAxisAngle(self.up, yaw); self.m.compose(pos, self.q, self.one); it.mesh.setMatrixAt(it.idx, self.m); },
+      commit() { for (const m of meshes) { m.instanceMatrix.needsUpdate = true; m.userData.attrs.aGait.needsUpdate = true; } },
+      setVisible(v) { for (const m of meshes) m.visible = v; },
+    };
+  }
+
   update(dt, t, camera) {
     if (!this.people.length) return;
     dt = Math.min(dt, 0.1);

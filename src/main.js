@@ -27,6 +27,7 @@ import { Pigeons, Aircraft, Clouds } from './life/Ambient.js';
 import { AudioSystem } from './audio/AudioSystem.js';
 import { Weather } from './weather/Weather.js';
 import { Dashain } from './festivals/Dashain.js';
+import { StaticPeople } from './life/StaticPeople.js';
 import { Holi } from './festivals/Holi.js';
 import { PashupatiLife } from './life/PashupatiLife.js';
 import { IndraJatra } from './festivals/IndraJatra.js';
@@ -81,6 +82,8 @@ async function boot() {
   const audio = new AudioSystem();
   const weather = new Weather(scene, camera, env, audio);
   const dashain = new Dashain({ scene, terrain, pedestrians });
+  const staticPeople = new StaticPeople({ pedestrians, terrain });
+  loadJSON('data/static-people.json').then((d) => staticPeople.init(d)).catch((e) => console.warn('static people', e));
   const holi = new Holi({ scene, terrain, pedestrians, streamer, audio });
   const pashupati = new PashupatiLife({ scene, terrain, streamer, pedestrians, audio });
   const indra = new IndraJatra({ scene, terrain, pedestrians, streamer, audio });
@@ -236,6 +239,7 @@ async function boot() {
     traffic.update(dt);
     pedestrians.setFocus(focus);
     pedestrians.update(dt, elapsed, camera);
+    staticPeople.update(dt, focus);
     pigeons.update(dt, elapsed, (1 - e.night) * (1 - wl));
     aircraft.update(dt);
     clouds.update(dt, e.day * (1 - 0.6 * wl), 0.2 + 0.6 * wl);
@@ -268,7 +272,7 @@ async function boot() {
     store.on('frame', tick);
     setInterval(() => { const i = renderer.info; el.textContent = `${frames} fps · ${i.render.calls} calls · ${(i.render.triangles / 1e3).toFixed(0)}k tris · ${store.get('quality')}`; frames = 0; }, 1000);
   }
-  app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather; app.dashain = dashain; app.tihar = tihar; app.indra = indra; app.pashupati = pashupati; app.holi = holi;
+  app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather; app.dashain = dashain; app.tihar = tihar; app.indra = indra; app.pashupati = pashupati; app.holi = holi; app.staticPeople = staticPeople;
   window.__ek = app; app.THREE_V = THREE.Vector3; // handy for debugging in the console
 }
 

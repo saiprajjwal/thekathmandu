@@ -157,3 +157,7 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 ## Phase 3f — Holi
 - `src/festivals/Holi.js`: the Chir at Basantapur (cloth strips on three rings, burns on the full-moon night), abir powder clouds in Basantapur / Thamel / Patan / Bhaktapur / New Road (GPU burst pool), lola water balloons from the rooftops with splashes, colour stains on the squares, extra crowds, dhol rhythm.
 - Crowd shader: `uHoli` splashes people with powder colours while Holi is on.
+
+## Phase 5a — Old Blender people replaced
+- The baked static crowds (Asan, Basantapur, Durbar Square, Indra Chowk, Patan, Taumadhi) and the Boudha kora rings were moved to `KTM_ReplacedGeneric` in the master scene; kathmandu-core, patan, bhaktapur and boudha re-exported.
+- Their positions (`public/data/static-people.json`) now hold the new Nepali crowd: standing groups turned towards each other (`src/life/StaticPeople.js`, `Pedestrians.makeGroup`), and pilgrims walking the kora clockwise around Boudha.

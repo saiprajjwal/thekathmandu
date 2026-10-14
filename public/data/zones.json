@@ -29,7 +29,7 @@
     73.43
    ],
    "url": "assets/valley/kathmandu-core.glb",
-   "bytes": 5942564
+   "bytes": 5633052
   },
   {
    "id": "thamel",
@@ -86,7 +86,7 @@
     -185.34
    ],
    "url": "assets/valley/patan.glb",
-   "bytes": 3346052
+   "bytes": 3269936
   },
   {
    "id": "pashupatinath",
@@ -125,7 +125,7 @@
     239.78
    ],
    "url": "assets/valley/boudha.glb",
-   "bytes": 2616624
+   "bytes": 2522692
   },
   {
    "id": "bhaktapur",
@@ -144,7 +144,7 @@
     -222.3
    ],
    "url": "assets/valley/bhaktapur.glb",
-   "bytes": 2016984
+   "bytes": 1923656
   },
   {
    "id": "budhanilkantha",
