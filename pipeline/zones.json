@@ -1,0 +1,204 @@
+{
+  "_note": "Geographic chunk boundaries (WGS84 lat/lon). 1 Blender unit = 12 m, origin Maju Dega (27.70426N, 85.30617E) at (0, 1.9). 'status' tracks which zones have been exported for the web.",
+  "origin": {
+    "lat": 27.70426,
+    "lon": 85.30617,
+    "y_offset": 1.9,
+    "metres_per_unit": 12
+  },
+  "zones": [
+    {
+      "id": "kathmandu-core",
+      "name": "Kathmandu Core",
+      "subtitle": "Basantapur \u00b7 New Road \u00b7 Asan \u00b7 Indra Chowk",
+      "bbox": [
+        27.694,
+        85.3,
+        27.712,
+        85.322
+      ],
+      "grid": 3,
+      "status": "exported"
+    },
+    {
+      "id": "thamel",
+      "name": "Thamel",
+      "subtitle": "Thamel \u00b7 Narayanhiti \u00b7 Lazimpat edge",
+      "bbox": [
+        27.712,
+        85.3,
+        27.726,
+        85.322
+      ],
+      "grid": 2,
+      "status": "exported"
+    },
+    {
+      "id": "swayambhu",
+      "name": "Swayambhu",
+      "subtitle": "Swayambhunath hill",
+      "bbox": [
+        27.706,
+        85.28,
+        27.722,
+        85.3
+      ],
+      "grid": 2,
+      "status": "exported"
+    },
+    {
+      "id": "patan",
+      "name": "Patan",
+      "subtitle": "Lalitpur \u00b7 Patan Durbar Square",
+      "bbox": [
+        27.66,
+        85.312,
+        27.684,
+        85.34
+      ],
+      "grid": 2,
+      "status": "exported"
+    },
+    {
+      "id": "pashupatinath",
+      "name": "Pashupatinath",
+      "subtitle": "Bagmati ghats \u00b7 Gaushala",
+      "bbox": [
+        27.7,
+        85.338,
+        27.718,
+        85.356
+      ],
+      "grid": 2,
+      "status": "exported"
+    },
+    {
+      "id": "boudha",
+      "name": "Boudha",
+      "subtitle": "Boudhanath Stupa",
+      "bbox": [
+        27.714,
+        85.352,
+        27.73,
+        85.372
+      ],
+      "grid": 2,
+      "status": "exported"
+    },
+    {
+      "id": "bhaktapur",
+      "name": "Bhaktapur",
+      "subtitle": "Durbar Square \u00b7 Taumadhi \u00b7 Nyatapola",
+      "bbox": [
+        27.664,
+        85.418,
+        27.68,
+        85.44
+      ],
+      "grid": 2,
+      "status": "exported"
+    },
+    {
+      "id": "budhanilkantha",
+      "name": "Budhanilkantha",
+      "subtitle": "Sleeping Vishnu",
+      "bbox": [
+        27.758,
+        85.356,
+        27.772,
+        85.374
+      ],
+      "grid": 1,
+      "status": "exported"
+    },
+    {
+      "id": "gokarna",
+      "name": "Gokarna",
+      "subtitle": "Gokarna Mahadev \u00b7 Bagmati",
+      "bbox": [
+        27.732,
+        85.382,
+        27.744,
+        85.396
+      ],
+      "grid": 1,
+      "status": "exported"
+    },
+    {
+      "id": "dakshinkali",
+      "name": "Dakshinkali / Pharping",
+      "subtitle": "Southern valley rim",
+      "bbox": [
+        27.596,
+        85.25,
+        27.616,
+        85.272
+      ],
+      "grid": 1,
+      "status": "exported"
+    }
+  ],
+  "categories": {
+    "buildings": [
+      "KTM_OSM_Buildings",
+      "KTM_CityFill",
+      "KTM_Rooftops",
+      "WH_House",
+      "KTM_Asan",
+      "KTM_NewRoad",
+      "KTM_Thamel",
+      "KTM_Sundhara",
+      "KTM_East",
+      "KTM_Patan",
+      "KTM_Outer",
+      "KTM_Valley",
+      "KTM_Airport"
+    ],
+    "landmarks": [
+      "WH_Landmarks",
+      "KTM_Landmarks2",
+      "KTM_Landmarks3",
+      "KTM_Dharahara",
+      "KTM_TempleDetail",
+      "WH_Square",
+      "KTM_Temples3"
+    ],
+    "ground": [
+      "KTM_OSM_Roads",
+      "KTM_LocalStreets",
+      "KTM_CityGround",
+      "WH_Base",
+      "KTM_Parks"
+    ],
+    "detail": [
+      "KTM_StreetLife",
+      "KTM_OldCityDetail",
+      "KTM_Wires",
+      "KTM_Greenery",
+      "WH_Trees",
+      "WH_Props"
+    ],
+    "_skip": [
+      "KTM_Terrain",
+      "KTM_MovingTraffic",
+      "KTM_Traffic",
+      "KTM_Routes",
+      "KTM_Labels",
+      "KTM_ReplacedGeneric",
+      "WH_Env",
+      "Collection",
+      "KTM_Cinematic",
+      "WH_Anim"
+    ]
+  },
+  "tri_budget": {
+    "buildings": 700000,
+    "landmarks": 450000,
+    "ground": 200000,
+    "detail": 300000
+  },
+  "skip_objects": [
+    "ShopSigns_Text",
+    "Atmos_DustyAir"
+  ]
+}

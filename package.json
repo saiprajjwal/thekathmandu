@@ -1,0 +1,34 @@
+{
+  "name": "explore-kathmandu",
+  "version": "1.0.0",
+  "description": "EXPLORE KATHMANDU \u2014 Experience the Living Valley. Interactive Three.js experience of the Kathmandu Valley.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "optimize": "node pipeline/optimize.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saiprajjwal/thekathmandu.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/saiprajjwal/thekathmandu/issues"
+  },
+  "homepage": "https://github.com/saiprajjwal/thekathmandu#readme",
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0",
+    "vite": "^6.4.3"
+  },
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,207 @@
+{
+ "origin": {
+  "lat": 27.70426,
+  "lon": 85.30617,
+  "y_offset": 1.9,
+  "metres_per_unit": 12
+ },
+ "terrain": {
+  "url": "assets/valley/valley-terrain.glb"
+ },
+ "vehicles": {
+  "url": "assets/props/vehicles.glb"
+ },
+ "zones": [
+  {
+   "id": "kathmandu-core",
+   "name": "Kathmandu Core",
+   "subtitle": "Basantapur · New Road · Asan · Indra Chowk",
+   "bbox_geo": [
+    27.694,
+    85.3,
+    27.712,
+    85.322
+   ],
+   "bbox_blender": [
+    -50.68,
+    -92.92,
+    130.02,
+    73.43
+   ],
+   "url": "assets/valley/kathmandu-core.glb",
+   "bytes": 5633052
+  },
+  {
+   "id": "thamel",
+   "name": "Thamel",
+   "subtitle": "Thamel · Narayanhiti · Lazimpat edge",
+   "bbox_geo": [
+    27.712,
+    85.3,
+    27.726,
+    85.322
+   ],
+   "bbox_blender": [
+    -50.68,
+    73.43,
+    130.02,
+    202.81
+   ],
+   "url": "assets/valley/thamel.glb",
+   "bytes": 1907124
+  },
+  {
+   "id": "swayambhu",
+   "name": "Swayambhu",
+   "subtitle": "Swayambhunath hill",
+   "bbox_geo": [
+    27.706,
+    85.28,
+    27.722,
+    85.3
+   ],
+   "bbox_blender": [
+    -214.94,
+    17.98,
+    -50.68,
+    165.85
+   ],
+   "url": "assets/valley/swayambhu.glb",
+   "bytes": 1561160
+  },
+  {
+   "id": "patan",
+   "name": "Patan",
+   "subtitle": "Lalitpur · Patan Durbar Square",
+   "bbox_geo": [
+    27.66,
+    85.312,
+    27.684,
+    85.34
+   ],
+   "bbox_blender": [
+    47.88,
+    -407.14,
+    277.86,
+    -185.34
+   ],
+   "url": "assets/valley/patan.glb",
+   "bytes": 3269936
+  },
+  {
+   "id": "pashupatinath",
+   "name": "Pashupatinath",
+   "subtitle": "Bagmati ghats · Gaushala",
+   "bbox_geo": [
+    27.7,
+    85.338,
+    27.718,
+    85.356
+   ],
+   "bbox_blender": [
+    261.43,
+    -37.47,
+    409.27,
+    128.88
+   ],
+   "url": "assets/valley/pashupatinath.glb",
+   "bytes": 3178900,
+   "relief": "data/relief-pashupatinath.json"
+  },
+  {
+   "id": "boudha",
+   "name": "Boudha",
+   "subtitle": "Boudhanath Stupa",
+   "bbox_geo": [
+    27.714,
+    85.352,
+    27.73,
+    85.372
+   ],
+   "bbox_blender": [
+    376.42,
+    91.91,
+    540.68,
+    239.78
+   ],
+   "url": "assets/valley/boudha.glb",
+   "bytes": 2522692
+  },
+  {
+   "id": "bhaktapur",
+   "name": "Bhaktapur",
+   "subtitle": "Durbar Square · Taumadhi · Nyatapola",
+   "bbox_geo": [
+    27.664,
+    85.418,
+    27.68,
+    85.44
+   ],
+   "bbox_blender": [
+    918.5,
+    -370.17,
+    1099.19,
+    -222.3
+   ],
+   "url": "assets/valley/bhaktapur.glb",
+   "bytes": 1923656
+  },
+  {
+   "id": "budhanilkantha",
+   "name": "Budhanilkantha",
+   "subtitle": "Sleeping Vishnu",
+   "bbox_geo": [
+    27.758,
+    85.356,
+    27.772,
+    85.374
+   ],
+   "bbox_blender": [
+    409.27,
+    498.55,
+    557.11,
+    627.93
+   ],
+   "url": "assets/valley/budhanilkantha.glb",
+   "bytes": 122176
+  },
+  {
+   "id": "gokarna",
+   "name": "Gokarna",
+   "subtitle": "Gokarna Mahadev · Bagmati",
+   "bbox_geo": [
+    27.732,
+    85.382,
+    27.744,
+    85.396
+   ],
+   "bbox_blender": [
+    622.82,
+    258.26,
+    737.8,
+    369.16
+   ],
+   "url": "assets/valley/gokarna.glb",
+   "bytes": 163392
+  },
+  {
+   "id": "dakshinkali",
+   "name": "Dakshinkali / Pharping",
+   "subtitle": "Southern valley rim",
+   "bbox_geo": [
+    27.596,
+    85.25,
+    27.616,
+    85.272
+   ],
+   "bbox_blender": [
+    -461.34,
+    -998.6,
+    -280.65,
+    -813.77
+   ],
+   "url": "assets/valley/dakshinkali.glb",
+   "bytes": 137152
+  }
+ ]
+}

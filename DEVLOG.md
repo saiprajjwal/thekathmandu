@@ -1,0 +1,163 @@
+# Explore Kathmandu: development log
+
+## Phase 1, 2026-10-02: architecture and first zone
+
+### Protecting the master
+- The master scene `kathmandu_valley.blend` was **not modified or re-saved** for this work.
+- A copy was written with `save_as_mainfile(copy=True)` to `web_export/kathmandu_web_source.blend`. All web exports run in a **separate background Blender process** on that copy (`pipeline/blender_export.py`), so nothing in the open session changes.
+
+### Audit of the Blender project (Wool Hollow scene)
+| | |
+|---|---|
+| Objects / meshes / materials | 13,496 / 12,845 / 216 |
+| Heaviest collections (tris) | KTM_OldCityDetail 5.85 M (shop-sign **text** alone 4.34 M), KTM_Rooftops 0.96 M, KTM_OSM_Buildings 0.46 M, KTM_Greenery 0.34 M, KTM_StreetLife 0.19 M |
+| Textures | 4 images; nearly everything is procedural node colour, so the web uses flat PBR colours and **shader-generated** windows, lights and terrain detail instead of textures |
+| Animation | Driver/follow-path based (traffic rigs, flags, planes). These don't export cleanly to glTF, so they are **re-implemented at runtime** from exported route data |
+| Excluded from web | Shop-sign text meshes (4.3 M tris, unreadable at web distances), labels, hidden/replaced generic pieces, cameras, atmosphere volume |
+
+### Zones (geographic chunks)
+Defined in `pipeline/zones.json` as lat/lon boxes. There are ten: Kathmandu Core, Thamel, Swayambhu, Patan, Pashupatinath, Boudha, Bhaktapur, Budhanilkantha, Gokarna and Dakshinkali/Pharping. Each zone is split into an N×N cell grid per category (`buildings`, `landmarks`, `ground`, `detail`) so frustum culling works inside a zone.
+
+### Export / optimisation pipeline
+1. `blender_export.py zone <id>` walks the evaluated depsgraph (instances, curves, modifiers), clips faces to the zone box, merges by category, replaces the node materials with simple PBR materials (colour taken from each material's RGB node), splits the result into cells and writes the GLB.
+2. `optimize.mjs` keeps one scene, drops UVs (untextured), welds and dedups, reorders and quantizes vertices, and applies Meshopt compression.
+3. `build_streets.py` turns cached OSM ways into street and footway graphs for traffic, pedestrians and street lamps.
+4. `build_manifest.py` writes the runtime streaming manifest `public/data/zones.json`.
+
+### Measurements
+| Asset | Raw export | Web (Meshopt) | Triangles |
+|---|---|---|---|
+| `valley/kathmandu-core.glb` | 34.46 MB | **5.96 MB** | 676,572 (buildings 358 k · detail 269 k · landmarks 49 k · ground 21 k) |
+| `valley/valley-terrain.glb` | 1.16 MB | **0.26 MB** | 85,200 → 60,000 |
+| `props/vehicles.glb` | 0.21 MB | **0.05 MB** | 15 vehicle meshes |
+| JS bundle | | 177 kB app + 542 kB three (54 + 138 kB gzip) | |
+| Street data (core) | | 97 kB | 200 road ways, 423 walk ways |
+
+Runtime on the default "Balanced" profile: 150 instanced vehicles, 700 pedestrians, 80 pigeons, 1 aircraft, 16 cloud sprites, a 2048 shadow map and bloom.
+
+**Not yet measured:** real FPS on actual desktops and phones. The build was verified in headless Chromium with a *software* GPU, where it renders correctly but slowly. A live counter is available with `?stats`. Measure FPS on a real device next.
+
+### Runtime systems (src/)
+- `core/`: state store and event bus, quality profiles with auto-detect and an automatic step-down below about 32 fps, coordinate mapping, and asset loading through `VITE_ASSET_BASE` (lets the assets move to a CDN).
+- `world/`: time-of-day environment (sky, sun, moon, fog, stars, PMREM env), terrain with a height grid, zone streamer with movement prediction, patched materials, and street lights.
+- `camera/`: orbit, pan, zoom and touch controls, WASD/QE flight, cinematic fly-to arcs, and a terrain clamp.
+- `landmarks/`, `discovery/`, `tours/` and `experiences/` are all data-driven from `public/data/*.json`.
+- `traffic/` and `life/`: instanced vehicles on OSM streets plus the Blender routes, crowds, pigeons, TIA aircraft and clouds.
+- `audio/`: procedural Web Audio ambience (city, night, wind, birds, temple bells, horns). It only starts on user action and has a visible toggle.
+- `ui/`: panels, cards, labels and toasts. It is responsive, and on phones the nav becomes a bottom bar and panels become sheets.
+
+### What works in Phase 1
+- Loading screen → aerial descent → "Explore Kathmandu / Enter the Valley" (with or without sound)
+- Day ⇄ night with gradual transitions and a Sunrise → Night time control. Night adds lit windows, shopfront glow, street lamps, headlights, temple up-lighting and stars, and reduces traffic and crowds.
+- Ten landmarks with fly-to and info cards (facts are kept conservative and list their sources, with `verified: false` until reviewed)
+- 12 discovery points in the old city, with progress saved in localStorage
+- Tours: "Old City Walk" (live); "Heritage" and "Sacred Valley" (preview, flying over terrain)
+- Deep links: `?t=0.93`, `?skipintro&d=40&el=30&az=200`, `?landmark=nyatapola`, `?stats`
+
+### Known limits / next
+- Only Kathmandu Core is detailed. Other areas show the terrain with a procedural "urban fabric" tint as a placeholder.
+- The edges of the core zone are hard; a low-poly valley-wide city LOD built from OSM footprints is planned.
+- Coordinates marked `approximate` (Bhaktapur, Nyatapola, Budhanilkantha, Dakshinkali, TIA runway) need checking against OSM.
+- Festivals, monsoon and RUDRA are defined in data (`status: planned`) but not built yet.
+- The whole-city OSM tile rebuild in the master Blender file is still running (3/81 tiles at the time of this export). Zones should be re-exported after it finishes.
+
+## Phase 2, 2026-10-02: more of the valley
+
+### Pedestrians
+- Removed the bouncing "hop". Figures now have separate legs and arms, which swing in a vertex-shader walk cycle (one InstancedMesh, per-instance phase, gait and step rate). The step rate matches walking speed, and the gait fades out when someone stops. Turns are smoothed instead of snapping. Speeds are now 1.0–1.6 m/s.
+
+### Six new detailed zones
+| Zone | Raw | Web | Triangles (buildings · detail · landmarks · ground) |
+|---|---|---|---|
+| Thamel | 10.18 MB | 1.91 MB | 169 k · 41 k · 2 k · 7 k |
+| Swayambhu | 7.63 MB | 1.56 MB | 120 k · 53 k · 10 k · 5 k |
+| Patan | 17.66 MB | 3.35 MB | 291 k · 70 k · 20 k · 9 k |
+| Pashupatinath | 10.26 MB | 2.04 MB | 160 k · 87 k · 5 k · 6 k |
+| Boudha | 14.13 MB | 2.62 MB | 255 k · 46 k · 4 k · 6 k |
+| Bhaktapur | 10.07 MB | 2.02 MB | 150 k · 54 k · 17 k · 5 k |
+
+Budhanilkantha, Gokarna and Dakshinkali were exported too, but the Blender scene has no temple models there yet (only 4–9 k triangles of generic buildings). They are marked `needs-blender-model` and are not shipped.
+
+Street graphs for every zone are now merged from the core, ring-2 and tile OSM caches (`build_streets.py` takes several files).
+
+### Orphaned rooftop props
+Water tanks, rails, solar panels and sheds were floating over squares and stupas, where the Blender builder had removed the buildings under them. `optimize.mjs` now splits rooftop props into islands and keeps only those with a building roof directly beneath. This removed 2 k–16 k floating triangles per zone (Boudha was the worst).
+
+### Valley-wide city layer
+- `pipeline/build_city_lod.py` turns OSM footprints into oriented boxes. Heights use the same 0.42-units-per-floor rule as Blender. The output is a 1.03 MB binary covering **73,402 buildings** in 19 chunks.
+- At runtime (`world/CityLOD.js`) the boxes are drawn with one InstancedMesh per chunk, using the same window and night-light shader as the detailed buildings. A fragment discard hides them inside zones that are streamed in detail, so there is no doubled geometry or hard edge.
+- Coverage depends on the OSM tiles downloaded so far: core, ring-2 and 18 of the 81 city tiles. Overpass has been slow and timing out. A new 4-server parallel downloader (`fetch_tiles2.py`) is running on the Mac. Re-run `build_city_lod.py` as tiles arrive.
+- Mobile draws 45 % of the boxes. The altitude-based load boost is capped per profile (mobile 60, balanced 240, high 400 units).
+
+### Coordinates verified (Nominatim / OSM)
+Nyatapola, Bhaktapur Durbar Square, Dakshinkali (27.60526, 85.26349), Gokarna, Swayambhu, Boudha, Pashupati, Patan and Kathmandu Durbar Square are now `osm`. Budhanilkantha is still approximate because Nominatim had no match. The TIA runway is now centred on the OSM aerodrome on a 022° heading.
+
+### Total streamed asset size
+21 MB for all seven zones, the terrain and the city layer. Only the zones near the camera are loaded at any time.
+
+## Phase 3a, 2026-10-11: the three missing temples (built in Blender)
+
+New collection `KTM_Temples3` in the master scene. The earlier placeholder pieces (`BN_*` and the `DK_*` shrine parts) were moved to the excluded `KTM_ReplacedGeneric` collection rather than deleted.
+- **Budhanilkantha** (`BNK_*`, about 400 objects): a walled compound with a south gateway, and a stone-rimmed pond with a bronze railing. In the pond, Vishnu reclines on Shesha's coils with the eleven-hooded canopy. Also an offering platform with lamps and marigolds, two corner shrines, a bell frame, trees and stalls along the approach.
+- **Gokarna Mahadev** (`GKM_*`): kept the existing three-roofed pagoda and added a paved, walled courtyard with a ring of stone sculptures on pedestals (the temple is known for them). Also three small shrines, a sattal, lingams, ghats with two pavilions, and the Bagmati placed on the downhill side of the real terrain.
+- **Dakshinkali** (`DKK_*`): moved to the verified OSM position (it was about 150 m off). It has a sunken court with a gilded railing and a red dais under a gilded four-post canopy. Also a bell row, a Ganesh shrine, a stair climbing the slope lined with stalls, a stream with a footbridge, and forest on both slopes.
+- Everything that follows the ground is placed by ray-casting the actual `Valley_Terrain` mesh. `terrain_h()` uses flattened city "flats" and had buried trees by up to 6 units in the gorge.
+- `blender_export.py` no longer calls `select_all` (it failed in background mode with the current file).
+- The streamer clears the city layer only around a small rural zone's temple compound, not across its whole 2 km box.
+- The city layer was rebuilt from 57 of 81 OSM tiles: **161,791 buildings**, 2.27 MB.
+- `?q=mobile|balanced|high` forces a quality profile (useful for testing).
+
+| Zone | Web size |
+|---|---|
+| Budhanilkantha | 0.12 MB |
+| Gokarna | 0.16 MB |
+| Dakshinkali | 0.14 MB |
+
+All ten landmarks now have a detailed zone, and all three tours are live.
+
+## Phase 3b, 2026-10-11: Dashain + crowd fixes
+
+- **Jumping people:** the prayer-flag vertex flutter was being applied to the `Cloth*` materials, which are the clothes of the Blender-modelled people and bike riders, so their bodies bobbed. Flutter now applies to `Knit_Flag*` only. This was verified on the live site.
+- **Crowds:** nine Nepali figure types (daura-suruwal with dhaka topi, Newar men in black topi, sari, haku patasi, kurta-suruwal, modern clothes, monks near the stupas, porters with doko). Walkers continue along the footway graph, and the crowd pool follows the camera instead of being rebuilt on every zone load.
+- **Dashain** (`src/festivals/Dashain.js`, experience `dashain`, `?festival=dashain`):
+  - Kites flown from roof terraces around the camera, on strings and swaying (80 on mobile, 200 on desktop).
+  - Linge ping bamboo swings with a swinging rider, at Tundikhel (2), Jawalakhel and Bhaktapur.
+  - Bazaar stalls lining the footways of Asan, Indra Chowk, New Road and Khichapokhari (260 stalls).
+  - A goat market by Tundikhel.
+  - Part of the crowd gathers at the bazaars, swings and goat market.
+  - Everything eases in and out, and is removed when the festival is switched off.
+
+## Phase 3c, 2026-10-11: Tihar + fixes
+
+- **Flying-roof shards:** the prayer-flag flutter offset was in quantized local units, which the node scale (×28) blew up. The offset is now defined in world space.
+- **Time bar:** redesigned as a compact pill (icon, clock, phase, gradient slider with ticks). It ignores the mouse wheel and releases focus so arrow keys and scrolling can't change the time. The header nav now sits on a translucent pill.
+- **Caching:** data and 3D assets are revalidated on every load (`max-age=0, must-revalidate`), so updates appear immediately.
+- **Tihar** (`src/festivals/Tihar.js`, `?festival=tihar`), regenerated around the camera:
+  - Fairy lights along the rooflines of OSM buildings, using the city-layer boxes, with hanging corner strands. Themes are warm white, gold, multicolour chasing, or white with marigold.
+  - Marigold strands over ground-floor fronts.
+  - Flickering diyas on both sides of every footway.
+  - Rangoli mandalas (procedural shader) at doorsteps.
+  - Rings of diyas around the temples and discovery sites.
+  - Around Basantapur this comes to about 14 k roof lights, 18 k diyas and 940 rangoli on the mobile profile.
+  - Everything fades with night and with the festival level.
+
+## Phase 3d — Tihar, the full festival
+- `src/festivals/TiharLife.js`: Tihar bazaars (Asan, Indra Chowk, New Road, Khichapokhari) with garland/diya/sel-roti stalls and crowds; gamala (potted marigolds) and Laxmi paila at doors; deusi-bhailo groups; garlanded dogs (Kukur Tihar) and cows (Gai Tihar); crows on rooftops (Kaag Tihar); at night jhirjhire sparklers, charkhi spinners and GPU fireworks.
+- `AudioSystem.firework()` / `cracker()` — rocket whistle, boom, crackle and firecracker strings.
+
+## Phase 3e — Indra Jatra
+- `src/festivals/IndraJatra.js`: Yosin pole with Indradhwaja at Hanuman Dhoka; Swet Bhairav's gilded mask with flowing jand; Indra displayed (arms outstretched, bound); dabali stage with Dasavatar dancers; Lakhey dancers and Pulu Kisi roaming Basantapur; Ganesh, Bhairav and Kumari chariots hauled with rope pullers and a dhime band along Basantapur → Makhan → Indra Chowk → Kel Tole → Asan (street-snapped), with crowds that follow; bunting across the route by day, dagin butter lamps at night.
+- `AudioSystem.dhime()` / `bhusya()` — drum and cymbal rhythm near the procession.
+
+## Phase 4a — Pashupatinath rebuilt
+- Master Blender scene: new `KTM_Pashupati` collection built from OpenStreetMap footprints (scripts kept as text blocks `psp_*.py`, copy in `pipeline/pashupati/`): two-tier gilded main temple with silver doors, golden Nandi, Vasuki/Bhairav/Unmatta Bhairav shrines, Mukti Mandap, Budhanilkantha tank, bell, trishul, ~90 lingas, priests' houses, main west gate (two-storey facade with Shiva mural, lions), deep Bagmati gorge with ghat stairs and cremation platforms (Arya / Bhasmeshwar), riverside cream building, red balcony pavilion, river gate, 3 bridges, the 15 Shivalayas, stairway through Mrigasthali to Shiva temple and Gorakhnath, Panch Dewal, Bishwarup, Guhyeshwari (golden serpent canopy), Kailash shrines, Naropa/Tilopa caves, forest.
+- Zone relief: a zone can ship a height grid (`relief`) — the terrain is cut out in that rect and `heightAt()` follows the zone's ground, so people walk down the ghats.
+- `src/life/PashupatiLife.js`: burning pyres with flames and smoke (pyres take turns), evening Bagmati aarati at dusk (priests swinging brass lamps, drums and bells, seated crowd on the east-bank steps), sadhus by the Shivalayas, pilgrims queueing at the west gate, puja stalls on the approach, monkeys, Mrigasthali deer, incense smoke, temple bells.
+
+## Phase 3f — Holi
+- `src/festivals/Holi.js`: the Chir at Basantapur (cloth strips on three rings, burns on the full-moon night), abir powder clouds in Basantapur / Thamel / Patan / Bhaktapur / New Road (GPU burst pool), lola water balloons from the rooftops with splashes, colour stains on the squares, extra crowds, dhol rhythm.
+- Crowd shader: `uHoli` splashes people with powder colours while Holi is on.
+
+## Phase 5a — Old Blender people replaced
+- The baked static crowds (Asan, Basantapur, Durbar Square, Indra Chowk, Patan, Taumadhi) and the Boudha kora rings were moved to `KTM_ReplacedGeneric` in the master scene; kathmandu-core, patan, bhaktapur and boudha re-exported.
+- Their positions (`public/data/static-people.json`) now hold the new Nepali crowd: standing groups turned towards each other (`src/life/StaticPeople.js`, `Pedestrians.makeGroup`), and pilgrims walking the kora clockwise around Boudha.

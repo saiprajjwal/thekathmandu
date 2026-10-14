@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Explore Kathmandu — Experience the Living Valley</title>
+  <meta name="description" content="An interactive 3D journey through the Kathmandu Valley: temples, streets, festivals and the living city, built from real map data." />
+  <meta name="theme-color" content="#0b0b0d" />
+  <meta property="og:title" content="Explore Kathmandu" />
+  <meta property="og:description" content="Experience the Living Valley — an interactive 3D Kathmandu." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <canvas id="scene" aria-label="3D view of the Kathmandu Valley"></canvas>
+
+  <!-- loading -->
+  <section id="loader" class="loader">
+    <div class="loader-inner">
+      <p class="eyebrow">Kathmandu Valley · 1,400 m</p>
+      <h1 class="display">Explore Kathmandu</h1>
+      <div class="progress"><span id="progress-bar"></span></div>
+      <p class="loader-status" id="loader-status">Preparing the valley…</p>
+    </div>
+  </section>
+
+  <!-- intro title -->
+  <section id="intro" class="intro" hidden>
+    <p class="eyebrow fade-up" style="--d:0.2s">Experience the Living Valley</p>
+    <h1 class="display intro-title fade-up" style="--d:0.6s">Explore<br/>Kathmandu</h1>
+    <button id="enter" class="btn-enter fade-up" style="--d:1.4s">Enter the Valley</button>
+    <p class="intro-note fade-up" style="--d:1.8s">Best with sound · <button id="enter-quiet" class="link">enter without sound</button></p>
+  </section>
+
+  <!-- HUD -->
+  <header id="topbar" class="topbar" hidden>
+    <button class="wordmark" data-action="overview" title="Valley overview">
+      <span class="wm-a">Explore</span><span class="wm-b">Kathmandu</span>
+    </button>
+    <nav class="nav" aria-label="Main">
+      <button data-panel="explore">Explore</button>
+      <button data-panel="experiences">Experiences</button>
+      <button data-panel="tours">Tours</button>
+      <button data-panel="landmarks">Landmarks</button>
+      <button data-panel="discover">Discover <span class="badge" id="disc-badge">0</span></button>
+      <button data-panel="about">About</button>
+    </nav>
+    <div class="top-tools">
+      <button id="sound" class="icon-btn" aria-pressed="false" title="Sound"><span class="i-sound"></span><span class="lbl">Sound off</span></button>
+    </div>
+  </header>
+
+  <aside id="panel" class="panel" hidden aria-live="polite"></aside>
+  <article id="card" class="card" hidden></article>
+
+  <footer id="bottombar" class="bottombar" hidden>
+    <div class="timebar glass" id="timebar">
+      <div class="tb-now">
+        <span class="tb-icon" id="tb-icon" aria-hidden="true"></span>
+        <span class="tb-text"><span class="tb-clock" id="tb-clock">10:05</span><span class="tb-phase" id="tb-phase">Morning</span></span>
+      </div>
+      <div class="tb-track">
+        <input id="time-slider" type="range" min="0" max="1000" value="420" aria-label="Time of day" />
+        <div class="time-chips" role="radiogroup" aria-label="Jump to time of day">
+          <button data-time="0.255" style="--p:25.5%">Sunrise</button>
+          <button data-time="0.35" style="--p:35%">Morning</button>
+          <button data-time="0.58" style="--p:58%">Afternoon</button>
+          <button data-time="0.745" style="--p:74.5%">Sunset</button>
+          <button data-time="0.93" style="--p:93%">Night</button>
+        </div>
+      </div>
+    </div>
+    <div class="right-tools">
+      <span id="zone-name" class="zone-name"></span>
+      <button class="pill glass" data-action="overview">Valley overview</button>
+    </div>
+  </footer>
+
+  <div id="tourbar" class="tourbar glass" hidden>
+    <div><p class="eyebrow" id="tour-step"></p><p class="tour-name" id="tour-name"></p></div>
+    <button class="pill" id="tour-pause">Pause</button>
+    <button class="pill" id="tour-exit">Exit tour</button>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+</body>
+<script type="module" src="/src/main.js"></script>
+</html>
