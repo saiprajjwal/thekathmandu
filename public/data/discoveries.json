@@ -1,66 +1,292 @@
 {
-  "_note": "Discovery points. Coordinates come from the Blender project's SITES table (OpenStreetMap / Wikipedia). Text is deliberately conservative; 'verified' marks entries that have been checked by a human.",
-  "total_planned": 30,
-  "points": [
-    {
-      "id": "kasthamandap", "name": "Kasthamandap", "lat": 27.70400, "lon": 85.30583, "zone": "kathmandu-core",
-      "text": "A large open pavilion traditionally said to have given Kathmandu its name: 'Kasthamandap' means wooden shelter. It collapsed in the 2015 earthquake and has since been rebuilt.",
-      "sources": ["https://en.wikipedia.org/wiki/Kasthamandap"], "verified": false
-    },
-    {
-      "id": "maju-dega", "name": "Maju Dega", "lat": 27.70426, "lon": 85.30617, "zone": "kathmandu-core",
-      "text": "A tall Shiva temple on a nine-stepped plinth. Its steps are a favourite place to sit and watch life in Durbar Square. This spot is also the origin of this 3D map.",
-      "sources": ["https://en.wikipedia.org/wiki/Kathmandu_Durbar_Square"], "verified": false
-    },
-    {
-      "id": "kumari-ghar", "name": "Kumari Ghar", "lat": 27.70372, "lon": 85.30647, "zone": "kathmandu-core",
-      "text": "The residence of the Kumari, the living goddess of Kathmandu, built around a richly carved courtyard. She appears in procession during Indra Jatra.",
-      "sources": ["https://en.wikipedia.org/wiki/Kumari_(goddess)"], "verified": false
-    },
-    {
-      "id": "kaal-bhairav", "name": "Kaal Bhairav", "lat": 27.704725, "lon": 85.307092, "zone": "kathmandu-core",
-      "text": "A large stone image of Bhairav, a fierce form of Shiva, standing in the open in Hanuman Dhoka.",
-      "sources": ["https://en.wikipedia.org/wiki/Kathmandu_Durbar_Square"], "verified": false
-    },
-    {
-      "id": "taleju", "name": "Taleju Temple", "lat": 27.704902, "lon": 85.307957, "zone": "kathmandu-core",
-      "text": "The tall, multi-roofed temple of the goddess Taleju Bhawani, the royal deity of the Malla kings, raised on a high stepped base.",
-      "sources": ["https://en.wikipedia.org/wiki/Taleju_Temple"], "verified": false
-    },
-    {
-      "id": "indra-chowk", "name": "Indra Chowk", "lat": 27.706024, "lon": 85.309612, "zone": "kathmandu-core",
-      "text": "A busy old-city crossroads of fabric and bead sellers, overlooked by the Akash Bhairav temple.",
-      "sources": ["https://en.wikipedia.org/wiki/Indra_Chowk"], "verified": false
-    },
-    {
-      "id": "seto-machhindranath", "name": "Seto Machhindranath", "lat": 27.706635, "lon": 85.310085, "zone": "kathmandu-core",
-      "text": "A temple courtyard (Jana Bahal) sacred to both Hindus and Buddhists, home of the deity carried in Kathmandu's chariot festival.",
-      "sources": ["https://en.wikipedia.org/wiki/Seto_Machindranath"], "verified": false
-    },
-    {
-      "id": "asan", "name": "Asan", "lat": 27.70728, "lon": 85.31228, "zone": "kathmandu-core",
-      "text": "One of the oldest market squares in Kathmandu, where six streets meet around the Annapurna temple. Spices, grains and household goods have traded here for centuries.",
-      "sources": ["https://en.wikipedia.org/wiki/Asan_Tole"], "verified": false
-    },
-    {
-      "id": "new-road", "name": "New Road Gate", "lat": 27.703158, "lon": 85.312949, "zone": "kathmandu-core",
-      "text": "The arched gateway to New Road, the commercial street laid out after the 1934 earthquake.",
-      "sources": ["https://en.wikipedia.org/wiki/New_Road,_Kathmandu"], "verified": false
-    },
-    {
-      "id": "dharahara", "name": "Dharahara", "lat": 27.7007, "lon": 85.3119, "zone": "kathmandu-core",
-      "text": "The original tower was built in 1832 by Bhimsen Thapa. It collapsed in the 2015 earthquake, and a new tower has been built beside its remains.",
-      "sources": ["https://en.wikipedia.org/wiki/Dharahara"], "verified": false
-    },
-    {
-      "id": "ratna-park", "name": "Ratna Park", "lat": 27.7061, "lon": 85.3152, "zone": "kathmandu-core",
-      "text": "A public park and transport hub in the middle of Kathmandu, beside the Rani Pokhari pond.",
-      "sources": ["https://en.wikipedia.org/wiki/Ratna_Park"], "verified": false
-    },
-    {
-      "id": "bhugol-park", "name": "Bhugol Park", "lat": 27.703389, "lon": 85.309594, "zone": "kathmandu-core",
-      "text": "A small park near New Road, known for its large globe.",
-      "sources": [], "verified": false
-    }
-  ]
+ "_note": "Discovery points. Coordinates come from the Blender project's SITES table (OpenStreetMap / Wikipedia). Text is deliberately conservative; 'verified' marks entries that have been checked by a human.",
+ "total_planned": 30,
+ "points": [
+  {
+   "id": "kasthamandap",
+   "name": "Kasthamandap",
+   "lat": 27.704,
+   "lon": 85.30583,
+   "zone": "kathmandu-core",
+   "text": "A large open pavilion traditionally said to have given Kathmandu its name: 'Kasthamandap' means wooden shelter. It collapsed in the 2015 earthquake and has since been rebuilt.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Kasthamandap"
+   ],
+   "verified": false
+  },
+  {
+   "id": "maju-dega",
+   "name": "Maju Dega",
+   "lat": 27.70426,
+   "lon": 85.30617,
+   "zone": "kathmandu-core",
+   "text": "A tall Shiva temple on a nine-stepped plinth. Its steps are a favourite place to sit and watch life in Durbar Square. This spot is also the origin of this 3D map.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Kathmandu_Durbar_Square"
+   ],
+   "verified": false
+  },
+  {
+   "id": "kumari-ghar",
+   "name": "Kumari Ghar",
+   "lat": 27.70372,
+   "lon": 85.30647,
+   "zone": "kathmandu-core",
+   "text": "The residence of the Kumari, the living goddess of Kathmandu, built around a richly carved courtyard. She appears in procession during Indra Jatra.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Kumari_(goddess)"
+   ],
+   "verified": false
+  },
+  {
+   "id": "kaal-bhairav",
+   "name": "Kaal Bhairav",
+   "lat": 27.704725,
+   "lon": 85.307092,
+   "zone": "kathmandu-core",
+   "text": "A large stone image of Bhairav, a fierce form of Shiva, standing in the open in Hanuman Dhoka.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Kathmandu_Durbar_Square"
+   ],
+   "verified": false
+  },
+  {
+   "id": "taleju",
+   "name": "Taleju Temple",
+   "lat": 27.704902,
+   "lon": 85.307957,
+   "zone": "kathmandu-core",
+   "text": "The tall, multi-roofed temple of the goddess Taleju Bhawani, the royal deity of the Malla kings, raised on a high stepped base.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Taleju_Temple"
+   ],
+   "verified": false
+  },
+  {
+   "id": "indra-chowk",
+   "name": "Indra Chowk",
+   "lat": 27.706024,
+   "lon": 85.309612,
+   "zone": "kathmandu-core",
+   "text": "A busy old-city crossroads of fabric and bead sellers, overlooked by the Akash Bhairav temple.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Indra_Chowk"
+   ],
+   "verified": false
+  },
+  {
+   "id": "seto-machhindranath",
+   "name": "Seto Machhindranath",
+   "lat": 27.706635,
+   "lon": 85.310085,
+   "zone": "kathmandu-core",
+   "text": "A temple courtyard (Jana Bahal) sacred to both Hindus and Buddhists, home of the deity carried in Kathmandu's chariot festival.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Seto_Machindranath"
+   ],
+   "verified": false
+  },
+  {
+   "id": "asan",
+   "name": "Asan",
+   "lat": 27.70728,
+   "lon": 85.31228,
+   "zone": "kathmandu-core",
+   "text": "One of the oldest market squares in Kathmandu, where six streets meet around the Annapurna temple. Spices, grains and household goods have traded here for centuries.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Asan_Tole"
+   ],
+   "verified": false
+  },
+  {
+   "id": "new-road",
+   "name": "New Road Gate",
+   "lat": 27.703158,
+   "lon": 85.312949,
+   "zone": "kathmandu-core",
+   "text": "The arched gateway to New Road, the commercial street laid out after the 1934 earthquake.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/New_Road,_Kathmandu"
+   ],
+   "verified": false
+  },
+  {
+   "id": "dharahara",
+   "name": "Dharahara",
+   "lat": 27.7007,
+   "lon": 85.3119,
+   "zone": "kathmandu-core",
+   "text": "The original tower was built in 1832 by Bhimsen Thapa. It collapsed in the 2015 earthquake, and a new tower has been built beside its remains.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dharahara"
+   ],
+   "verified": false
+  },
+  {
+   "id": "ratna-park",
+   "name": "Ratna Park",
+   "lat": 27.7061,
+   "lon": 85.3152,
+   "zone": "kathmandu-core",
+   "text": "A public park and transport hub in the middle of Kathmandu, beside the Rani Pokhari pond.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Ratna_Park"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bhugol-park",
+   "name": "Bhugol Park",
+   "lat": 27.703389,
+   "lon": 85.309594,
+   "zone": "kathmandu-core",
+   "text": "A small park near New Road, known for its large globe.",
+   "sources": [],
+   "verified": false
+  },
+  {
+   "id": "pashupati-west-gate",
+   "name": "Pashupatinath main gate",
+   "lat": 27.7107,
+   "lon": 85.34834,
+   "zone": "pashupatinath",
+   "text": "The main western entrance of the temple courtyard, flanked by stone lions. Entry to the inner courtyard is traditionally reserved for Hindus.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Pashupatinath_Temple"
+   ],
+   "verified": false
+  },
+  {
+   "id": "pashupati-nandi",
+   "name": "Golden Nandi",
+   "lat": 27.71057,
+   "lon": 85.34852,
+   "zone": "pashupatinath",
+   "text": "A large gilded statue of Nandi, Shiva's bull, faces the western door of the main temple, as Nandi faces Shiva in Shaiva temples.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Pashupatinath_Temple"
+   ],
+   "verified": false
+  },
+  {
+   "id": "arya-ghat",
+   "name": "Arya Ghat",
+   "lat": 27.70925,
+   "lon": 85.3484,
+   "zone": "pashupatinath",
+   "text": "Cremation ghats on the bank of the Bagmati beside the temple. Hindu cremations take place here every day; the ashes are given to the river.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Pashupatinath_Temple"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bagmati-aarati",
+   "name": "Bagmati aarati",
+   "lat": 27.70976,
+   "lon": 85.34837,
+   "zone": "pashupatinath",
+   "text": "Every evening priests perform the aarati on the ghats with large brass lamps, bells and music, watched by crowds on the opposite bank.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Pashupatinath_Temple"
+   ],
+   "verified": false
+  },
+  {
+   "id": "pandra-shivalaya",
+   "name": "The fifteen Shivalayas",
+   "lat": 27.71015,
+   "lon": 85.34922,
+   "zone": "pashupatinath",
+   "text": "A row of fifteen small white votive shrines on the east bank of the Bagmati, each housing a Shiva linga.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Pashupatinath_Temple"
+   ],
+   "verified": false
+  },
+  {
+   "id": "mrigasthali",
+   "name": "Mrigasthali",
+   "lat": 27.711,
+   "lon": 85.3505,
+   "zone": "pashupatinath",
+   "text": "The forested hill across the Bagmati from Pashupatinath, associated in legend with Shiva taking the form of a deer. Monkeys and deer live among the trees.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Pashupatinath_Temple"
+   ],
+   "verified": false
+  },
+  {
+   "id": "gorakhnath",
+   "name": "Gorakhnath temple",
+   "lat": 27.71053,
+   "lon": 85.351464,
+   "zone": "pashupatinath",
+   "text": "A white shikhara-style temple on the Mrigasthali hilltop, reached by long stone stairs from the river.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Pashupatinath_Temple"
+   ],
+   "verified": false
+  },
+  {
+   "id": "guhyeshwari",
+   "name": "Guhyeshwari",
+   "lat": 27.711213,
+   "lon": 85.353299,
+   "zone": "pashupatinath",
+   "text": "A temple of the goddess near the Bagmati, counted among the Shakti Peethas. Its central shrine sits under a gilded canopy held up by golden serpents.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Guhyeshwari_Temple"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bishwarup",
+   "name": "Bishwarup temple",
+   "lat": 27.709106,
+   "lon": 85.352677,
+   "zone": "pashupatinath",
+   "text": "A large temple compound on the plateau east of the Bagmati, dedicated to Vishnu's universal form.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Pashupatinath_Temple"
+   ],
+   "verified": false
+  },
+  {
+   "id": "panch-dewal",
+   "name": "Panch Dewal",
+   "lat": 27.709603,
+   "lon": 85.347688,
+   "zone": "pashupatinath",
+   "text": "A courtyard of five shikhara temples south-west of Pashupatinath; today it also serves as a home for elderly people.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Pashupatinath_Temple"
+   ],
+   "verified": false
+  },
+  {
+   "id": "kailash-pashupati",
+   "name": "Kailash",
+   "lat": 27.712,
+   "lon": 85.3482,
+   "zone": "pashupatinath",
+   "text": "A wooded rise north of the temple scattered with small shrines and lingas.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Pashupatinath_Temple"
+   ],
+   "verified": false
+  },
+  {
+   "id": "naropa-cave",
+   "name": "Caves of Naropa and Tilopa",
+   "lat": 27.711057,
+   "lon": 85.349446,
+   "zone": "pashupatinath",
+   "text": "Small caves by the river associated with the Buddhist masters Naropa and Tilopa.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Pashupatinath_Temple"
+   ],
+   "verified": false
+  }
+ ]
 }

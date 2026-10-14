@@ -235,7 +235,7 @@ export function prepareZoneMaterials(root) {
       else if (cat === 'buildings' && !/Roof|Solar|Rail|WaterTank|Steel/.test(n)) patchBuilding(m);
       else if (cat === 'landmarks' && !/Water|Asphalt|Sidewalk|Grass|Pave|Floor/.test(n)) patchLandmark(m);
       else if (cat === 'ground' || /Asphalt|Pave|Sidewalk|Street|Floor/.test(n)) patchGround(m);
-      if (/Water/.test(n)) { m.roughness = 0.12; m.metalness = 0.0; }
+      if (/Water/.test(n)) { m.roughness = 0.12; m.metalness = 0.0; if (!/Glow/.test(n)) { m.emissive?.setRGB(0.05, 0.075, 0.11); patchNightGlow(m, 1.6); } } // water keeps a faint moonlit sheen at night
       if (/Gold|Bronze/.test(n)) { m.metalness = 0.55; m.roughness = 0.32; if (/Gold/.test(n)) { m.color.setRGB(0.95, 0.66, 0.18); m.emissive?.setRGB(0.16, 0.09, 0.0); } }
       return m;
     });
