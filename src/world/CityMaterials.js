@@ -236,7 +236,7 @@ export function prepareZoneMaterials(root) {
       else if (cat === 'landmarks' && !/Water|Asphalt|Sidewalk|Grass|Pave|Floor/.test(n)) patchLandmark(m);
       else if (cat === 'ground' || /Asphalt|Pave|Sidewalk|Street|Floor/.test(n)) patchGround(m);
       if (/Water/.test(n)) { m.roughness = 0.12; m.metalness = 0.0; }
-      if (/Gold|Bronze/.test(n)) { m.metalness = 0.85; m.roughness = 0.3; }
+      if (/Gold|Bronze/.test(n)) { m.metalness = 0.55; m.roughness = 0.32; if (/Gold/.test(n)) { m.color.setRGB(0.95, 0.66, 0.18); m.emissive?.setRGB(0.16, 0.09, 0.0); } }
       return m;
     });
     o.material = Array.isArray(o.material) ? out : out[0];

@@ -230,6 +230,9 @@ export class PashupatiLife {
       for (let s = 0.2; s < L; s += 0.36) {
         const p = a.clone().addScaledVector(d, s), dg = p.distanceTo(this.gate);
         if (dg < 0.8 || dg > 7 || p.distanceTo(this.temple) < 3.2 || Math.random() < 0.35) continue;
+        const gh = this.h(p.x, p.z);
+        if (gh < -0.02 || gh > 0.05) continue;                                    // not in the gorge, on ghats or bridges
+        if (p.clone().sub(this.temple).dot(this.riverGate.clone().sub(this.temple)) > 0) continue;  // only on the town side (west)
         p.addScaledVector(n, (Math.random() < 0.5 ? -1 : 1) * rnd(0.3, 0.38)); stalls.push({ p, ang: Math.atan2(d.x, d.z) });
       }
     }
