@@ -27,6 +27,7 @@ import { Pigeons, Aircraft, Clouds } from './life/Ambient.js';
 import { AudioSystem } from './audio/AudioSystem.js';
 import { Weather } from './weather/Weather.js';
 import { Dashain } from './festivals/Dashain.js';
+import { Holi } from './festivals/Holi.js';
 import { PashupatiLife } from './life/PashupatiLife.js';
 import { IndraJatra } from './festivals/IndraJatra.js';
 import { Tihar } from './festivals/Tihar.js';
@@ -80,6 +81,7 @@ async function boot() {
   const audio = new AudioSystem();
   const weather = new Weather(scene, camera, env, audio);
   const dashain = new Dashain({ scene, terrain, pedestrians });
+  const holi = new Holi({ scene, terrain, pedestrians, streamer, audio });
   const pashupati = new PashupatiLife({ scene, terrain, streamer, pedestrians, audio });
   const indra = new IndraJatra({ scene, terrain, pedestrians, streamer, audio });
   const tihar = new Tihar({ scene, terrain, pedestrians, cityLod, landmarks, discovery, audio });
@@ -96,7 +98,7 @@ async function boot() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
     composer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
     bloom.enabled = p.bloom;
-    env.setQuality(p); streamer.setQuality(p); cityLod.setQuality(p); traffic.setQuality(p); pedestrians.setQuality(p); pigeons.setQuality(p); clouds.setQuality(p); weather.setQuality(p); dashain.setQuality(p); tihar.setQuality(p); indra.setQuality(p);
+    env.setQuality(p); streamer.setQuality(p); cityLod.setQuality(p); traffic.setQuality(p); pedestrians.setQuality(p); pigeons.setQuality(p); clouds.setQuality(p); weather.setQuality(p); dashain.setQuality(p); tihar.setQuality(p); indra.setQuality(p); holi.setQuality(p);
   };
   store.on('quality', applyQuality);
 
@@ -144,6 +146,7 @@ async function boot() {
   experiences.register('traffic', { enable: () => {}, disable: () => {} });
   experiences.register('rain', { enable: (p) => weather.enable(p), disable: () => weather.disable() });
   for (const name of ['kites', 'pings', 'marketCrowds']) experiences.register(name, { enable: () => dashain.enable(), disable: () => dashain.disable() });
+  for (const name of ['holiCrowds', 'colourPowder', 'colourGround']) experiences.register(name, { enable: () => holi.enable(), disable: () => holi.disable() });
   for (const name of ['festivalCrowds', 'yosinPole', 'chariots', 'lakhey', 'musicians', 'festivalLights']) experiences.register(name, { enable: () => indra.enable(), disable: () => indra.disable() });
   for (const name of ['diyas', 'houseLights', 'rangoli', 'marigolds', 'bazaars', 'fireworks']) experiences.register(name, { enable: () => tihar.enable(), disable: () => tihar.disable() });
   store.on('selected', (s) => { if (!s && store.get('phase') === 'explore') rig.autoOrbit = 0; });
@@ -224,7 +227,7 @@ async function boot() {
     weather.update(dt, focus, altitude, e.night);
     // festival / life layers must never stop the render loop
     for (const [name, fn] of [['dashain', () => dashain.update(dt, elapsed, focus)], ['indra', () => indra.update(dt, elapsed, focus)],
-      ['pashupati', () => pashupati.update(dt, elapsed, focus, store.get('time'))], ['tihar', () => tihar.update(dt, elapsed, focus)]]) {
+      ['pashupati', () => pashupati.update(dt, elapsed, focus, store.get('time'))], ['tihar', () => tihar.update(dt, elapsed, focus)], ['holi', () => holi.update(dt, elapsed, focus)]]) {
       try { fn(); } catch (err) { if (!loop.warned?.[name]) { (loop.warned ||= {})[name] = 1; console.error(name, err); } }
     }
     const wl = weather.level;
@@ -253,7 +256,7 @@ async function boot() {
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
-    lights.resize(); tihar.resize(); indra.resize(); pashupati.resize();
+    lights.resize(); tihar.resize(); indra.resize(); pashupati.resize(); holi.resize();
   });
 
   if (qp.has('stats')) {
@@ -265,7 +268,7 @@ async function boot() {
     store.on('frame', tick);
     setInterval(() => { const i = renderer.info; el.textContent = `${frames} fps · ${i.render.calls} calls · ${(i.render.triangles / 1e3).toFixed(0)}k tris · ${store.get('quality')}`; frames = 0; }, 1000);
   }
-  app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather; app.dashain = dashain; app.tihar = tihar; app.indra = indra; app.pashupati = pashupati;
+  app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather; app.dashain = dashain; app.tihar = tihar; app.indra = indra; app.pashupati = pashupati; app.holi = holi;
   window.__ek = app; app.THREE_V = THREE.Vector3; // handy for debugging in the console
 }
 

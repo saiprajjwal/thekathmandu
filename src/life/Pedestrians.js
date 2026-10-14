@@ -159,15 +159,16 @@ const GARMENT = {
   monk: ['#7a1d22'], porter: ['#6d4c41', '#455a64', '#8d6e63', '#33691e'],
 };
 
-function crowdMaterial(uTime) {
+function crowdMaterial(uTime, uHoli) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uTime = uTime;
+    sh.uniforms.uTime = uTime; sh.uniforms.uHoli = uHoli;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         uniform float uTime;
         attribute float aPart; attribute float aTint; attribute float aSkinM;
         attribute float aPhase; attribute float aGait; attribute float aRate; attribute vec3 aSkin; attribute vec3 aGarment;
+        varying vec3 vHoliPos; varying float vHoliSeed;
         vec3 swingX(vec3 p, float pivot, float a){ p.y -= pivot; float c = cos(a), s = sin(a); return vec3(p.x, c*p.y - s*p.z + pivot, s*p.y + c*p.z); }`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         vColor.rgb = mix(vColor.rgb, vColor.rgb * aGarment, aTint);
@@ -179,7 +180,21 @@ function crowdMaterial(uTime) {
         else if (aPart > 1.5 && aPart < 2.5) transformed = swingX(transformed, ${HIP.toFixed(4)}, -sw);
         else if (aPart > 2.5 && aPart < 3.5) transformed = swingX(transformed, ${SHOULDER.toFixed(4)}, -sw * 0.7);
         else if (aPart > 3.5) transformed = swingX(transformed, ${SHOULDER.toFixed(4)}, sw * 0.7);
-        transformed.y += (abs(cos(cyc)) - 0.6) * 0.0025 * aGait;`);
+        transformed.y += (abs(cos(cyc)) - 0.6) * 0.0025 * aGait;
+        vHoliPos = position; vHoliSeed = aPhase;`);
+    // Holi: people get splashed with coloured powder (abir) when the festival is on
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform float uHoli; varying vec3 vHoliPos; varying float vHoliSeed;
+        float hh(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        if (uHoli > 0.001) {
+          vec3 q = floor(vHoliPos * 70.0 + vHoliSeed * 13.0);
+          float n = hh(q), k = hh(q + 7.1);
+          vec3 c = k < 0.2 ? vec3(1.0, 0.1, 0.55) : k < 0.4 ? vec3(0.1, 0.85, 0.25) : k < 0.6 ? vec3(1.0, 0.85, 0.05) : k < 0.8 ? vec3(0.2, 0.45, 1.0) : vec3(0.65, 0.2, 0.95);
+          float cover = 0.35 + 0.4 * hh(vec3(vHoliSeed * 91.0));
+          diffuseColor.rgb = mix(diffuseColor.rgb, c, step(1.0 - cover, n) * uHoli * 0.9);
+        }`);
   };
   return m;
 }
@@ -190,8 +205,8 @@ export class Pedestrians {
   constructor(scene, terrain) {
     this.scene = scene; this.terrain = terrain;
     this.walks = []; this.people = []; this.meshes = new Map(); this.max = 600; this.density = 1;
-    this.uTime = { value: 0 };
-    this.mat = crowdMaterial(this.uTime);
+    this.uTime = { value: 0 }; this.uHoli = { value: 0 };
+    this.mat = crowdMaterial(this.uTime, this.uHoli);
     this.geos = Object.fromEntries(Object.entries(TYPES).map(([k, f]) => [k, mergeGeometries(f())]));
     this.m = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.p = new THREE.Vector3(); this.d = new THREE.Vector3();
     this.up = new THREE.Vector3(0, 1, 0); this.one = new THREE.Vector3(1, 1, 1);
