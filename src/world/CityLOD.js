@@ -18,7 +18,16 @@ export class CityLOD {
 
   async load(base = 'assets/valley/city-lod') {
     const meta = await fetch(assetUrl(base + '.json'), { cache: 'no-cache' }).then((r) => r.json());
-    const buf = await fetch(assetUrl(base + '.bin') + '?v=' + meta.count).then((r) => r.arrayBuffer()); // new data -> new URL
+    // new data -> new URL; a dropped connection can deliver a truncated file, so check the size and retry
+    const want = meta.count * meta.stride * 2;
+    let buf = null;
+    for (let tries = 0; tries < 3 && !buf; tries++) {
+      try {
+        const b = await fetch(assetUrl(base + '.bin') + '?v=' + meta.count + (tries ? '&r=' + tries : '')).then((r) => r.arrayBuffer());
+        if (b.byteLength === want) buf = b; else console.warn('city-lod truncated', b.byteLength, want);
+      } catch (e) { console.warn('city-lod fetch', e); }
+    }
+    if (!buf) { buf = new ArrayBuffer(0); meta.count = 0; meta.chunks = []; }   // carry on without the city layer
     this.meta = meta; this.data = new Int16Array(buf);
     const geo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
     geo.deleteAttribute('uv');
