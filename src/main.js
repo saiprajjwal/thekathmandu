@@ -29,6 +29,7 @@ import { AudioSystem } from './audio/AudioSystem.js';
 import { Weather } from './weather/Weather.js';
 import { Dashain } from './festivals/Dashain.js';
 import { StaticPeople } from './life/StaticPeople.js';
+import { RoadLOD } from './world/RoadLOD.js';
 import { Holi } from './festivals/Holi.js';
 import { PashupatiLife } from './life/PashupatiLife.js';
 import { IndraJatra } from './festivals/IndraJatra.js';
@@ -65,6 +66,7 @@ async function boot() {
 
   setProgress(0.11, 'Laying out the city…');
   const cityLod = await new CityLOD(scene, terrain).load();
+  const roadLod = new RoadLOD(scene, terrain, cityLod.hide, cityLod.hideCount); roadLod.load();
   const streamer = new WorldStreamer(scene, manifest);
   streamer.terrain = terrain;
   const rig = new CameraRig(camera, canvas, terrain);
@@ -106,7 +108,7 @@ async function boot() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
     composer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
     bloom.enabled = p.bloom; ao.enabled = !!p.ao;
-    env.setQuality(p); streamer.setQuality(p); cityLod.setQuality(p); traffic.setQuality(p); pedestrians.setQuality(p); pigeons.setQuality(p); clouds.setQuality(p); weather.setQuality(p); dashain.setQuality(p); tihar.setQuality(p); indra.setQuality(p); holi.setQuality(p);
+    env.setQuality(p); streamer.setQuality(p); cityLod.setQuality(p); roadLod.setQuality(p); traffic.setQuality(p); pedestrians.setQuality(p); pigeons.setQuality(p); clouds.setQuality(p); weather.setQuality(p); dashain.setQuality(p); tihar.setQuality(p); indra.setQuality(p); holi.setQuality(p);
   };
   store.on('quality', applyQuality);
 

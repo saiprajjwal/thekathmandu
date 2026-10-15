@@ -165,3 +165,7 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 ## Phase 5b — Visual quality
 - Procedural surface detail for exported materials (`CityMaterials.js` DETAIL): brick courses with mortar, roof tiles, wood grain, paving joints, weathered plaster/stone with rain streaks, textured grass/earth; fades with distance.
 - Ambient occlusion (GTAOPass) on desktop profiles (`quality.json` `ao`).
+
+## Phase 5c — Connecting the valley
+- `pipeline/build_road_lod.py` + `src/world/RoadLOD.js`: valley-wide OSM road network (trunk → residential) as terrain-following ribbons between the zones, hidden inside streamed zones; mobile draws trunk–tertiary only.
+- City layer density raised (balanced 1.0, mobile 0.55); +29.6k buildings so far from the ongoing tile fetch (Thimi/Bhaktapur east and gaps).
