@@ -169,3 +169,6 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 ## Phase 5c — Connecting the valley
 - `pipeline/build_road_lod.py` + `src/world/RoadLOD.js`: valley-wide OSM road network (trunk → residential) as terrain-following ribbons between the zones, hidden inside streamed zones; mobile draws trunk–tertiary only.
 - City layer density raised (balanced 1.0, mobile 0.55); +29.6k buildings so far from the ongoing tile fetch (Thimi/Bhaktapur east and gaps).
+
+## Phase 5d — Blender materials in the browser
+- Instead of baking, the master scene's procedural materials are ported to GLSL: the KnitPattern triplanar chevron (world space) and the Brick Texture (bricks, stone paving, roof tiles) with each material's exact scale/mortar/colour parameters (`public/data/blender-materials.json`, `setBlenderMaterials`). Includes bump from the pattern height and distance anti-aliasing. No extra download beyond a 7 KB JSON.

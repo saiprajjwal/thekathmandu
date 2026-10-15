@@ -37,13 +37,79 @@ function patch(mat, key, fn) {
     const kind = mat.userData.detail;
     if (kind) {
       if (!sh.fragmentShader.includes('varying vec3 vWPos')) header(sh);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + DETAIL[kind]);
+      if (kind === 'bknit' || kind === 'bbrick') {
+        const bp = mat.userData.bp;
+        sh.uniforms.uBK = { value: new THREE.Vector4(bp.s, bp.b ?? 0.5, bp.m ?? 0.02, bp.bw ?? 0.5) };
+        sh.uniforms.uBK2 = { value: new THREE.Vector4(bp.rh ?? 0.25, bp.c1 ?? 1.05, bp.c2 ?? 0.78, bp.m1 === 'MIX' ? 1 : 0) };
+        sh.uniforms.uBMC = { value: new THREE.Vector3(...(bp.mc || [0.6, 0.58, 0.52])) };
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <common>', '#include <common>\n' + BLENDER_FUNCS)
+          .replace('#include <color_fragment>', '#include <color_fragment>\n' + (kind === 'bknit' ? BLENDER_KNIT : BLENDER_BRICK))
+          .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + BLENDER_BUMP);
+      } else {
+        sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + DETAIL[kind]);
+      }
     }
   };
   mat.customProgramCacheKey = () => key + ':' + (mat.userData.detail || '');
   mat.userData.patched = true;
   mat.needsUpdate = true;
 }
+
+// ---------------------------------------------------------------- the Blender scene's own procedural materials
+// Ported node-for-node from the master .blend: the "KnitPattern" triplanar chevron (world space, Z-up) that
+// gives most surfaces their woven look, and the Brick Texture used for brick, stone paving and roof tiles,
+// with the same scales, mortar and colour variation per material (public/data/blender-materials.json).
+let BLENDER = {};
+export function setBlenderMaterials(m) { BLENDER = m || {}; }
+const BLENDER_FUNCS = /* glsl */`
+uniform vec4 uBK; uniform vec4 uBK2; uniform vec3 uBMC;
+float gBH = 0.0;
+float bpp(float a, float b){ return abs(fract((a - b) / (b * 2.0)) * b * 2.0 - b); }
+float knitK(float a, float b, float S){ float A = a * S, B = b * S * 1.35; float d = abs(fract(A) - 0.5);
+  float h1 = bpp(d * 1.1 + B, 0.5) * 2.0, h2 = bpp(A, 0.5) * 2.0; return pow(max(h1 * h2, 1e-4), 0.6); }
+float bhash(float n){ return fract(sin(n * 12.9898 + 78.233) * 43758.5453); }
+`;
+const BLENDER_KNIT = /* glsl */`
+{
+  vec3 P = vec3(vWPos.x, -vWPos.z, vWPos.y), N = normalize(vec3(vWN.x, -vWN.z, vWN.y));
+  float S = uBK.x; vec3 w = pow(abs(N), vec3(4.0)); float t = w.x + w.y + w.z + 1e-5;
+  float h = (knitK(P.y, P.z, S) * w.x + knitK(P.x, P.z, S) * w.y + knitK(P.x, P.y, S) * w.z) / t;
+  float fw = length(fwidth(P * S)); float fade = 1.0 - smoothstep(0.18, 0.5, fw);
+  h = mix(0.55, h, fade);
+  diffuseColor.rgb = mix(diffuseColor.rgb * 0.55, diffuseColor.rgb * 1.05, h);
+  gBH = h * fade;
+}
+`;
+const BLENDER_BRICK = /* glsl */`
+{
+  vec3 P = vec3(vWPos.x, -vWPos.z, vWPos.y), N = normalize(vec3(vWN.x, -vWN.z, vWN.y));
+  vec2 uv = (abs(N.z) < 0.5 ? vec2(P.x + P.y, P.z) : P.xy) * uBK.x;
+  float bw = uBK.w, rh = uBK2.x, mo = uBK.z;
+  float row = floor(uv.y / rh); float off = mod(row, 2.0) < 0.5 ? bw * 0.5 : 0.0;
+  float bn = floor((uv.x + off) / bw); float x = uv.x + off - bw * bn, y = uv.y - rh * row;
+  float tint = bhash(row * 157.0 + bn * 3.1);
+  float md = min(min(x, y), min(bw - x, rh - y));
+  float fw = max(fwidth(uv.x), fwidth(uv.y)); float fade = 1.0 - smoothstep(0.03, 0.12, fw);
+  float mortar = (1.0 - smoothstep(mo - fw, mo + fw, md)) * fade + (1.0 - fade) * 0.12;
+  vec3 c1 = uBK2.w > 0.5 ? vec3(uBK2.y) : diffuseColor.rgb * uBK2.y;
+  vec3 c2 = diffuseColor.rgb * uBK2.z;
+  vec3 bc = mix(c1, c2, mix(0.5, tint, fade));
+  diffuseColor.rgb = mix(bc, uBMC, mortar);
+  gBH = (1.0 - mortar) * fade;
+}
+`;
+const BLENDER_BUMP = /* glsl */`
+{
+  float bh = gBH * uBK.y * 0.012;
+  vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
+  float dhx = dFdx(bh), dhy = dFdy(bh);
+  vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
+  float det = dot(sx, r1) * faceDirection;
+  vec3 grad = sign(det) * (dhx * r1 + dhy * r2);
+  normal = normalize(abs(det) * normal - grad);
+}
+`;
 
 // ---------------------------------------------------------------- procedural surface detail
 // The Blender "Knit" materials export as flat colours; these bring back brick courses, roof tiles,
@@ -298,7 +364,9 @@ export function prepareZoneMaterials(root) {
       m.flatShading = false;
       m.envMapIntensity = 0.6;
       const n = m.name || '';
-      m.userData.detail = detailKind(n);
+      const bp = BLENDER[n.replace(/^W_/, '')];
+      if (bp) { m.userData.detail = bp.k === 'brick' ? 'bbrick' : 'bknit'; m.userData.bp = bp; }
+      else m.userData.detail = detailKind(n);
       if (/Lamp_Glow|Glow|Fountain_Jet/.test(n)) patchNightGlow(m, 4);
       else if (/Glass_Window/.test(n)) patchNightGlow(m, 1.5);
       else if (/Knit_Flag/.test(n)) patchFlag(m); // prayer flags only (Cloth* is people's clothing)
