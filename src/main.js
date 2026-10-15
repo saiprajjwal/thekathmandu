@@ -29,6 +29,7 @@ import { AudioSystem } from './audio/AudioSystem.js';
 import { Weather } from './weather/Weather.js';
 import { Dashain } from './festivals/Dashain.js';
 import { StaticPeople } from './life/StaticPeople.js';
+import { setupTouchControls } from './ui/Joystick.js';
 import { RoadLOD } from './world/RoadLOD.js';
 import { Holi } from './festivals/Holi.js';
 import { PashupatiLife } from './life/PashupatiLife.js';
@@ -71,6 +72,14 @@ async function boot() {
   const streamer = new WorldStreamer(scene, manifest);
   streamer.terrain = terrain;
   const rig = new CameraRig(camera, canvas, terrain);
+  // phones: joystick to move forward/back/sideways, rise/descend buttons, double-tap to glide to a spot
+  const pickRay = new THREE.Raycaster(), pickNdc = new THREE.Vector2();
+  const touchUI = setupTouchControls(rig, { pick: (x, y) => {
+    pickNdc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1); pickRay.setFromCamera(pickNdc, camera);
+    const hit = pickRay.intersectObjects([streamer.group, terrain.group], true)[0];
+    return hit ? hit.point : null;
+  } });
+  store.on('phase', (ph) => touchUI?.setVisible(ph === 'explore'));
   const labels = new LabelLayer(camera, document.body);
   labels.setVisible(false);
   const landmarks = new Landmarks({ data: landmarkData, terrain, labels, rig, streamer });
