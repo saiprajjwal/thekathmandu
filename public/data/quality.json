@@ -33,7 +33,7 @@
    "loadRadius": 320,
    "unloadRadius": 460,
    "antialias": true,
-   "cityLod": 0.8,
+   "cityLod": 1.0,
    "altitudeBoost": 240,
    "rain": 8000,
    "ao": true
@@ -52,7 +52,7 @@
    "loadRadius": 220,
    "unloadRadius": 320,
    "antialias": false,
-   "cityLod": 0.3,
+   "cityLod": 0.55,
    "altitudeBoost": 60,
    "rain": 3000,
    "ao": false
