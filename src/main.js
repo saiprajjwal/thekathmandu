@@ -10,7 +10,7 @@ import { store } from './core/Store.js';
 import { loadJSON } from './core/assets.js';
 import { Quality } from './core/Quality.js';
 import { geoToThree } from './core/coords.js';
-import { U } from './world/CityMaterials.js';
+import { U, setBlenderMaterials } from './world/CityMaterials.js';
 import { Environment } from './world/Environment.js';
 import { Terrain } from './world/Terrain.js';
 import { WorldStreamer } from './world/WorldStreamer.js';
@@ -62,6 +62,7 @@ async function boot() {
   const env = new Environment(renderer, scene, camera, U);
 
   setProgress(0.08, 'Raising the valley…');
+  setBlenderMaterials(await loadJSON('data/blender-materials.json').catch(() => ({})));
   const terrain = await new Terrain(scene).load(manifest.terrain.url);
 
   setProgress(0.11, 'Laying out the city…');
