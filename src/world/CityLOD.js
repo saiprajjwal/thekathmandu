@@ -17,10 +17,8 @@ export class CityLOD {
   }
 
   async load(base = 'assets/valley/city-lod') {
-    const [meta, buf] = await Promise.all([
-      fetch(assetUrl(base + '.json')).then((r) => r.json()),
-      fetch(assetUrl(base + '.bin')).then((r) => r.arrayBuffer()),
-    ]);
+    const meta = await fetch(assetUrl(base + '.json'), { cache: 'no-cache' }).then((r) => r.json());
+    const buf = await fetch(assetUrl(base + '.bin') + '?v=' + meta.count).then((r) => r.arrayBuffer()); // new data -> new URL
     this.meta = meta; this.data = new Int16Array(buf);
     const geo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
     geo.deleteAttribute('uv');
