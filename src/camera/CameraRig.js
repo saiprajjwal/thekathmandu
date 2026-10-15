@@ -87,8 +87,14 @@ export class CameraRig {
       if (k.has('KeyA') || k.has('ArrowLeft')) this.tmp.sub(this.right);
       if (k.has('KeyE')) this.tmp.y += 0.7;
       if (k.has('KeyQ')) this.tmp.y -= 0.7;
+      let mag = 1;
+      const j = this.joy;
+      if (j && (j.x || j.y || j.up)) {   // touch joystick: analog, camera-relative
+        this.tmp.addScaledVector(this.fwd, j.y).addScaledVector(this.right, j.x); this.tmp.y += j.up * 0.7;
+        mag = Math.min(1, Math.hypot(j.x, j.y, j.up * 0.7)); mag *= mag;
+      }
       if (this.tmp.lengthSq() > 0) {
-        this.tmp.normalize().multiplyScalar(speed);
+        this.tmp.normalize().multiplyScalar(speed * mag);
         c.target.add(this.tmp); this.camera.position.add(this.tmp);
       }
       if (this.autoOrbit) {
