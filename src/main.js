@@ -256,6 +256,7 @@ async function boot() {
     traffic.update(dt);
     pedestrians.setFocus(focus);
     pedestrians.update(dt, elapsed, camera);
+    cityLod.update(camera, rig.controls.target);
     staticPeople.update(dt, focus);
     pigeons.update(dt, elapsed, (1 - e.night) * (1 - wl));
     aircraft.update(dt);
@@ -290,7 +291,7 @@ async function boot() {
     setInterval(() => { const i = renderer.info; el.textContent = `${frames} fps · ${i.render.calls} calls · ${(i.render.triangles / 1e3).toFixed(0)}k tris · ${store.get('quality')}`; frames = 0; }, 1000);
   }
   app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather; app.dashain = dashain; app.tihar = tihar; app.indra = indra; app.pashupati = pashupati; app.holi = holi; app.staticPeople = staticPeople;
-  window.__ek = app; app.THREE_V = THREE.Vector3; // handy for debugging in the console
+  window.__ek = app; app.THREE_V = THREE.Vector3; app.cityLod = cityLod; // handy for debugging in the console
 }
 
 boot().catch((e) => {
