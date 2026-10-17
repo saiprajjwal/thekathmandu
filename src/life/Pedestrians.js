@@ -15,7 +15,7 @@ import { blenderToThree, geoToThree } from '../core/coords.js';
 //   paths near it, so density stays high wherever the visitor goes.
 
 const S = 0.215; // figure height in world units (matches the stylised scale of the city)
-const HIP = 0.47 * S, SHOULDER = 0.79 * S;
+const HIP = 0.47 * S, SHOULDER = 0.775 * S, KNEE_H = 0.27 * S, ELBOW_H = 0.585 * S;
 const SKIN = ['#8d5a3b', '#9c6a46', '#a8754f', '#b5835c', '#c4946b', '#7d4f33', '#b07850'];
 const HAIR = [0.04, 0.035, 0.03];
 
@@ -27,10 +27,13 @@ const SQUARES = [
 const STUPAS = [[27.72139, 85.36204], [27.71494, 85.29039]];
 
 // --- geometry helpers -------------------------------------------------------------------------
+// Figures are modelled in a normalised height of 1.0 (≈1.65 m) and scaled by S. Body parts are smooth
+// lathe/cylinder/sphere shapes with real proportions (head ≈ 1/7.5 of height); the walk cycle swings the
+// thighs from the hip and bends the knees and elbows (part ids read by the vertex shader).
 const hex = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function part(geo, { color = [1, 1, 1], part = 0, tint = 0, skin = 0 }) {
   const g = geo.index ? geo.toNonIndexed() : geo;
-  g.deleteAttribute('uv');
+  if (g.attributes.uv) g.deleteAttribute('uv');
   const n = g.attributes.position.count;
   const col = new Float32Array(n * 3), pa = new Float32Array(n).fill(part), ti = new Float32Array(n).fill(tint), sk = new Float32Array(n).fill(skin);
   for (let i = 0; i < n; i++) col.set(color, i * 3);
@@ -40,107 +43,154 @@ function part(geo, { color = [1, 1, 1], part = 0, tint = 0, skin = 0 }) {
   g.setAttribute('aSkinM', new THREE.BufferAttribute(sk, 1));
   return g;
 }
-const cyl = (rt, rb, h, y, x = 0, z = 0, seg = 8) => new THREE.CylinderGeometry(rt * S, rb * S, h * S, seg).translate(x * S, (y + h / 2) * S, z * S);
+const SEG = 12;
+// tapered limb between two heights
+const limb = (r0, r1, y0, y1, x = 0, z = 0, seg = 10) => new THREE.CylinderGeometry(r1 * S, r0 * S, (y1 - y0) * S, seg, 1, false).translate(x * S, ((y0 + y1) / 2) * S, z * S);
+const ball = (r, y, x = 0, z = 0, sx = 1, sy = 1, sz = 1, w = 10, h = 7) => new THREE.SphereGeometry(r * S, w, h).scale(sx, sy, sz).translate(x * S, y * S, z * S);
+// lathe from a profile of [radius, y] (bottom to top); depth squashed to make bodies oval, not round
+function lathe(profile, depth = 0.72, z = 0, seg = SEG) {
+  const g = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r * S, y * S)), seg);
+  g.scale(1, 1, depth); g.translate(0, 0, z * S); return g;
+}
 const box = (w, h, d, y, x = 0, z = 0) => new THREE.BoxGeometry(w * S, h * S, d * S).translate(x * S, (y + h / 2) * S, z * S);
-const sph = (r, y, x = 0, z = 0, sx = 1, sy = 1, sz = 1) => new THREE.SphereGeometry(r * S, 8, 6).scale(sx, sy, sz).translate(x * S, y * S, z * S);
+const KNEE = 0.27, ELBOW = 0.585;
 
-function head(list, { hair = 'short', cap = null, capColor }) {
-  list.push(part(sph(0.075, 0.885), { skin: 1 }));
-  list.push(part(cyl(0.035, 0.04, 0.06, 0.78), { skin: 1 })); // neck
-  if (hair === 'short') list.push(part(sph(0.078, 0.905, 0, -0.008, 1, 0.75, 1), { color: HAIR }));
-  if (hair === 'bun') { list.push(part(sph(0.079, 0.9, 0, -0.01, 1, 0.8, 1), { color: HAIR })); list.push(part(sph(0.04, 0.9, 0, -0.08), { color: HAIR })); }
-  if (hair === 'long') { list.push(part(sph(0.079, 0.9, 0, -0.01, 1, 0.8, 1), { color: HAIR })); list.push(part(box(0.13, 0.2, 0.04, 0.66, 0, -0.06), { color: HAIR })); }
-  if (cap === 'topi') { // Nepali topi: slightly taller at the front, tilted
-    const g = cyl(0.074, 0.08, 0.075, 0.93); g.rotateX(-0.12);
-    list.push(part(g, { color: capColor }));
+function torso(L, color, tint = 0, { shirt = true } = {}) {
+  // hips → waist → chest → shoulders, slightly wider at the shoulders than the hips
+  L.push(part(lathe([[0.02, 0.44], [0.085, 0.455], [0.092, 0.5], [0.078, 0.6], [0.09, 0.67], [0.102, 0.735], [0.098, 0.775], [0.06, 0.805], [0.028, 0.815]]), { color, tint }));
+  if (shirt) for (const sx of [-1, 1]) L.push(part(ball(0.034, 0.772, sx * 0.1, 0, 1, 0.7, 1.0), { color, tint }));
+}
+function head(L, { hair = 'short', cap = null, capColor, beard = false }) {
+  L.push(part(limb(0.03, 0.027, 0.8, 0.865), { skin: 1 }));                            // neck
+  L.push(part(ball(0.066, 0.905, 0, 0.004, 0.9, 1.12, 1.0, 14, 10), { skin: 1 }));     // head (egg shaped)
+  L.push(part(ball(0.012, 0.9, 0, 0.066, 0.8, 1.2, 1.0, 6, 5), { skin: 1 }));          // nose
+  for (const s of [-1, 1]) {
+    L.push(part(ball(0.013, 0.9, s * 0.06, -0.002, 0.5, 1.0, 0.8, 6, 5), { skin: 1 })); // ears
+    L.push(part(ball(0.008, 0.918, s * 0.024, 0.058, 1, 0.7, 0.6, 6, 4), { color: [0.06, 0.05, 0.05] })); // eyes
+    L.push(part(box(0.026, 0.005, 0.01, 0.934, s * 0.024, 0.06), { color: HAIR }));    // brows
+  }
+  const H = { color: HAIR };
+  if (hair === 'short') L.push(part(ball(0.07, 0.928, 0, -0.008, 0.95, 0.72, 1.04, 14, 8), H));
+  if (hair === 'bun' || hair === 'long' || hair === 'braid' || hair === 'pony') L.push(part(ball(0.071, 0.925, 0, -0.01, 0.95, 0.8, 1.05, 14, 8), H));
+  if (hair === 'bun') L.push(part(ball(0.036, 0.905, 0, -0.078, 1, 0.85, 0.9), H));
+  if (hair === 'long') L.push(part(lathe([[0.05, 0.66], [0.07, 0.75], [0.068, 0.86], [0.04, 0.9]], 0.5, -0.04), H));
+  if (hair === 'braid') for (let i = 0; i < 6; i++) L.push(part(ball(0.022 - i * 0.0015, 0.86 - i * 0.045, 0, -0.07 - i * 0.004), H));
+  if (hair === 'pony') L.push(part(limb(0.02, 0.012, 0.76, 0.9, 0, -0.08), H));
+  if (beard) L.push(part(ball(0.05, 0.86, 0, 0.03, 0.95, 0.6, 0.75), H));
+  if (cap === 'topi') { // dhaka topi: brimless, taller at the front, top sloping back
+    const g = new THREE.CylinderGeometry(0.064 * S, 0.071 * S, 0.075 * S, 14, 1); g.translate(0, 0.0375 * S, 0);
+    const p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.05 * S) p.setY(i, p.getY(i) + p.getZ(i) * 0.35);
+    g.rotateX(-0.08); g.translate(0, 0.935 * S, -0.004 * S); g.computeVertexNormals();
+    L.push(part(g, { color: capColor }));
   }
 }
-function arms(list, { sleeve, tint = 0, bare = false }) {
-  for (const [s, p] of [[-1, 3], [1, 4]]) {
-    list.push(part(cyl(0.032, 0.028, bare ? 0.12 : 0.27, SHOULDER / S - (bare ? 0.12 : 0.27), s * 0.135), bare ? { skin: 1, part: p } : { color: sleeve, part: p, tint }));
-    if (!bare) list.push(part(cyl(0.024, 0.022, 0.09, SHOULDER / S - 0.36, s * 0.135), { skin: 1, part: p }));
-    else list.push(part(cyl(0.026, 0.022, 0.21, SHOULDER / S - 0.33, s * 0.135), { skin: 1, part: p }));
+function arms(L, { sleeve, tint = 0, bare = false, short = false }) {
+  for (const [s, up, lo] of [[-1, 3, 7], [1, 4, 8]]) {
+    const x = s * 0.122;
+    L.push(part(ball(0.027, 0.772, x, 0, 1, 0.9, 1), bare ? { skin: 1, part: up } : { color: sleeve, part: up, tint }));
+    L.push(part(limb(0.028, 0.025, ELBOW, 0.775, x), bare || short ? (short ? { color: sleeve, part: up, tint } : { skin: 1, part: up }) : { color: sleeve, part: up, tint }));
+    if (short) L.push(part(limb(0.024, 0.022, ELBOW, 0.69, x), { skin: 1, part: up }));
+    L.push(part(limb(0.021, 0.024, 0.425, ELBOW, x), bare || short ? { skin: 1, part: lo } : { color: sleeve, part: lo, tint }));
+    if (!bare && !short) L.push(part(limb(0.019, 0.02, 0.43, 0.47, x), { skin: 1, part: lo })); // wrist
+    L.push(part(ball(0.022, 0.405, x, 0.004, 0.75, 1.25, 0.9, 8, 6), { skin: 1, part: lo }));    // hand
   }
 }
-function legs(list, { color, tint = 0, shoe = [0.08, 0.07, 0.06] }) {
-  for (const [s, p] of [[-1, 1], [1, 2]]) {
-    list.push(part(cyl(0.045, 0.036, 0.45, 0.03, s * 0.055), { color, part: p, tint }));
-    list.push(part(box(0.07, 0.035, 0.12, 0.0, s * 0.055, 0.02), { color: shoe, part: p }));
+function legs(L, { color, tint = 0, shoe = [0.08, 0.07, 0.06], bareShin = false }) {
+  for (const [s, th, sh] of [[-1, 1, 5], [1, 2, 6]]) {
+    const x = s * 0.048;
+    L.push(part(limb(0.037, 0.05, KNEE, 0.47, x), { color, part: th, tint }));
+    L.push(part(ball(0.037, KNEE, x, 0.004), { color, part: sh, tint }));
+    L.push(part(limb(0.025, 0.035, 0.055, KNEE, x), bareShin ? { skin: 1, part: sh } : { color, part: sh, tint }));
+    L.push(part(ball(0.034, 0.03, x, 0.03, 0.75, 0.55, 1.6, 8, 6), { color: shoe, part: sh }));  // shoe
   }
+}
+// flared garment hanging from the waist (daura, kurta, sari, robe)
+const skirt = (r0, r1, y0, y1, flare = 0.0) => lathe([[r1, y0], [r1 * 0.98, y0 + 0.01], [r0 + (r1 - r0) * 0.45 + flare, (y0 + y1) / 2], [r0, y1]], 0.8);
+// cloth draped diagonally over one shoulder (pallu, shawl, monk's robe end)
+function drape(L, color, tint, side = 1, w = 0.05, back = true) {
+  // sash running from one shoulder across the chest and back to the opposite hip, hugging the torso
+  const g = new THREE.TorusGeometry(0.1 * S, w * 0.32 * S, 5, 22);
+  g.scale(1, 1, 0.42); g.rotateX(Math.PI / 2); g.scale(1, 1, 0.78); g.rotateZ(side * 0.62); g.translate(0, 0.645 * S, 0);
+  L.push(part(g, { color, tint }));
+  if (back) L.push(part(box(w * 1.1, 0.3, 0.012, 0.47, side * 0.04, -0.075), { color, tint }));   // end hanging down the back
 }
 
 const TYPES = {
-  daura: () => { // daura-suruwal, waistcoat, dhaka topi
+  daura: () => { // daura-suruwal (long wrap shirt over tight trousers), istakot waistcoat, dhaka topi
     const L = []; legs(L, { color: [1, 1, 1], tint: 1 });
-    L.push(part(cyl(0.11, 0.15, 0.42, 0.33), { color: [1, 1, 1], tint: 1 }));          // daura skirt to the knee
-    L.push(part(cyl(0.115, 0.12, 0.3, 0.48), { color: hex('#2b2d33') }));             // waistcoat (istakot)
+    torso(L, [1, 1, 1], 1);
+    L.push(part(skirt(0.09, 0.135, 0.3, 0.6), { color: [1, 1, 1], tint: 1 }));
+    L.push(part(lathe([[0.095, 0.56], [0.1, 0.62], [0.104, 0.7], [0.104, 0.76], [0.06, 0.8]], 0.74), { color: hex('#2b2d33') }));
     arms(L, { sleeve: [1, 1, 1], tint: 1 });
-    head(L, { cap: 'topi', capColor: hex('#9b3b2e') });
+    head(L, { cap: 'topi', capColor: hex('#9b3b2e'), beard: Math.random() < 0.15 });
     return L;
   },
-  newarMan: () => { // white tapālan / suruwal with a black topi
+  newarMan: () => { // white tapālan / suruwal with a black topi and a dark jacket
     const L = []; legs(L, { color: hex('#e9e4d8') });
-    L.push(part(cyl(0.11, 0.14, 0.4, 0.36), { color: hex('#eee9dc') }));
-    L.push(part(cyl(0.12, 0.125, 0.28, 0.5), { color: [1, 1, 1], tint: 1 }));          // jacket
+    torso(L, [1, 1, 1], 1);
+    L.push(part(skirt(0.09, 0.125, 0.36, 0.6), { color: hex('#eee9dc') }));
     arms(L, { sleeve: [1, 1, 1], tint: 1 });
     head(L, { cap: 'topi', capColor: hex('#16161a') });
     return L;
   },
-  sari: () => {
-    const L = []; legs(L, { color: hex('#6b4a3a') });
-    L.push(part(cyl(0.11, 0.17, 0.5, 0.02), { color: [1, 1, 1], tint: 1 }));           // pleated sari to the ankle
-    L.push(part(cyl(0.1, 0.11, 0.27, 0.52), { color: [1, 1, 1], tint: 1 }));
-    { const g = box(0.06, 0.36, 0.2, 0.44, 0.06, 0); g.rotateZ(0.45); L.push(part(g, { color: [0.85, 0.85, 0.85], tint: 1 })); } // pallu over the shoulder
-    arms(L, { bare: true });
-    head(L, { hair: 'bun' });
+  sari: () => { // pleated sari to the ankle, blouse, pallu over the left shoulder
+    const L = []; legs(L, { color: hex('#6b4a3a'), shoe: hex('#7a4a2a') });
+    torso(L, [1, 1, 1], 1);
+    L.push(part(skirt(0.085, 0.15, 0.03, 0.6, 0.012), { color: [1, 1, 1], tint: 1 }));
+    drape(L, [0.88, 0.88, 0.88], 1, 1, 0.13);
+    arms(L, { sleeve: [1, 1, 1], tint: 1, short: true });
+    head(L, { hair: Math.random() < 0.5 ? 'bun' : 'braid' });
     return L;
   },
-  haku: () => { // Newar haku patasi: black sari with a red border, red shawl
+  haku: () => { // Newar haku patasi: black sari with red border, red shawl
     const L = []; legs(L, { color: hex('#2a2222') });
-    L.push(part(cyl(0.11, 0.165, 0.42, 0.1), { color: hex('#141215') }));
-    L.push(part(cyl(0.166, 0.17, 0.08, 0.02), { color: hex('#a3161e') }));             // red border at the hem
-    L.push(part(cyl(0.1, 0.11, 0.27, 0.52), { color: hex('#141215') }));
-    { const g = box(0.24, 0.16, 0.16, 0.6, 0, 0); L.push(part(g, { color: [1, 1, 1], tint: 1 })); } // shawl (red/maroon)
+    torso(L, hex('#141215'));
+    L.push(part(skirt(0.085, 0.15, 0.1, 0.6), { color: hex('#141215') }));
+    L.push(part(lathe([[0.152, 0.09], [0.152, 0.16], [0.148, 0.165]], 0.8), { color: hex('#a3161e') }));   // red border
+    drape(L, hex('#b3121c'), 0, -1, 0.16);
     arms(L, { sleeve: hex('#141215') });
     head(L, { hair: 'bun' });
     return L;
   },
-  kurta: () => { // kurta-suruwal with dupatta
+  kurta: () => { // kurta-suruwal with dupatta across the shoulders
     const L = []; legs(L, { color: hex('#e6dccb') });
-    L.push(part(cyl(0.1, 0.14, 0.42, 0.33), { color: [1, 1, 1], tint: 1 }));
-    L.push(part(cyl(0.1, 0.11, 0.28, 0.5), { color: [1, 1, 1], tint: 1 }));
-    { const g = box(0.27, 0.05, 0.18, 0.74, 0, 0.0); L.push(part(g, { color: hex('#f2efe6') })); } // dupatta across the shoulders
+    torso(L, [1, 1, 1], 1);
+    L.push(part(skirt(0.088, 0.13, 0.3, 0.6), { color: [1, 1, 1], tint: 1 }));
+    drape(L, hex('#f2efe6'), 0, 1, 0.1);
     arms(L, { sleeve: [1, 1, 1], tint: 1 });
-    head(L, { hair: 'long' });
+    head(L, { hair: Math.random() < 0.5 ? 'braid' : 'long' });
     return L;
   },
-  modernMan: () => {
-    const L = []; legs(L, { color: hex('#2c3e5c'), shoe: hex('#d8d8d8') });               // jeans + trainers
-    L.push(part(cyl(0.11, 0.115, 0.34, 0.45), { color: [1, 1, 1], tint: 1 }));          // t-shirt / jacket
-    arms(L, { sleeve: [1, 1, 1], tint: 1 });
-    head(L, { hair: 'short' });
+  modernMan: () => { // jeans, trainers, t-shirt or jacket
+    const L = []; legs(L, { color: hex('#2c3e5c'), shoe: hex('#d8d8d8') });
+    torso(L, [1, 1, 1], 1);
+    arms(L, { sleeve: [1, 1, 1], tint: 1, short: Math.random() < 0.5 });
+    head(L, { hair: 'short', beard: Math.random() < 0.2 });
     return L;
   },
   modernWoman: () => {
-    const L = []; legs(L, { color: hex('#2a3550') });
-    L.push(part(cyl(0.1, 0.115, 0.34, 0.45), { color: [1, 1, 1], tint: 1 }));
+    const L = []; legs(L, { color: hex('#2a3550'), shoe: hex('#efefef') });
+    torso(L, [1, 1, 1], 1);
+    L.push(part(skirt(0.085, 0.1, 0.42, 0.6), { color: [1, 1, 1], tint: 1 }));   // long top
     arms(L, { sleeve: [1, 1, 1], tint: 1 });
-    head(L, { hair: 'long' });
+    head(L, { hair: Math.random() < 0.5 ? 'pony' : 'long' });
     return L;
   },
-  monk: () => { // maroon robes, shaved head
-    const L = []; legs(L, { color: hex('#6e1a1f') });
-    L.push(part(cyl(0.11, 0.16, 0.52, 0.02), { color: hex('#7a1d22') }));
-    L.push(part(cyl(0.1, 0.12, 0.27, 0.52), { color: hex('#7a1d22') }));
-    { const g = box(0.08, 0.34, 0.21, 0.46, -0.05, 0); g.rotateZ(-0.4); L.push(part(g, { color: hex('#d9a227') })); } // saffron sash
+  monk: () => { // maroon robe to the ankle, yellow under-shirt, right shoulder bare, shaved head
+    const L = []; legs(L, { color: hex('#6e1a1f'), shoe: hex('#3a2a20') });
+    torso(L, hex('#d9a227'));
+    L.push(part(skirt(0.088, 0.145, 0.04, 0.62), { color: hex('#7a1d22') }));
+    drape(L, hex('#7a1d22'), 0, -1, 0.2);
     arms(L, { bare: true });
     head(L, { hair: 'none' });
     return L;
   },
-  porter: () => { // everyday clothes + doko basket on the back with a namlo strap
-    const L = []; legs(L, { color: hex('#3b3a36') });
-    L.push(part(cyl(0.11, 0.115, 0.34, 0.45), { color: [1, 1, 1], tint: 1 }));
-    L.push(part(cyl(0.14, 0.08, 0.38, 0.42, 0, -0.17, 10), { color: hex('#8a6a3c') }));   // doko
+  porter: () => { // everyday clothes, doko basket on the back held by a namlo strap across the forehead
+    const L = []; legs(L, { color: hex('#3b3a36'), bareShin: true, shoe: hex('#4a3a2a') });
+    torso(L, [1, 1, 1], 1);
+    L.push(part(lathe([[0.07, 0.44], [0.12, 0.7], [0.14, 0.82]], 1.0, -0.17, 12), { color: hex('#8a6a3c') }));   // doko
+    const g = new THREE.TorusGeometry(0.075 * S, 0.006 * S, 4, 16, Math.PI * 1.2); g.rotateX(Math.PI / 2); g.rotateZ(Math.PI * 0.4); g.translate(0, 0.93 * S, -0.02 * S);
+    L.push(part(g, { color: hex('#6a4a2a') }));
     arms(L, { sleeve: [1, 1, 1], tint: 1 });
     head(L, { cap: 'topi', capColor: hex('#5a3b2b') });
     return L;
@@ -160,7 +210,7 @@ const GARMENT = {
 };
 
 function crowdMaterial(uTime, uHoli) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = uTime; sh.uniforms.uHoli = uHoli;
     sh.vertexShader = sh.vertexShader
@@ -175,12 +225,19 @@ function crowdMaterial(uTime, uHoli) {
         vColor.rgb = mix(vColor.rgb, aSkin, aSkinM);`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         float cyc = uTime * aRate + aPhase;
-        float sw = sin(cyc) * 0.5 * aGait;
+        float sw = sin(cyc) * 0.48 * aGait;
+        // knees bend while the leg swings forward; elbows stay softly bent
+        float kneeL = (max(0.0, sin(cyc + 1.3)) * 0.85) * aGait, kneeR = (max(0.0, sin(cyc + 1.3 + 3.14159)) * 0.85) * aGait;
         if (aPart > 0.5 && aPart < 1.5) transformed = swingX(transformed, ${HIP.toFixed(4)}, sw);
         else if (aPart > 1.5 && aPart < 2.5) transformed = swingX(transformed, ${HIP.toFixed(4)}, -sw);
-        else if (aPart > 2.5 && aPart < 3.5) transformed = swingX(transformed, ${SHOULDER.toFixed(4)}, -sw * 0.7);
-        else if (aPart > 3.5) transformed = swingX(transformed, ${SHOULDER.toFixed(4)}, sw * 0.7);
-        transformed.y += (abs(cos(cyc)) - 0.6) * 0.0025 * aGait;
+        else if (aPart > 4.5 && aPart < 5.5) transformed = swingX(swingX(transformed, ${KNEE_H.toFixed(4)}, -kneeL), ${HIP.toFixed(4)}, sw);
+        else if (aPart > 5.5 && aPart < 6.5) transformed = swingX(swingX(transformed, ${KNEE_H.toFixed(4)}, -kneeR), ${HIP.toFixed(4)}, -sw);
+        else if (aPart > 2.5 && aPart < 3.5) transformed = swingX(transformed, ${SHOULDER.toFixed(4)}, -sw * 0.75);
+        else if (aPart > 3.5 && aPart < 4.5) transformed = swingX(transformed, ${SHOULDER.toFixed(4)}, sw * 0.75);
+        else if (aPart > 6.5 && aPart < 7.5) transformed = swingX(swingX(transformed, ${ELBOW_H.toFixed(4)}, 0.3 + max(0.0, -sw) * 0.5), ${SHOULDER.toFixed(4)}, -sw * 0.75);
+        else if (aPart > 7.5) transformed = swingX(swingX(transformed, ${ELBOW_H.toFixed(4)}, 0.3 + max(0.0, sw) * 0.5), ${SHOULDER.toFixed(4)}, sw * 0.75);
+        transformed.y += (abs(cos(cyc)) - 0.6) * 0.004 * aGait;
+        transformed.x += sin(cyc) * 0.0012 * aGait;   // slight sway from foot to foot
         vHoliPos = position; vHoliSeed = aPhase;`);
     // Holi: people get splashed with coloured powder (abir) when the festival is on
     sh.fragmentShader = sh.fragmentShader
