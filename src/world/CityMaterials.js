@@ -349,10 +349,15 @@ export function patchTerrain(mat, urban) {
 }
 
 /** Decide how to treat every material of a freshly loaded zone. */
+// generic houses and their rooftop props from the Blender scene: drawn by the city house layer instead
+const GENERIC = /^W_(Fill_|Knit_WaterTank|Roof_Solar|Roof_Steel|Roof_Rail)/;
+
 export function prepareZoneMaterials(root) {
   const seen = new WeakSet();
+  const drop = [];
   root.traverse((o) => {
     if (!o.isMesh) return;
+    if ((o.parent?.name || o.name).startsWith('buildings') && [].concat(o.material).every((m) => GENERIC.test(m.name || ''))) { drop.push(o); return; }
     const cat = (o.parent?.name || o.name).split('_r')[0];
     o.userData.category = cat;
     o.castShadow = cat === 'buildings' || cat === 'landmarks' || cat === 'detail';
@@ -380,4 +385,5 @@ export function prepareZoneMaterials(root) {
     });
     o.material = Array.isArray(o.material) ? out : out[0];
   });
+  for (const o of drop) { o.parent.remove(o); o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); }
 }
