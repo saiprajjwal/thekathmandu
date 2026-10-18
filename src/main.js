@@ -34,6 +34,7 @@ import { RoadLOD } from './world/RoadLOD.js';
 import { Holi } from './festivals/Holi.js';
 import { Shivaratri } from './festivals/Shivaratri.js';
 import { PashupatiLife } from './life/PashupatiLife.js';
+import { SitesLife } from './life/SitesLife.js';
 import { IndraJatra } from './festivals/IndraJatra.js';
 import { Tihar } from './festivals/Tihar.js';
 import { UI } from './ui/UI.js';
@@ -100,6 +101,7 @@ async function boot() {
   loadJSON('data/static-people.json').then((d) => staticPeople.init(d)).catch((e) => console.warn('static people', e));
   const holi = new Holi({ scene, terrain, pedestrians, streamer, audio });
   const pashupati = new PashupatiLife({ scene, terrain, streamer, pedestrians, audio });
+  const sitesLife = new SitesLife({ scene, terrain, streamer, pedestrians });
   const shivaratri = new Shivaratri({ scene, terrain, pedestrians, pashupati, rig, audio });
   const indra = new IndraJatra({ scene, terrain, pedestrians, streamer, audio });
   const tihar = new Tihar({ scene, terrain, pedestrians, cityLod, landmarks, discovery, audio });
@@ -262,7 +264,7 @@ async function boot() {
     weather.update(dt, focus, altitude, e.night);
     // festival / life layers must never stop the render loop
     for (const [name, fn] of [['dashain', () => dashain.update(dt, elapsed, focus)], ['indra', () => indra.update(dt, elapsed, focus)],
-      ['pashupati', () => pashupati.update(dt, elapsed, focus, store.get('time'))], ['shivaratri', () => shivaratri.update(dt, elapsed, focus)], ['tihar', () => tihar.update(dt, elapsed, focus)], ['holi', () => holi.update(dt, elapsed, focus)]]) {
+      ['pashupati', () => pashupati.update(dt, elapsed, focus, store.get('time'))], ['shivaratri', () => shivaratri.update(dt, elapsed, focus)], ['sites', () => sitesLife.update(dt, elapsed, focus)], ['tihar', () => tihar.update(dt, elapsed, focus)], ['holi', () => holi.update(dt, elapsed, focus)]]) {
       try { fn(); } catch (err) { if (!loop.warned?.[name]) { (loop.warned ||= {})[name] = 1; console.error(name, err); } }
     }
     const wl = weather.level;
@@ -293,7 +295,7 @@ async function boot() {
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
-    lights.resize(); tihar.resize(); indra.resize(); pashupati.resize(); holi.resize(); shivaratri.resize();
+    lights.resize(); tihar.resize(); indra.resize(); pashupati.resize(); holi.resize(); shivaratri.resize(); sitesLife.resize();
   });
 
   if (qp.has('stats')) {
@@ -305,7 +307,7 @@ async function boot() {
     store.on('frame', tick);
     setInterval(() => { const i = renderer.info; el.textContent = `${frames} fps · ${i.render.calls} calls · ${(i.render.triangles / 1e3).toFixed(0)}k tris · ${store.get('quality')}`; frames = 0; }, 1000);
   }
-  app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather; app.dashain = dashain; app.tihar = tihar; app.indra = indra; app.pashupati = pashupati; app.holi = holi; app.shivaratri = shivaratri; app.staticPeople = staticPeople;
+  app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather; app.dashain = dashain; app.tihar = tihar; app.indra = indra; app.pashupati = pashupati; app.holi = holi; app.shivaratri = shivaratri; app.sitesLife = sitesLife; app.staticPeople = staticPeople;
   window.__ek = app; app.THREE_V = THREE.Vector3; app.cityLod = cityLod; // handy for debugging in the console
 }
 

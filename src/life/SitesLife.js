@@ -1,0 +1,206 @@
+import * as THREE from 'three';
+import { blenderToThree } from '../core/coords.js';
+import { U } from '../world/CityMaterials.js';
+import { loadJSON } from '../core/assets.js';
+
+// Life round the great stupas and Budhanilkantha.
+//  - Swayambhu, the "monkey temple": troops of rhesus monkeys on the great stair, the parapets and round the
+//    stupa, scampering between spots, sitting, scratching.
+//  - Pigeons on the plazas of Boudha and Swayambhu: pecking about, and now and then the whole flock takes off,
+//    wheels round the stupa and settles again.
+//  - Butter lamps round the stupas and the tank of Budhanilkantha, glowing at dusk and through the night.
+// Positions come from data/sites-life.json (pipeline/sites/*_grand.py); spots are checked against the walk mask.
+
+const rnd = (a, b) => a + Math.random() * (b - a);
+const B = (x, y) => blenderToThree(x, y, 0);
+
+function merge(geos) {
+  const pos = [];
+  for (const g of geos) pos.push(...(g.index ? g.toNonIndexed() : g).attributes.position.array);
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.computeVertexNormals();
+  return out;
+}
+
+export class SitesLife {
+  constructor({ scene, terrain, streamer, pedestrians }) {
+    Object.assign(this, { scene, terrain, streamer, pedestrians });
+    this.group = new THREE.Group(); this.group.name = 'life:sites'; scene.add(this.group);
+    this.sites = []; this.ready = false;
+    this.uScale = { value: innerHeight * 0.5 * Math.min(devicePixelRatio || 1, 2) };
+    loadJSON('data/sites-life.json').then((d) => { this.data = d; }).catch((e) => console.info('sites life', e?.message));
+  }
+
+  h(x, z) { return this.terrain.heightAt(x, z); }
+  get M() { return this.pedestrians.masks; }
+  resize() { this.uScale.value = innerHeight * 0.5 * Math.min(devicePixelRatio || 1, 2); }
+  loaded(id) { const z = this.streamer.zones.find((q) => q.id === id); return z && z.state === 'loaded' && (!z.relief || z.reliefData); }
+
+  // ---------------------------------------------------------------- monkeys
+  monkeys(spots, n, home) {
+    const geo = merge([
+      new THREE.SphereGeometry(0.025, 7, 5).scale(1.3, 0.9, 0.9).translate(0, 0.035, 0),
+      new THREE.SphereGeometry(0.016, 7, 5).translate(0.03, 0.055, 0),
+      new THREE.CylinderGeometry(0.004, 0.003, 0.07, 4).rotateZ(1.0).translate(-0.045, 0.05, 0),
+      ...[[0.015, 0.012], [0.015, -0.012], [-0.015, 0.012], [-0.015, -0.012]].map(([x, z]) => new THREE.CylinderGeometry(0.004, 0.004, 0.03, 4).translate(x, 0.015, z)),
+    ]);
+    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0x8a7158, roughness: 0.95 }), n);
+    mesh.frustumCulled = false; mesh.userData.noAO = true; this.group.add(mesh);
+    const data = [];
+    for (let i = 0; i < n; i++) {
+      const s = spots[(Math.random() * spots.length) | 0].clone();
+      data.push({ home: s, pos: s.clone(), goal: s.clone(), wait: Math.random() * 6, yaw: Math.random() * 6, hop: 0 });
+    }
+    return { mesh, data, spots, home };
+  }
+
+  stepMonkeys(m, dt) {
+    const mat = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3();
+    m.data.forEach((k, i) => {
+      if (k.wait > 0) k.wait -= dt;
+      else {
+        v.subVectors(k.goal, k.pos).setY(0); const L = v.length();
+        if (L < 0.03) {
+          k.wait = rnd(1.5, 9);
+          // next spot: near where it sits, or now and then another spot of the troop's range; never inside a wall
+          for (let t = 0; t < 8; t++) {
+            const base = Math.random() < 0.2 ? m.spots[(Math.random() * m.spots.length) | 0] : k.home;
+            const g = base.clone().add(new THREE.Vector3(rnd(-0.5, 0.5), 0, rnd(-0.5, 0.5)));
+            if (!this.M.blocked(g.x, g.z) && this.M.clear(k.pos.x, k.pos.z, g.x, g.z, 0.08)) { k.goal = g; if (base !== k.home && Math.random() < 0.5) k.home = base; break; }
+          }
+        } else { v.multiplyScalar(1 / L); k.pos.addScaledVector(v, Math.min(L, 0.3 * dt)); k.yaw = Math.atan2(-v.z, v.x); k.hop += dt * 14; }
+      }
+      k.pos.y = this.h(k.pos.x, k.pos.z) + (k.wait > 0 ? 0 : Math.abs(Math.sin(k.hop)) * 0.02);
+      q.setFromAxisAngle(up, k.yaw); mat.compose(k.pos, q, one); m.mesh.setMatrixAt(i, mat);
+    });
+    m.mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  // ---------------------------------------------------------------- pigeons
+  pigeons(centre, rIn, rOut, n) {
+    const geo = merge([
+      new THREE.SphereGeometry(0.012, 6, 4).scale(1.5, 1, 1).translate(0, 0.014, 0),
+      new THREE.SphereGeometry(0.008, 6, 4).translate(0.016, 0.024, 0),
+      new THREE.BoxGeometry(0.014, 0.002, 0.03).translate(-0.004, 0.02, 0),
+    ]);
+    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0x7d8290, roughness: 0.9 }), n);
+    mesh.frustumCulled = false; mesh.userData.noAO = true; this.group.add(mesh);
+    const birds = [];
+    for (let i = 0; i < n; i++) {
+      let p = null;
+      for (let t = 0; t < 20 && !p; t++) {
+        const a = Math.random() * Math.PI * 2, r = rnd(rIn, rOut), c = centre.clone().add(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r));
+        if (!this.M.blocked(c.x, c.z)) p = c;
+      }
+      p ||= centre.clone().add(new THREE.Vector3(rOut, 0, 0));
+      birds.push({ g: p, pos: p.clone(), ph: Math.random() * 6, yaw: Math.random() * 6, peck: Math.random() * 3 });
+    }
+    return { mesh, birds, centre, rIn, rOut, fly: 0, flyT: rnd(15, 40) };
+  }
+
+  stepPigeons(f, dt, t) {
+    const mat = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3(1, 1, 1);
+    f.flyT -= dt;
+    if (f.flyT <= 0 && f.fly === 0) f.fly = 0.0001;
+    if (f.fly > 0) { f.fly += dt; if (f.fly > 14) { f.fly = 0; f.flyT = rnd(20, 50); } }
+    const air = f.fly > 0 ? Math.sin(Math.min(1, f.fly / 14) * Math.PI) : 0;   // up, wheel, down
+    f.birds.forEach((b, i) => {
+      if (air > 0.01) {
+        const a = b.ph + f.fly * 0.7, r = (f.rIn + f.rOut) / 2 + Math.sin(b.ph * 3) * 0.6;
+        const ax = f.centre.x + Math.cos(a) * r, az = f.centre.z + Math.sin(a) * r;
+        b.pos.set(b.g.x + (ax - b.g.x) * air, 0, b.g.z + (az - b.g.z) * air);
+        b.pos.y = this.h(b.g.x, b.g.z) + air * (1.6 + Math.sin(b.ph * 5) * 0.4) + 0.01;
+        b.yaw = -a - Math.PI / 2;
+        s.set(1, 1 + Math.abs(Math.sin(t * 18 + b.ph)) * 0.6, 1);
+      } else {
+        b.peck -= dt;
+        if (b.peck < 0) { b.peck = rnd(0.6, 3); b.g.add(new THREE.Vector3(rnd(-0.06, 0.06), 0, rnd(-0.06, 0.06))); if (this.M.blocked(b.g.x, b.g.z)) b.g.copy(b.pos); b.yaw += rnd(-1, 1); }
+        b.pos.lerp(b.g, Math.min(1, dt * 3));
+        b.pos.y = this.h(b.pos.x, b.pos.z) + Math.max(0, Math.sin(t * 9 + b.ph)) * 0.004;
+        s.set(1, 1, 1);
+      }
+      q.setFromAxisAngle(up, b.yaw); mat.compose(b.pos, q, s); f.mesh.setMatrixAt(i, mat);
+    });
+    f.mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  // ---------------------------------------------------------------- butter lamps
+  lamps(points) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(points.flatMap((p) => [p.x, p.y + 0.03, p.z]), 3));
+    g.setAttribute('aSeed', new THREE.Float32BufferAttribute(points.map(() => Math.random()), 1));
+    const m = new THREE.ShaderMaterial({
+      uniforms: { uTime: U.uTime, uNight: U.uNight, uScale: this.uScale }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: /* glsl */`uniform float uTime; uniform float uScale; attribute float aSeed; varying float vA;
+        void main(){ vA = 0.75 + 0.25 * sin(uTime * (10.0 + aSeed * 6.0) + aSeed * 40.0);
+          vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(uScale * 0.07 / -mv.z, 1.0, 40.0); }`,
+      fragmentShader: /* glsl */`uniform float uNight; varying float vA;
+        void main(){ float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(1.0, 0.62, 0.22) * 2.6, smoothstep(0.5, 0.0, d) * vA * uNight); }`,
+    });
+    const pts = new THREE.Points(g, m); pts.frustumCulled = false; this.group.add(pts);
+    return pts;
+  }
+
+  ring(c, r, step) {
+    const out = [];
+    for (let a = 0; a < Math.PI * 2; a += step / r) {
+      const x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
+      if (!this.M.blocked(x, z)) out.push(new THREE.Vector3(x, this.h(x, z), z));
+    }
+    return out;
+  }
+
+  // ---------------------------------------------------------------- build per site when its zone is in
+  buildSwayambhu(d) {
+    const c = B(...d.stupa); c.y = this.h(c.x, c.z);
+    const east = d.east.map(([x, y]) => B(x, y));
+    const summit = d.summit.map(([x, y]) => B(x, y));
+    const spots = [];
+    for (let i = 0; i < east.length; i += 2) {   // both parapets of the great stair
+      const a = east[i], b = east[Math.min(i + 1, east.length - 1)], dir = b.clone().sub(a).setY(0).normalize(), n = new THREE.Vector3(-dir.z, 0, dir.x);
+      for (const s of [-0.22, 0.22]) { const p = a.clone().addScaledVector(n, s); if (!this.M.blocked(p.x, p.z)) spots.push(p); }
+    }
+    for (let k = 0; k < 40; k++) {   // the hilltop round the stupa and among the shrines
+      const a = Math.random() * Math.PI * 2, r = rnd(1.4, 3.0), p = c.clone().add(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r));
+      if (!this.M.blocked(p.x, p.z)) spots.push(p);
+    }
+    for (const p of summit) if (!this.M.blocked(p.x, p.z)) spots.push(p);
+    const site = { id: 'swayambhu', c, group: new THREE.Group() };
+    site.monkeys = this.monkeys(spots, 46);
+    site.pigeons = this.pigeons(c, 1.25, 2.2, 60);
+    site.lamps = this.lamps(this.ring(c, 1.2, 0.05));
+    return site;
+  }
+
+  buildBoudha(d) {
+    const c = B(...d.centre); c.y = this.h(c.x, c.z);
+    const site = { id: 'boudha', c };
+    site.pigeons = this.pigeons(c, d.kora_r - 0.15, d.plaza_r - 0.12, 90);
+    site.lamps = this.lamps([...this.ring(c, d.kora_r - 0.32, 0.05), ...this.ring(c, d.plaza_r - 0.1, 0.09)]);
+    return site;
+  }
+
+  buildBudhanilkantha(d) {
+    const c = B(...d.tank); c.y = this.h(c.x, c.z);
+    const a = -d.angle, u = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), v = new THREE.Vector3(-u.z, 0, u.x);
+    const pts = [];
+    for (const [hl, hw] of [[0.86, 0.6]]) for (let s = -hl; s <= hl; s += 0.06) for (const sg of [-1, 1]) {
+      pts.push(c.clone().addScaledVector(u, s).addScaledVector(v, sg * hw)); if (Math.abs(s) < hw) pts.push(c.clone().addScaledVector(v, s).addScaledVector(u, sg * hl));
+    }
+    for (const p of pts) p.y = this.h(p.x, p.z) + 0.03;
+    return { id: 'budhanilkantha', c, lamps: this.lamps(pts) };
+  }
+
+  update(dt, t, focus) {
+    if (!this.data) return;
+    for (const [id, fn, key] of [['swayambhu', 'buildSwayambhu', 'swayambhu'], ['boudha', 'buildBoudha', 'boudha'], ['budhanilkantha', 'buildBudhanilkantha', 'budhanilkantha']]) {
+      if (!this.sites.some((s) => s.id === id) && this.loaded(id) && this.M.masks.some((m) => m.zone === id) && this.data[key]) this.sites.push(this[fn](this.data[key]));
+    }
+    for (const s of this.sites) {
+      const near = s.c.distanceTo(focus) < 60;
+      for (const o of [s.monkeys?.mesh, s.pigeons?.mesh, s.lamps]) if (o) o.visible = near;
+      if (!near) continue;
+      if (s.monkeys) this.stepMonkeys(s.monkeys, dt);
+      if (s.pigeons) this.stepPigeons(s.pigeons, dt, t);
+    }
+  }
+}
