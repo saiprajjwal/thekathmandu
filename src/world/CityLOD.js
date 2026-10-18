@@ -363,8 +363,8 @@ export class CityLOD {
   setQuality(p) {
     const f = p.cityLod ?? 1;
     const mobile = p.label === 'Mobile';
-    this.nearR = mobile ? 30 : p.label === 'Balanced' ? 48 : 64;
-    this.nearMax = mobile ? 2500 : p.label === 'Balanced' ? 6000 : 9000;
+    this.nearR = mobile ? 30 : p.label === 'Balanced' ? 44 : 54;
+    this.nearMax = mobile ? 2500 : p.label === 'Balanced' ? 5000 : 7000;
     this.shadows = !mobile;
     this.nearCentre.set(1e9, 1e9);
     if (f !== this.fraction) { this.fraction = f; if (this.data) this.build(); }

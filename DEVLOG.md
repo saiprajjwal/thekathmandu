@@ -175,3 +175,14 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 
 ## Phase 5e — Phone controls
 - `src/ui/Joystick.js`: thumb joystick (forward/back/sideways, analog speed), rise/descend buttons, double-tap to glide to a spot; touch screens only.
+
+## Phase 6a — People
+- `src/life/Pedestrians.js`: figures rebuilt with real proportions (lathe torso, tapered limbs, hands, egg-shaped head with eyes, nose, ears, brows), hair styles (short, bun, braid, ponytail, long, beard), dhaka topi, draped sari pallu / haku patasi shawl / dupatta / monk's robe, porter's doko with namlo; the walk cycle now bends knees and elbows and sways.
+
+## Phase 6b — Kathmandu houses
+- `pipeline/build_city_lod.py` (v2 records, 8 x Int16): the Blender scene's own houses (same footprints, heights and ground) inside its OSM tiles, OSM elsewhere; every house turned to face its street (nearest road; else the open narrow end); styles: painted RCC, unplastered brick/RCC frame, Newar, institutional; duplicates dropped; houses on landmarks dropped; old-city houses near the squares mostly Newar.
+- `src/world/CityLOD.js`: modelled prototypes near the visitor (balconies with railings, parapet, stair room, water tanks, rebar, shop awning, Newar tiled roofs with eaves) and boxes further out, one facade shader for both (painted street front, raw cement/brick party walls, RC frame, aluminium windows with grilles/curtains, rolling-shutter shops with signboards, carved Newar windows and sanjhya, lit windows/shops at night).
+- Zone exports skip KTM_OSM_Buildings / KTM_CityFill / KTM_Rooftops (the runtime also drops them from older GLBs): kathmandu-core 5.6 MB -> 2.4 MB.
+
+## Phase 6c — Kathmandu Durbar Square to its real layout
+- `pipeline/durbar/ktm_durbar.py` (text block in the master): existing monuments moved/rescaled to their OpenStreetMap footprints and turned to the square's grid (-12.5°); missing monuments built (Trailokya Mohan, Narayan, Gopinath, Kageshwor, Mahendreshwar, Tarani Devi, two Shiva temples, Maru Ganesh, Saraswati, Laxmi Narayan and Simha Sattal, Ashok Ganesh Dyochhen); Hanuman Dhoka palace courtyards (Nasal, Lohan, Mul, Mohan chowk and the east wings), Kumari Ghar and the L-shaped Gaddi Baithak built from their OSM outlines with courtyards, windows and tiled eaves; Lohan Chowk corner towers around the Basantapur tower. Old Gaddi Baithak / Kumari Ghar kept in KTM_ReplacedGeneric; backup `backups/kathmandu_valley_pre_durbar_2026-10-17.blend`.
