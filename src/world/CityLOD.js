@@ -352,12 +352,27 @@ export class CityLOD {
   decode() {
     const { stride, scale, count } = this.meta, D = this.data, bs = this.meta.baseScale || 500;
     this.H = new Float32Array(count * 8);   // x, z, w, d, a, h, y0, info
+    this.onTerrain = new Uint8Array(count);  // ground height taken from the terrain (re-read when a zone brings its own relief)
     for (let i = 0; i < count; i++) {
       const o = i * stride, x = D[o] / scale.pos, z = D[o + 1] / scale.pos;
       const b = stride > 7 ? D[o + 7] : -32768;
+      if (b === -32768) this.onTerrain[i] = 1;
       const y0 = b === -32768 ? this.terrain.heightAt(x, z) - 0.03 : b / bs - 0.01;
       this.H.set([x, z, D[o + 2] / scale.size, D[o + 3] / scale.size, D[o + 4] / scale.angle, D[o + 5] / scale.size, y0, D[o + 6]], i * 8);
     }
+  }
+
+  /** a zone added or removed a relief patch (e.g. the Pashupati gorge): stand the houses inside it on the new ground */
+  refreshBases(rect) {
+    if (!this.H) return;
+    const H = this.H; let n = 0;
+    for (let i = 0; i < this.meta.count; i++) {
+      if (!this.onTerrain[i]) continue;
+      const o = i * 8, x = H[o], z = H[o + 1];
+      if (rect && (x < rect.minX || x > rect.maxX || z < rect.minZ || z > rect.maxZ)) continue;
+      H[o + 6] = this.terrain.heightAt(x, z) - 0.03; n++;
+    }
+    if (n) { this.build(); this.nearCentre.set(1e9, 1e9); this.uNear.value.w = 0; }
   }
 
   setQuality(p) {
