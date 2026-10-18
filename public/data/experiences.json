@@ -185,6 +185,34 @@
    ]
   },
   {
+   "id": "shivaratri",
+   "layer": "festival",
+   "label": "Maha Shivaratri",
+   "icon": "ॐ",
+   "status": "live",
+   "description": "The great night of Shiva at Pashupatinath: sadhus from Nepal and India camped round their dhuni fires on both banks of the Bagmati, devotees packing the temple courtyard and the terraces, a double queue back up the lanes to the west gate, thousands of butter lamps on the Shivalayas and ghats, the golden temple strung with lights, and bells and drums all night.",
+   "focus": [
+    "pashupatinath"
+   ],
+   "params": {
+    "time": 0.9
+   },
+   "activates": [
+    "sadhuCamps",
+    "dhuniFires",
+    "shivaratriCrowds",
+    "shivaratriLights"
+   ],
+   "research": [
+    "https://en.wikipedia.org/wiki/Maha_Shivaratri",
+    "https://en.wikipedia.org/wiki/Pashupatinath_Temple"
+   ],
+   "audio": [
+    "bells",
+    "crowd"
+   ]
+  },
+  {
    "id": "rudra",
    "layer": "realm",
    "label": "Enter Rudra",
