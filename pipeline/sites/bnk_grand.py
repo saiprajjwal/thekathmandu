@@ -140,7 +140,9 @@ B.done()
 # ------------------------------------------------------------------ the tank and the sleeping Vishnu
 B = Builder('BNK_Tank', coll)
 zw = z0 - 0.12
-B.box(TL + 0.16, TW + 0.16, 0.06, v3(TC, z0 + 0.03), STONE, rz=A)           # coping
+for s in (-1, 1):   # coping: a stone rim round the tank (the water stays open)
+    B.box(TL + 0.16, 0.08, 0.06, v3(W(0, s * (TW / 2 + 0.04)), z0 + 0.03), STONE, rz=A)
+    B.box(0.08, TW, 0.06, v3(W(s * (TL / 2 + 0.04), 0), z0 + 0.03), STONE, rz=A)
 for s in (-1, 1):
     B.box(TL + 0.16, 0.08, TD + 0.06, v3(W(0, s * (TW / 2 + 0.04)), z0 - TD / 2 + 0.03), STONE, rz=A)
     B.box(0.08, TW, TD + 0.06, v3(W(s * (TL / 2 + 0.04), 0), z0 - TD / 2 + 0.03), STONE, rz=A)
