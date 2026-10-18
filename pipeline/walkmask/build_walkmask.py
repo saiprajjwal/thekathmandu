@@ -62,7 +62,25 @@ for zone in ZONES:
     # zone geometry
     T = np.fromfile(os.path.join(tris_dir, f'{zone}.bin'), dtype=np.float32).reshape(-1, 10)
     nb = nw = 0
+    # the walking surface: ground triangles (roads, plazas, the relief of a hill) rasterised by height, and the
+    # gaps filled from the nearest ground pixel; walls count only where they rise from it
+    gimg = Image.new('I', (W, H), -999999); gdr = ImageDraw.Draw(gimg)
+    for t in T[T[:, 0] == 3]:
+        tri = [px(t[1], t[2]), px(t[3], t[4]), px(t[5], t[6])]
+        if not all(-5 < q[0] < W + 5 and -5 < q[1] < H + 5 for q in tri): continue
+        gdr.polygon(tri, fill=int((t[7] + t[8]) * 500))
+    GR = np.array(gimg, dtype=np.int64)
+    has = GR > -999999
+    if has.any():
+        _, (gi, gj) = ndimage.distance_transform_edt(~has, return_indices=True)
+        GR = GR[gi, gj] / 1000.0
+    else:
+        GR = np.zeros((H, W))
+    def gnd(t):
+        c = int(((t[1] + t[3] + t[5]) / 3 - x0) / RES); r = int(((t[2] + t[4] + t[6]) / 3 - z0) / RES)
+        return GR[min(max(r, 0), H - 1), min(max(c, 0), W - 1)]
     for t in T:
+        if int(t[0]) == 3: continue
         cat = int(t[0])
         tri = [px(t[1], t[2]), px(t[3], t[4]), px(t[5], t[6])]
         if not all(-5 < q[0] < W + 5 and -5 < q[1] < H + 5 for q in tri): continue
@@ -70,7 +88,7 @@ for zone in ZONES:
         if cat == 0:
             if t[9] > 0.95 and (t[8] < 0.06 or ext > 2.5): continue   # ground-level ribbons (rivers, roads) filed with the buildings
             dr.polygon(tri, fill=1); nb += 1
-        elif t[9] < 0.2 and t[8] - t[7] > 0.085 and max(abs(tri[0][0] - tri[1][0]), abs(tri[0][0] - tri[2][0]), abs(tri[0][1] - tri[1][1]), abs(tri[0][1] - tri[2][1])) * RES < 4.0:
+        elif t[9] < 0.2 and t[8] - t[7] > 0.085 and t[7] < gnd(t) + 0.15 and t[8] > gnd(t) + 0.08 and max(abs(tri[0][0] - tri[1][0]), abs(tri[0][0] - tri[2][0]), abs(tri[0][1] - tri[1][1]), abs(tri[0][1] - tri[2][1])) * RES < 4.0:
             wdr.line(tri + [tri[0]], fill=1, width=1); nw += 1   # a wall: its footprint is a line
     M = np.array(img, dtype=bool) | ndimage.binary_dilation(np.array(wimg, dtype=bool), iterations=1)
     lab, n = ndimage.label(~M)

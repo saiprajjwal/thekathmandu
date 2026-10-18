@@ -196,9 +196,9 @@
    "name": "Budhanilkantha",
    "local_name": "बूढानीलकण्ठ",
    "subtitle": "The sleeping Vishnu",
-   "lat": 27.7653,
-   "lon": 85.365,
-   "coord_confidence": "approximate",
+   "lat": 27.77806,
+   "lon": 85.36222,
+   "coord_confidence": "osm",
    "zone": "budhanilkantha",
    "camera": {
     "distance": 24,

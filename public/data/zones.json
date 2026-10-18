@@ -67,7 +67,8 @@
     165.85
    ],
    "url": "assets/valley/swayambhu.glb",
-   "bytes": 1561160
+   "bytes": 2900472,
+   "relief": "data/relief-swayambhu.json"
   },
   {
    "id": "patan",
@@ -125,7 +126,7 @@
     239.78
    ],
    "url": "assets/valley/boudha.glb",
-   "bytes": 2522692
+   "bytes": 448544
   },
   {
    "id": "bhaktapur",
@@ -151,19 +152,20 @@
    "name": "Budhanilkantha",
    "subtitle": "Sleeping Vishnu",
    "bbox_geo": [
-    27.758,
-    85.356,
-    27.772,
-    85.374
+    27.771,
+    85.353,
+    27.785,
+    85.371
    ],
    "bbox_blender": [
-    409.27,
-    498.55,
-    557.11,
-    627.93
+    384.63,
+    618.69,
+    532.47,
+    748.07
    ],
    "url": "assets/valley/budhanilkantha.glb",
-   "bytes": 122176
+   "bytes": 122416,
+   "relief": "data/relief-budhanilkantha.json"
   },
   {
    "id": "gokarna",
