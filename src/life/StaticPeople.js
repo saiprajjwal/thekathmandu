@@ -38,7 +38,7 @@ export class StaticPeople {
     for (const ring of data.kora) {
       const c = blenderToThree(ring.c[0], ring.c[1], 0);
       for (let i = 0; i < ring.n; i++) {
-        const th = (i / ring.n) * Math.PI * 2 + rnd(-0.05, 0.05), r = ring.r + rnd(-0.25, 0.25);
+        const th = (i / ring.n) * Math.PI * 2 + rnd(-0.05, 0.05), r = ring.r + rnd(-0.07, 0.07);
         walkers.push({ c, r, th, w: rnd(0.055, 0.085) / r, pos: new THREE.Vector3(), type: KORA_MIX[(Math.random() * KORA_MIX.length) | 0], gait: 1 });
       }
     }

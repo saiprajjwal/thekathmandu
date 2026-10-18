@@ -77,12 +77,17 @@ gz_t = gz
 xs = [p.x for p in COMP]; ys = [p.y for p in COMP]
 RECTB = (min(xs) - 3.0, min(ys) - 3.0, max(xs) + 3.0, max(ys) + 3.0)
 psd = P['poly_sd']; smooth = P['smooth']
+TL, TW, TD = 1.32, 0.78, 0.22          # tank length, width, depth below the floor
+def in_tank(p, m=0.0):
+    d = p - TC; return abs(d.dot(U)) < TL / 2 + m and abs(d.dot(V)) < TW / 2 + m
 def gz(p):
     w = smooth(-2.0, 0.25, psd(p, COMP))
     return gz_t(p) * (1 - w) + z0 * w
+def gz_r(p):   # the terrain patch: as gz, but the ground drops away under the sunken tank (its walls hide the edge)
+    return z0 - TD - 0.05 if in_tank(p, 0.3) else gz(p)
 S_ = 0.25; bx0, by0, bx1, by1 = RECTB
 rnx = int(round((bx1 - bx0) / S_)) + 1; rny = int(round((by1 - by0) / S_)) + 1
-RZ = [[gz(Vector((bx0 + i * S_, by0 + j * S_))) for i in range(rnx)] for j in range(rny)]
+RZ = [[gz_r(Vector((bx0 + i * S_, by0 + j * S_))) for i in range(rnx)] for j in range(rny)]
 arr = bytearray()
 for j in range(rny):
     for i in range(rnx): arr += struct.pack('<h', int(round(RZ[j][i] * 100)))
@@ -112,7 +117,7 @@ def VV(i, j):
 for j in range(ny):
     for i in range(nx):
         c = Vector((min(xs) + (i + 0.5) * S, min(ys) + (j + 0.5) * S))
-        if inside_v(c, COMP): tb.faces.new((VV(i, j), VV(i + 1, j), VV(i + 1, j + 1), VV(i, j + 1)))
+        if inside_v(c, COMP) and not in_tank(c, 0.02): tb.faces.new((VV(i, j), VV(i + 1, j), VV(i + 1, j + 1), VV(i, j + 1)))
 B._add(tb, PAVE, Matrix.Identity(4))
 n = len(COMP); gate_mid = None
 for i in range(n):
@@ -134,7 +139,6 @@ B.done()
 
 # ------------------------------------------------------------------ the tank and the sleeping Vishnu
 B = Builder('BNK_Tank', coll)
-TL, TW, TD = 1.32, 0.78, 0.22          # tank length, width, depth below the floor
 zw = z0 - 0.12
 B.box(TL + 0.16, TW + 0.16, 0.06, v3(TC, z0 + 0.03), STONE, rz=A)           # coping
 for s in (-1, 1):
