@@ -367,7 +367,7 @@ export class Pedestrians {
       };
       for (const [a, v] of Object.entries(attrs)) geo.setAttribute(a, v);
       const mesh = new THREE.InstancedMesh(geo, this.mat, k);
-      mesh.frustumCulled = false; mesh.castShadow = false; mesh.receiveShadow = false;
+      mesh.frustumCulled = false; mesh.userData.noAO = true; mesh.castShadow = false; mesh.receiveShadow = false;
       list.forEach((per, j) => {
         per.mesh = mesh; per.idx = j;
         attrs.aPhase.setX(j, per.phase);
@@ -394,7 +394,7 @@ export class Pedestrians {
         aGarment: new THREE.InstancedBufferAttribute(new Float32Array(k * 3), 3),
       };
       for (const [n, v] of Object.entries(attrs)) geo.setAttribute(n, v);
-      const mesh = new THREE.InstancedMesh(geo, this.mat, k); mesh.frustumCulled = false; mesh.userData.attrs = attrs;
+      const mesh = new THREE.InstancedMesh(geo, this.mat, k); mesh.frustumCulled = false; mesh.userData.noAO = true; mesh.userData.attrs = attrs;
       list.forEach((it, j) => {
         it.mesh = mesh; it.idx = j;
         attrs.aPhase.setX(j, Math.random() * 10); attrs.aRate.setX(j, Math.PI * 2 * 0.8); attrs.aGait.setX(j, it.gait ?? 0);

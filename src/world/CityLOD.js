@@ -318,7 +318,7 @@ function houseMaterial(far, uNear) {
 export class CityLOD {
   constructor(scene, terrain) {
     this.scene = scene; this.terrain = terrain;
-    this.group = new THREE.Group(); this.group.name = 'city-lod'; scene.add(this.group);
+    this.group = new THREE.Group(); this.group.name = 'city-lod'; this.group.userData.noAO = true; scene.add(this.group);
     // hide rects: still used by the road layer (detailed zones carry their own streets)
     this.hide = { value: Array.from({ length: 12 }, () => new THREE.Vector4()) };
     this.hideCount = { value: 0 };
