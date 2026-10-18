@@ -139,7 +139,7 @@ export class Shivaratri {
     const lg = new THREE.BufferGeometry(), nL = lamps.length / 3;
     lg.setAttribute('position', new THREE.Float32BufferAttribute(lamps, 3));
     lg.setAttribute('aSeed', new THREE.Float32BufferAttribute(Array.from({ length: nL }, () => Math.random()), 1));
-    lg.setAttribute('aSize', new THREE.Float32BufferAttribute(new Array(nL).fill(0.09), 1));
+    lg.setAttribute('aSize', new THREE.Float32BufferAttribute(new Array(nL).fill(0.13), 1));
     lg.setAttribute('aCol', new THREE.Float32BufferAttribute(Array.from({ length: nL }, () => [1.0, 0.62, 0.22]).flat(), 3));
     const lp = new THREE.Points(lg, pointsMaterial(this.uScale, this.uLevel)); lp.frustumCulled = false; this.group.add(lp);
 
@@ -161,7 +161,7 @@ export class Shivaratri {
     const sg = new THREE.BufferGeometry(), nS = lights.length / 3;
     sg.setAttribute('position', new THREE.Float32BufferAttribute(lights, 3));
     sg.setAttribute('aSeed', new THREE.Float32BufferAttribute(Array.from({ length: nS }, () => Math.random()), 1));
-    sg.setAttribute('aSize', new THREE.Float32BufferAttribute(new Array(nS).fill(0.12), 1));
+    sg.setAttribute('aSize', new THREE.Float32BufferAttribute(new Array(nS).fill(0.2), 1));
     sg.setAttribute('aCol', new THREE.Float32BufferAttribute(this._lc, 3));
     const sp = new THREE.Points(sg, pointsMaterial(this.uScale, this.uLevel)); sp.frustumCulled = false; this.group.add(sp);
 

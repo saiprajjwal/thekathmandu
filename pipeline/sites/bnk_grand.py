@@ -57,7 +57,7 @@ def gz(p):
 
 STONE = M('Knit_StoneGrey'); PAVE = M('Knit_DurbarPave'); WATER = M('Knit_RiverWater'); BRICK = M('Knit_NewarBrick'); PLASTER = M('Knit_Plaster')
 DARKW = M('Knit_DarkWood'); ROOF = M('Knit_TempleRoof'); GOLD = M('Gold'); SIND = M('Knit_Sindoor'); WST = M('Knit_StoneWhite2')
-BLACK = mat('BNK_BlackStone', (0.06, 0.07, 0.08), rough=0.35); IRON = mat('BNK_Iron', (0.12, 0.2, 0.15), rough=0.5, metal=0.4)
+BLACK = mat('BNK_BlackStone', (0.06, 0.07, 0.08), rough=0.35); _bs = BLACK.node_tree.nodes.get('Principled BSDF'); _bs and (_bs.inputs['Base Color'].__setattr__('default_value', (0.15, 0.16, 0.17, 1)), _bs.inputs['Roughness'].__setattr__('default_value', 0.3)); IRON = mat('BNK_Iron', (0.12, 0.2, 0.15), rough=0.5, metal=0.4)
 MARI = mat('BNK_Marigold', (0.98, 0.55, 0.05), rough=0.8); REDC = mat('BNK_RedCloth', (0.75, 0.06, 0.05), rough=0.8)
 BRASS = mat('PSP_Brass', (0.72, 0.52, 0.2), rough=0.35, metal=0.9)
 LEAF = M('Knit_Pipal1'); BARK = M('Knit_Bark')
@@ -150,32 +150,108 @@ B.box(TL, TW, 0.02, v3(TC, z0 - TD), STONE, rz=A)
 B.box(TL, TW, 0.01, v3(TC, zw), WATER, rz=A)
 for k in range(3):   # steps down at the foot end, where the priests go in
     B.box(0.1, 0.36, 0.04, v3(W(TL / 2 - 0.06 - k * 0.1, 0), z0 - 0.04 - k * 0.05), STONE, rz=A)
-# Ananta's coils: a bed of stacked rings, the eleven hooded heads rising behind Vishnu's head (west end)
-sl = 0.62
-for k in range(9):
-    u = -sl / 2 + (k + 0.5) * sl / 9
-    for layer in range(2):
-        B.cyl(0.09, 0.09, 0.05, v3(W(u, 0), zw + 0.03 + layer * 0.05), BLACK, seg=12, rx=math.pi / 2, rz=A + math.pi / 2)
-hc = W(-sl / 2 - 0.02, 0)
-for k in range(11):   # the hood fan
-    a = -math.pi / 2 + k * math.pi / 10
-    q = hc + V * (math.sin(a) * 0.17) - U * 0.03; z = zw + 0.2 + math.cos(a) * 0.14
-    B.sphere(0.035, v3(q, z), BLACK, sub=1, scale=(0.7, 1.2, 1.0), rz=A)
-    B.cyl(0.018, 0.022, 0.12, v3(hc + V * (math.sin(a) * 0.1), zw + 0.14 + math.cos(a) * 0.06), BLACK, seg=6)
-# Vishnu lying on his back, head west, four arms, crown
-zb = zw + 0.15
-B.sphere(0.08, v3(W(-0.02, 0), zb + 0.04), BLACK, sub=2, scale=(2.2, 1.0, 0.65), rz=A)      # body
-B.sphere(0.055, v3(W(0.22, 0), zb + 0.03), BLACK, sub=2, scale=(1.6, 0.9, 0.6), rz=A)       # legs
-for s in (-1, 1): B.sphere(0.022, v3(W(0.31, 0.035 * s), zb + 0.05), BLACK, sub=1, scale=(0.6, 0.8, 1.4), rz=A)   # feet
-B.sphere(0.05, v3(W(-0.22, 0), zb + 0.06), BLACK, sub=2, rz=A)                                # head
-B.cyl(0.035, 0.02, 0.07, v3(W(-0.27, 0), zb + 0.08), GOLD, seg=10, rz=A, ry=-math.pi / 2)    # crown
+# ------------------------------------------------------------------ the sleeping Vishnu (Jalakshayan Narayan), carved
+# as one black stone: lying on his back on the coils of the serpent Ananta, legs crossed at the ankles, four arms
+# holding the discus, the conch, the club and the lotus, the tall crown towards the west and the eleven hooded
+# heads of the serpent fanned over it. Lofted shapes, smooth shaded, in its own object.
+Bv = Builder('BNK_Vishnu', coll)
+UP = Vector((0, 0, 1)); U3 = Vector((U.x, U.y, 0)); V3 = Vector((V.x, V.y, 0))
+def P3(u, v, z): q = W(u, v); return Vector((q.x, q.y, z))
+def loft(rings, m, cap=True):
+    """rings: list of lists of 3D points (same count); quads between consecutive rings, fan caps at the ends"""
+    t = bmesh.new(); R = [[t.verts.new(p) for p in r] for r in rings]; n = len(rings[0])
+    for a, b in zip(R, R[1:]):
+        for i in range(n): t.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    if cap:
+        for r, rev in ((R[0], True), (R[-1], False)):
+            c = t.verts.new(sum((v.co for v in r), Vector()) / n)
+            for i in range(n):
+                f = (r[i], r[(i + 1) % n], c); t.faces.new(f[::-1] if rev else f)
+    bmesh.ops.recalc_face_normals(t, faces=t.faces)
+    Bv._add(t, m, Matrix.Identity(4))
+def tube(path, radii, m, seg=10, cap=True):
+    rings = []
+    for k, (c, r) in enumerate(zip(path, radii)):
+        tg = (path[min(k + 1, len(path) - 1)] - path[max(k - 1, 0)]).normalized()
+        n1 = tg.cross(UP); n1 = n1.normalized() if n1.length > 1e-4 else Vector((1, 0, 0)); n2 = n1.cross(tg)
+        rr = r if isinstance(r, tuple) else (r, r)
+        rings.append([c + n1 * (rr[0] * math.cos(a)) + n2 * (rr[1] * math.sin(a)) for a in (i * 2 * math.pi / seg for i in range(seg))])
+    loft(rings, m, cap)
+def bezier(a, b, c, n=8):
+    return [a * (1 - t) ** 2 + b * 2 * t * (1 - t) + c * t * t for t in (k / (n - 1) for k in range(n))]
+zw_ = zw
+# Ananta's coils: two stadium-shaped rings of the serpent's body under him, rising just out of the water
+for k, (zc, hl, hw) in enumerate(((zw_ + 0.035, 0.33, 0.115), (zw_ + 0.105, 0.31, 0.1))):
+    path = []
+    for i in range(40):
+        a = i / 40 * 2 * math.pi
+        u = hl * math.cos(a) if abs(math.cos(a)) < 0.7 else math.copysign(hl - hw * (1 - abs(math.sin(a))) * 0.0, math.cos(a)) * 1.0
+        u = max(-hl, min(hl, 1.35 * hl * math.cos(a))); v = hw * math.sin(a)
+        path.append(P3(u, v, zc))
+    path.append(path[0]); path.append(path[1])
+    tube(path, [0.042] * len(path), BLACK, seg=10, cap=False)
+# the serpent's necks rising from the coils at the head end, and the eleven hoods fanned over the crown
+hc = P3(-0.36, 0, zw_ + 0.16)
+for k in range(11):
+    a = -math.pi * 0.5 + k * math.pi / 10            # -90..+90 degrees round the head
+    tip = hc + V3 * (math.sin(a) * 0.17) + UP * (math.cos(a) * 0.15) - U3 * 0.01
+    base = P3(-0.33, math.sin(a) * 0.06, zw_ + 0.1)
+    neck = bezier(base, base + UP * 0.05 - U3 * 0.04, tip - U3 * 0.01, 6)
+    tube(neck, [0.016, 0.015, 0.014, 0.014, 0.015, 0.016], BLACK, seg=8)
+    # the hood: a flattened spoon facing Vishnu, wide across, with the head at its top
+    out = (tip - hc).normalized(); side = out.cross(U3).normalized()
+    rings = []
+    for j, (f, w, d) in enumerate(((0.0, 0.012, 0.01), (0.25, 0.032, 0.012), (0.55, 0.04, 0.012), (0.85, 0.03, 0.011), (1.0, 0.014, 0.01))):
+        c = tip + out * (f * 0.06 - 0.02)
+        rings.append([c + side * (w * math.cos(t)) + U3 * (d * math.sin(t)) for t in (i * 2 * math.pi / 10 for i in range(10))])
+    loft(rings, BLACK)
+# Vishnu's body, lofted from the neck to the ankles (cross sections across V and Z)
+zb = zw_ + 0.17
+SEC = [(-0.205, 0.022, 0.02, 0.012), (-0.19, 0.03, 0.022, 0.01), (-0.17, 0.082, 0.038, 0.012), (-0.13, 0.086, 0.046, 0.018),
+       (-0.08, 0.078, 0.048, 0.02), (-0.03, 0.062, 0.04, 0.016), (0.02, 0.07, 0.04, 0.014), (0.07, 0.076, 0.038, 0.012),
+       (0.12, 0.066, 0.032, 0.01), (0.17, 0.054, 0.026, 0.008), (0.22, 0.044, 0.022, 0.006), (0.27, 0.034, 0.018, 0.004), (0.295, 0.026, 0.015, 0.004)]
+rings = []
+for u, hv, hz, lift in SEC:
+    rings.append([P3(u, hv * math.cos(t), zb + lift + hz * math.sin(t)) for t in (i * 2 * math.pi / 16 for i in range(16))])
+loft(rings, BLACK)
+# the parting between the legs, and the crossed feet standing up at the end
 for s in (-1, 1):
-    B.sphere(0.02, v3(W(-0.08, 0.075 * s), zb + 0.06), BLACK, sub=1, scale=(2.2, 0.7, 0.7), rz=A)   # upper arms
-    B.sphere(0.02, v3(W(0.04, 0.06 * s), zb + 0.08), BLACK, sub=1, scale=(2.0, 0.7, 0.7), rz=A)     # lower arms with the conch and the disc
-    B.sphere(0.022, v3(W(0.1, 0.07 * s), zb + 0.1), GOLD if s > 0 else WST, sub=1)
-B.box(0.05, 0.2, 0.012, v3(W(-0.13, 0), zb + 0.1), MARI, rz=A)                                # garlands
-for k in range(5): B.sphere(0.015, v3(W(-0.05 + k * 0.06, 0), zb + 0.1), MARI if k % 2 else REDC, sub=1)
-B.box(0.22, 0.13, 0.008, v3(W(0.1, 0), zb + 0.085), REDC, rz=A)                               # red cloth over the legs
+    tube([P3(0.27, 0.014 * s, zb + 0.01), P3(0.305, 0.018 * s, zb + 0.03), P3(0.315, 0.02 * s, zb + 0.06)], [0.016, 0.017, 0.014], BLACK, seg=8)
+# head (slightly turned up), face, the tall crown towards the west
+hd = P3(-0.235, 0, zb + 0.035)
+Bv.sphere(0.042, hd, BLACK, sub=3, scale=(1.1, 0.9, 0.95), rz=A)
+Bv.sphere(0.009, hd + UP * 0.038 + U3 * 0.006, BLACK, sub=1)                                  # nose
+for s in (-1, 1): Bv.sphere(0.012, hd + V3 * (0.038 * s), BLACK, sub=1, scale=(0.6, 0.4, 1.3), rz=A)   # ears and earrings
+crown = [hd - U3 * 0.03 + UP * 0.006, hd - U3 * 0.07 + UP * 0.006, hd - U3 * 0.11 + UP * 0.004, hd - U3 * 0.14]
+tube(crown, [0.04, 0.035, 0.026, 0.008], BLACK, seg=12)
+for k, f in enumerate((0.045, 0.085)): Bv.cyl(0.04 - k * 0.006, 0.04 - k * 0.006, 0.006, hd - U3 * f + UP * 0.006, GOLD, seg=14, rz=A, ry=math.pi / 2)
+# four arms: the upper pair bent up holding the discus (right) and the conch (left) over the chest,
+# the lower pair along the body holding the club (right) and the lotus (left)
+for s in (-1, 1):
+    sh = P3(-0.165, 0.085 * s, zb + 0.01)
+    el = P3(-0.085, 0.108 * s, zb + 0.005)
+    hand = P3(-0.06, 0.085 * s, zb + 0.085)
+    tube(bezier(sh, sh + U3 * 0.04 + V3 * (0.015 * s), el, 6), [0.022, 0.021, 0.02, 0.019, 0.018, 0.018], BLACK, seg=8)
+    tube(bezier(el, el + UP * 0.04, hand, 6), [0.018, 0.017, 0.016, 0.015, 0.014, 0.016], BLACK, seg=8)
+    if s < 0: Bv.cyl(0.03, 0.03, 0.008, hand + UP * 0.03, BLACK, seg=16, rx=math.pi / 2, rz=A + math.pi / 2)     # sudarshan chakra
+    else: Bv.sphere(0.022, hand + UP * 0.025, WST, sub=2, scale=(1.4, 0.9, 0.9), rz=A)                           # the white conch
+    sh2 = P3(-0.15, 0.08 * s, zb - 0.006)
+    hip = P3(0.03, 0.078 * s, zb + 0.0)
+    tube(bezier(sh2, P3(-0.06, 0.1 * s, zb - 0.01), hip, 7), [0.021, 0.02, 0.019, 0.018, 0.017, 0.016, 0.017], BLACK, seg=8)
+    if s < 0: tube([hip + U3 * 0.0 + UP * 0.01, hip + U3 * 0.12 + UP * 0.02], [0.012, 0.022], BLACK, seg=8)         # gada, the club
+    else: Bv.sphere(0.02, hip + UP * 0.025, mat('BNK_Lotus', (0.9, 0.55, 0.6), rough=0.7), sub=2, scale=(1, 1, 0.6)) # the lotus
+# offerings: marigold garlands across the chest and over the crown, red and yellow cloth over the legs, vermilion
+for k in range(9):
+    t_ = k / 8; Bv.sphere(0.012, P3(-0.12 + 0.02 * math.sin(t_ * math.pi), -0.08 + 0.16 * t_, zb + 0.05 + 0.012 * math.sin(t_ * math.pi)), MARI if k % 2 else REDC, sub=1)
+for k in range(7):
+    t_ = k / 6; Bv.sphere(0.011, P3(-0.04, -0.07 + 0.14 * t_, zb + 0.045 + 0.01 * math.sin(t_ * math.pi)), MARI, sub=1)
+rings = [[P3(u, hv * 1.08 * math.cos(t), zb + lift + hz * 1.08 * math.sin(t)) for t in (i * math.pi / 8 for i in range(9))] for u, hv, hz, lift in SEC[6:11]]
+t = bmesh.new(); R_ = [[t.verts.new(p) for p in r] for r in rings]
+for a_, b_ in zip(R_, R_[1:]):
+    for i in range(8): t.faces.new((a_[i], a_[i + 1], b_[i + 1], b_[i]))
+Bv._add(t, REDC, Matrix.Identity(4))
+Bv.box(0.012, 0.02, 0.004, hd + UP * 0.041 - U3 * 0.022, SIND, rz=A)                         # tilak
+Bv.done(smooth_shade=True)
 # the railing round the tank, bells and lamp stands
 for s in (-1, 1):
     for along, half, nrm in ((U, TL / 2 + 0.2, V * (TW / 2 + 0.2) * s), (V, TW / 2 + 0.2, U * (TL / 2 + 0.2) * s)):
