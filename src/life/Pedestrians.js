@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { blenderToThree, geoToThree } from '../core/coords.js';
+import { WalkMasks } from './WalkMask.js';
 
 // Kathmandu crowds.
 // - Several figure types: daura-suruwal with dhaka topi, Newar men with black topi, women in sari,
@@ -317,11 +318,18 @@ export class Pedestrians {
     this.up = new THREE.Vector3(0, 1, 0); this.one = new THREE.Vector3(1, 1, 1);
     this.focus = new THREE.Vector3(); this.reseedTimer = 0;
     this.stupas = STUPAS.map(([la, lo]) => geoToThree(la, lo));
+    this.masks = new WalkMasks();   // open ground per zone, so nobody walks into a wall
+    this.masks.onLoad(() => {        // people already standing where a mask now says it's taken step out
+      for (const per of this.people) if (per.linger && per.sq && this.masks.blocked(per.pos.x, per.pos.z)) {
+        per.pos = this.inSquare(per.sq); per.goal = per.pos.clone(); per.show = null;
+      }
+    });
   }
 
   ground(x, z) { return Math.max(this.terrain.heightAt(x, z), 0) + 0.03; }
 
-  addWalks(streets) {
+  addWalks(streets, zone) {
+    if (zone) this.masks.load(zone);
     for (const w of streets.walks) {
       const pts = w.pts.map(([x, y]) => { const v = blenderToThree(x, y, 0); v.y = this.ground(v.x, v.z); return v; });
       const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
@@ -377,20 +385,25 @@ export class Pedestrians {
   inSquare(sq, from) {
     const toL = (x, z) => { const dx = x - sq.c.x, dz = z - sq.c.z; return [dx * sq.cr + dz * sq.sr, dx * sq.sr - dz * sq.cr]; };
     const f = from ? toL(from.x, from.z) : null;
-    let u = 0, v = 0;
-    for (let k = 0; k < 20; k++) {
+    let u = 0, v = 0, ok = false;
+    for (let k = 0; k < 24 && !ok; k++) {
       if (f && k < 14) { u = f[0] + rnd(-1.0, 1.0); v = f[1] + rnd(-1.0, 1.0); }
       else { u = rnd(sq.u0, sq.u1); v = rnd(sq.v0, sq.v1); }
       if (u < sq.u0 || u > sq.u1 || v < sq.v0 || v > sq.v1) continue;
       if (sq.ko.some(([a, b, r]) => Math.hypot(u - a, v - b) < r)) continue;
+      const wx = sq.c.x + u * sq.cr + v * sq.sr, wz = sq.c.z + u * sq.sr - v * sq.cr;
+      if (this.masks.blocked(wx, wz)) continue;
+      if (from && !this.masks.clear(from.x, from.z, wx, wz)) continue;
       if (f && sq.ko.some(([a, b, r]) => {   // the straight walk there must not cut through a keep-out
         const du = u - f[0], dv = v - f[1], L2 = du * du + dv * dv || 1;
         const t = Math.max(0, Math.min(1, ((a - f[0]) * du + (b - f[1]) * dv) / L2));
         return Math.hypot(f[0] + du * t - a, f[1] + dv * t - b) < r;
       })) continue;
-      break;
+      ok = true;
     }
+    if (!ok && from) return from.clone();   // nowhere open nearby: stay put
     const p = new THREE.Vector3(sq.c.x + u * sq.cr + v * sq.sr, 0, sq.c.z + u * sq.sr - v * sq.cr);
+    if (!ok) { const q = this.masks.nearestOpen(p.x, p.z, 1.0); if (q) p.set(q[0], 0, q[1]); }
     p.y = this.ground(p.x, p.z);
     return p;
   }
@@ -561,8 +574,13 @@ export class Pedestrians {
         const a = W.pts[lo], b = W.pts[hi];
         this.p.lerpVectors(a, b, THREE.MathUtils.clamp((per.s - W.cum[lo]) / Math.max(W.cum[hi] - W.cum[lo], 1e-6), 0, 1));
         this.d.subVectors(b, a); this.d.y = 0; this.d.normalize();
-        // keep to one side of the path; the side is relative to walking direction (people keep left)
-        const side = per.off * per.dir;
+        // keep to one side of the path (people keep left), but never sideways into a wall: in a narrow
+        // lane the walker closes in towards the middle
+        let side = per.off * per.dir;
+        for (let k = 0; k < 3; k++) {
+          if (!this.masks.blocked(this.p.x - this.d.z * side, this.p.z + this.d.x * side)) break;
+          side *= k < 1 ? 0.5 : 0;
+        }
         this.p.x += -this.d.z * side; this.p.z += this.d.x * side;
         if (moving) per.face = Math.atan2(this.d.x * per.dir, this.d.z * per.dir);
       }

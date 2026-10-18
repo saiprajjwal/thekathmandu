@@ -38,7 +38,7 @@ export class PashupatiLife {
   h(x, z) { return this.terrain.heightAt(x, z); }
 
   build(r) {
-    this.built = true;
+    this.built = true; this.r = r;
     this.temple = B(r.temple[0], r.temple[1], 0);
     this.gate = B(r.gate_w[0], r.gate_w[1], 0); this.gate.y = this.h(this.gate.x, this.gate.z);
     this.riverGate = B(r.river_gate[0], r.river_gate[1], 0);

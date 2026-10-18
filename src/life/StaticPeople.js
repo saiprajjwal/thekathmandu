@@ -47,6 +47,20 @@ export class StaticPeople {
     this.kora.commit();
     this.koraCentre = walkers[0]?.c;
     this.ready = true;
+    this.cull(); this.P.masks.onLoad(() => this.cull());
+  }
+
+  /** standing figures baked where something now stands (a wall, a house) step out to open ground, or go */
+  cull() {
+    const M = this.P.masks; let moved = 0;
+    for (const it of this.stand.items) {
+      if (it.hidden || !M.blocked(it.pos.x, it.pos.z)) continue;
+      const q = M.nearestOpen(it.pos.x, it.pos.z, 0.45);
+      if (q) { it.pos.set(q[0], 0, q[1]); it.pos.y = this.ground(q[0], q[1]); }
+      else { it.hidden = true; it.pos.y = -50; }
+      this.stand.set(it, it.pos, it.yaw); moved++;
+    }
+    if (moved) this.stand.commit();
   }
 
   update(dt, focus) {
