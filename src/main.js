@@ -144,8 +144,8 @@ async function boot() {
       lights.addZone(z.id, s, quality.profile.streetlights);
     } catch (e) { console.info('no street data for', z.id); }
   });
-  store.on('zone:unloaded', (z) => { lights.removeZone(z.id); cityLod.setHidden(streamer.loadedRects()); });
-  store.on('zone:loaded', () => cityLod.setHidden(streamer.loadedRects()));
+  store.on('zone:unloaded', (z) => { lights.removeZone(z.id); cityLod.setHidden(streamer.loadedRects()); if (z?.relief) cityLod.refreshBases(z.rect); });
+  store.on('zone:loaded', (z) => { cityLod.setHidden(streamer.loadedRects()); if (z?.relief) cityLod.refreshBases(z.rect); });
 
   setProgress(0.15, 'Building the old city…');
   await traffic.init(worldData, manifest.vehicles.url);

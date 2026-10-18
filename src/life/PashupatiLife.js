@@ -47,6 +47,7 @@ export class PashupatiLife {
     this.hillPath = r.hill_path.map(([x, y, z]) => B(x, y, z));
     this.buildFires();
     this.buildGlow();
+    this.aar = r.aarati;
     this.buildAarati(toRiver);
     this.buildPeople(toRiver);
     this.buildMonkeys();
@@ -132,29 +133,43 @@ export class PashupatiLife {
 
   // ---------------------------------------------------------------- evening aarati
   buildAarati(toRiver) {
-    const along = new THREE.Vector3(-toRiver.z, 0, toRiver.x);
-    // priests stand on the west ghat steps, facing the river
-    const base = this.riverGate.clone().addScaledVector(toRiver, 0.75);
+    // the aarati is held on the east bank, opposite the temple: priests on raised platforms at the water's edge
+    // facing the temple across the river, the crowd on the stone steps behind them (and some across on the terrace)
+    const A = this.aar || { centre: [352.96, 56.67], along: [0.548, 0.837], east: [0.837, -0.548], priests: 3 };
+    const base = B(A.centre[0], A.centre[1], 0);
+    const along = new THREE.Vector3(A.along[0], 0, -A.along[1]).normalize();
+    const east = new THREE.Vector3(A.east[0], 0, -A.east[1]).normalize();
+    const faceT = this.temple.clone().sub(base).setY(0).normalize();
     this.priests = [];
     const robe = new THREE.MeshStandardMaterial({ color: 0xf2e6c8, roughness: 0.9 }), skin = new THREE.MeshStandardMaterial({ color: 0x9a6b48, roughness: 0.8 });
     const brass = new THREE.MeshStandardMaterial({ color: 0xc9a043, metalness: 0.8, roughness: 0.35 });
     const flamePos = [];
-    for (let i = 0; i < 5; i++) {
-      const p = base.clone().addScaledVector(along, (i - 2) * 0.36); p.y = this.h(p.x, p.z);
-      const g = new THREE.Group(); g.position.copy(p); g.rotation.y = Math.atan2(toRiver.x, toRiver.z);
-      const plat = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 0.24), new THREE.MeshStandardMaterial({ color: 0x8a5a3a, roughness: 0.9 })); plat.position.y = 0.025; g.add(plat);
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.11, 7), robe); body.position.y = 0.105; g.add(body);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.017, 7, 6), skin); head.position.y = 0.177; g.add(head);
-      const arm = new THREE.Group(); arm.position.set(0, 0.14, 0); g.add(arm);
+    const NP = A.priests || 3;
+    const stone = new THREE.MeshStandardMaterial({ color: 0x9a948a, roughness: 0.95 });
+    const cloth = new THREE.MeshStandardMaterial({ color: 0xb71c1c, roughness: 0.9 });
+    // the stone aarati ghat: a long platform at the water's edge
+    const ghat = new THREE.Mesh(new THREE.BoxGeometry(0.62 * NP + 0.3, 0.06, 0.5), stone);
+    ghat.position.copy(base); ghat.position.y = this.h(base.x, base.z) + 0.03; ghat.rotation.y = Math.atan2(along.x, along.z) + Math.PI / 2; this.group.add(ghat);
+    for (let i = 0; i < NP; i++) {
+      const p = base.clone().addScaledVector(along, (i - (NP - 1) / 2) * 0.62); p.y = this.h(base.x, base.z) + 0.06;
+      const g = new THREE.Group(); g.position.copy(p); g.rotation.y = Math.atan2(faceT.x, faceT.z);
+      const plat = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.09, 0.34), new THREE.MeshStandardMaterial({ color: 0x8a5a3a, roughness: 0.9 })); plat.position.y = 0.045; g.add(plat);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.01, 0.36), cloth); top.position.y = 0.095; g.add(top);
+      // tall stand with the 54-wick lamp tree beside each priest
+      const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.01, 0.2, 6), brass); stand.position.set(0.12, 0.2, -0.08); g.add(stand);
+      g.userData.raise = 0.05;
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.11, 7), robe); body.position.y = 0.155; g.add(body);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.017, 7, 6), skin); head.position.y = 0.227; g.add(head);
+      const arm = new THREE.Group(); arm.position.set(0, 0.19, 0); g.add(arm);
       const lamp = new THREE.Group(); lamp.position.set(0, 0.0, 0.07); arm.add(lamp);
-      for (let k = 0; k < 3; k++) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.03 - k * 0.008, 0.026 - k * 0.008, 0.008, 10), brass); t.position.y = 0.02 + k * 0.025; lamp.add(t); }
+      for (let k = 0; k < 5; k++) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.036 - k * 0.007, 0.03 - k * 0.007, 0.008, 12), brass); t.position.y = 0.02 + k * 0.022; lamp.add(t); }   // five tiers of wicks
       const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.06, 4), brass); handle.position.y = -0.02; lamp.add(handle);
       this.group.add(g);
       this.priests.push({ g, arm, lamp, ph: i * 0.4 });
       flamePos.push(lamp);
     }
     // lamp flames as points that follow the lamps (updated each frame)
-    const N = 5 * 24, pos = new Float32Array(N * 3), seed = new Float32Array(N);
+    const N = NP * 24, pos = new Float32Array(N * 3), seed = new Float32Array(N);
     for (let i = 0; i < N; i++) seed[i] = Math.random();
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
@@ -168,19 +183,26 @@ export class PashupatiLife {
     }));
     this.lampFlames.frustumCulled = false; this.group.add(this.lampFlames);
     this.aaratiCentre = base;
-    // seated audience on the east-bank steps and terrace (visible during aarati)
-    const crowd = [];
-    for (const s of this.shiv) {
-      for (let k = 0; k < 9; k++) {
-        const p = s.clone().addScaledVector(toRiver, -rnd(0.35, 1.25)).addScaledVector(along, rnd(-0.25, 0.25));
-        p.y = this.h(p.x, p.z); crowd.push(p);
+    // seated audience: rows on the east-bank steps behind the priests (clear of the Shivalaya shrines), and a
+    // smaller crowd watching from the temple terrace across the river
+    const crowd = [], faces = [];
+    for (let row = 0; row < 7; row++) {
+      const off = 0.45 + row * 0.2, span = 1.4 + row * 0.35;
+      for (let s = -span; s <= span; s += 0.13) {
+        const p = base.clone().addScaledVector(east, off + rnd(-0.04, 0.04)).addScaledVector(along, s + rnd(-0.03, 0.03));
+        if (this.shiv.some((q) => q.distanceTo(p) < 0.32) || Math.random() < 0.12) continue;
+        p.y = this.h(p.x, p.z); crowd.push(p); faces.push(Math.atan2(-east.x, -east.z));
       }
+    }
+    const across = this.riverGate.clone();
+    for (let k = 0; k < 70; k++) {
+      const p = across.clone().addScaledVector(along, rnd(-1.6, 1.6)).addScaledVector(east, rnd(-0.6, 0.15)); p.y = this.h(p.x, p.z);
+      crowd.push(p); faces.push(Math.atan2(east.x, east.z));
     }
     this.audience = new THREE.InstancedMesh(seatedGeo(), new THREE.MeshStandardMaterial({ roughness: 0.9 }), crowd.length);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
-    const yaw = Math.atan2(toRiver.z, -toRiver.x) - Math.PI / 2;
     const cols = ['#c62828', '#f9a825', '#e65100', '#1565c0', '#2e7d32', '#ad1457', '#f5f5f5', '#6d4c41'];
-    crowd.forEach((p, i) => { q.setFromAxisAngle(up, yaw + rnd(-0.4, 0.4)); m.compose(p, q, one); this.audience.setMatrixAt(i, m); this.audience.setColorAt(i, c.set(cols[i % cols.length])); });
+    crowd.forEach((p, i) => { q.setFromAxisAngle(up, faces[i] + rnd(-0.3, 0.3)); m.compose(p, q, one); this.audience.setMatrixAt(i, m); this.audience.setColorAt(i, c.set(cols[i % cols.length])); });
     this.audience.visible = false; this.group.add(this.audience);
   }
 
