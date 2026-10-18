@@ -219,7 +219,7 @@ if A.prefer_osm:
                 for o in og.get((gx + i, gy + j), ()):
                     if math.hypot(o[0] - x, o[1] - y) < r + min(o[2], o[3]) / 2: return True
         return False
-    kept = [hh for hh in houses[:nb] if not near_osm(hh[0], hh[1], hh[2], hh[3])]
+    kept = [hh for hh in houses[:nb] if not old_town(hh[0], hh[1]) and not near_osm(hh[0], hh[1], hh[2], hh[3])]   # old towns: OSM is complete
     print("blender houses kept to fill gaps", len(kept), "of", nb)
     houses = kept + houses[nb:]; nb = len(kept)
 
