@@ -15,7 +15,7 @@
   {
    "id": "kathmandu-core",
    "name": "Kathmandu Core",
-   "subtitle": "Basantapur · New Road · Asan · Indra Chowk",
+   "subtitle": "Basantapur \u00b7 New Road \u00b7 Asan \u00b7 Indra Chowk",
    "bbox_geo": [
     27.694,
     85.3,
@@ -29,12 +29,12 @@
     73.43
    ],
    "url": "assets/valley/kathmandu-core.glb",
-   "bytes": 5633052
+   "bytes": 2380400
   },
   {
    "id": "thamel",
    "name": "Thamel",
-   "subtitle": "Thamel · Narayanhiti · Lazimpat edge",
+   "subtitle": "Thamel \u00b7 Narayanhiti \u00b7 Lazimpat edge",
    "bbox_geo": [
     27.712,
     85.3,
@@ -72,7 +72,7 @@
   {
    "id": "patan",
    "name": "Patan",
-   "subtitle": "Lalitpur · Patan Durbar Square",
+   "subtitle": "Lalitpur \u00b7 Patan Durbar Square",
    "bbox_geo": [
     27.66,
     85.312,
@@ -91,7 +91,7 @@
   {
    "id": "pashupatinath",
    "name": "Pashupatinath",
-   "subtitle": "Bagmati ghats · Gaushala",
+   "subtitle": "Bagmati ghats \u00b7 Gaushala",
    "bbox_geo": [
     27.7,
     85.338,
@@ -130,7 +130,7 @@
   {
    "id": "bhaktapur",
    "name": "Bhaktapur",
-   "subtitle": "Durbar Square · Taumadhi · Nyatapola",
+   "subtitle": "Durbar Square \u00b7 Taumadhi \u00b7 Nyatapola",
    "bbox_geo": [
     27.664,
     85.418,
@@ -168,7 +168,7 @@
   {
    "id": "gokarna",
    "name": "Gokarna",
-   "subtitle": "Gokarna Mahadev · Bagmati",
+   "subtitle": "Gokarna Mahadev \u00b7 Bagmati",
    "bbox_geo": [
     27.732,
     85.382,
