@@ -26,6 +26,7 @@ ap.add_argument("--blender")
 ap.add_argument("--roads")
 ap.add_argument("--mask")
 ap.add_argument("--tiles")
+ap.add_argument("--extra", nargs="*", default=[], help="hand-placed street-front houses: {houses: [[x, y, frontage, depth, front_angle, floors, style], ...]}")
 ap.add_argument("--prefer-osm", action="store_true", help="OSM footprints everywhere; Blender houses only fill gaps")
 ap.add_argument("--osm-roads", nargs="*", default=[])
 A = ap.parse_args()
@@ -226,6 +227,23 @@ if A.prefer_osm:
     print("blender houses kept to fill gaps", len(kept), "of", nb)
     houses = kept + houses[nb:]; nb = len(kept)
 
+# ---------------------------------------------------------------- hand-placed street fronts
+FRONT = {}
+for f in A.extra:
+    ex = json.load(open(f))['houses']
+    pts = [(x, y, max(w, d)) for x, y, w, d, fa, fl, st in ex]
+    def under_extra(x, y):
+        return any(math.hypot(x - px, y - py) < r * 0.6 + 0.12 for px, py, r in pts if abs(x - px) < 1 and abs(y - py) < 1)
+    before = len(houses)
+    houses = [hh for hh in houses if not under_extra(hh[0], hh[1])]
+    for x, y, w, d, fa, fl, st in ex:
+        k = hsh(f"x{x:.3f},{y:.3f}")
+        # stored with the long axis along the frontage; the front direction is kept aside
+        houses.append([x, y, w, d, fa + math.pi / 2, fl * FLOOR, st, k % 12, k, None])
+        FRONT[k] = fa
+    print("street-front houses", len(ex), "replacing", before - (len(houses) - len(ex)))
+
+
 # ---------------------------------------------------------------- overlaps
 # a house whose centre falls inside a bigger house is a duplicate (OSM parts, tile seams); drop it. The rest are
 # shrunk by a hair (varying per house) so neighbouring walls never share a plane and flicker.
@@ -265,6 +283,9 @@ def crowd(x, y, r=0.35):
 
 recs, by_road = [], 0
 for cx, cy, w, d, ang, h, style, col, k, zb in houses:
+    if k in FRONT:
+        fa = FRONT[k]; a = math.atan2(math.cos(fa), -math.sin(fa)); a = (a + math.pi) % (2 * math.pi) - math.pi
+        recs.append((cx, -cy, w, d, a, h, style | (col << 4), zb)); by_road += 1; continue
     ux, uy = math.cos(ang), math.sin(ang)      # long axis
     vx, vy = -uy, ux                           # short axis
     sides = [((ux, uy), w, d), ((-ux, -uy), w, d), ((vx, vy), d, w), ((-vx, -vy), d, w)]   # (normal, depth, width)
