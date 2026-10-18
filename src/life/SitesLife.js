@@ -140,6 +140,41 @@ export class SitesLife {
     return pts;
   }
 
+  /** the height of the top of whatever stands at (x, z) in a zone (the stupa's pinnacle) */
+  topAt(id, x, z) {
+    const zone = this.streamer.zones.find((q) => q.id === id); if (!zone?.root) return null;
+    const rc = new THREE.Raycaster(new THREE.Vector3(x, 400, z), new THREE.Vector3(0, -1, 0), 0, 500);
+    const hit = rc.intersectObject(zone.root, true).find((h) => h.object.isMesh);
+    return hit ? hit.point.y : null;
+  }
+
+  /** strings of lights from the pinnacle down to the edge of the plaza (as the prayer flags run), night only */
+  strings(c, topY, r, n = 16) {
+    const pts = [];
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2, ex = c.x + Math.cos(a) * r, ez = c.z + Math.sin(a) * r, ey = this.h(ex, ez) + 0.5;
+      for (let t = 0.04; t <= 1; t += 0.035) {
+        const y = topY + (ey - topY) * t - Math.sin(t * Math.PI) * 0.35 * (r / 4);
+        pts.push(new THREE.Vector3(c.x + (ex - c.x) * t, y, c.z + (ez - c.z) * t));
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap((p) => [p.x, p.y, p.z]), 3));
+    g.setAttribute('aSeed', new THREE.Float32BufferAttribute(pts.map(() => Math.random()), 1));
+    const COLS = [[1, 0.85, 0.45], [1, 0.4, 0.15], [0.5, 0.8, 1], [1, 0.95, 0.85], [0.6, 1, 0.5]];
+    g.setAttribute('aCol', new THREE.Float32BufferAttribute(pts.flatMap((_, i) => COLS[i % COLS.length]), 3));
+    const m = new THREE.ShaderMaterial({
+      uniforms: { uTime: U.uTime, uNight: U.uNight, uScale: this.uScale }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: /* glsl */`uniform float uTime; uniform float uScale; attribute float aSeed; attribute vec3 aCol; varying vec3 vC; varying float vA;
+        void main(){ vC = aCol; vA = 0.7 + 0.3 * sin(uTime * 3.0 + aSeed * 30.0);
+          vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(uScale * 0.11 / -mv.z, 1.0, 30.0); }`,
+      fragmentShader: /* glsl */`uniform float uNight; varying vec3 vC; varying float vA;
+        void main(){ float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vC * 2.2, smoothstep(0.5, 0.0, d) * vA * smoothstep(0.35, 0.8, uNight)); }`,
+    });
+    const p = new THREE.Points(g, m); p.frustumCulled = false; this.group.add(p);
+    return p;
+  }
+
   ring(c, r, step) {
     const out = [];
     for (let a = 0; a < Math.PI * 2; a += step / r) {
@@ -168,6 +203,7 @@ export class SitesLife {
     site.monkeys = this.monkeys(spots, 46);
     site.pigeons = this.pigeons(c, 1.25, 2.2, 60);
     site.lamps = this.lamps(this.ring(c, 1.2, 0.05));
+    const top = this.topAt('swayambhu', c.x, c.z); if (top) site.strings = this.strings(c, top - 0.05, 2.6, 14);
     return site;
   }
 
@@ -176,6 +212,7 @@ export class SitesLife {
     const site = { id: 'boudha', c };
     site.pigeons = this.pigeons(c, d.kora_r - 0.15, d.plaza_r - 0.12, 90);
     site.lamps = this.lamps([...this.ring(c, d.kora_r - 0.32, 0.05), ...this.ring(c, d.plaza_r - 0.1, 0.09)]);
+    const top = this.topAt('boudha', c.x, c.z); if (top) site.strings = this.strings(c, top - 0.05, d.plaza_r - 0.15, 20);
     return site;
   }
 
@@ -198,6 +235,7 @@ export class SitesLife {
     for (const s of this.sites) {
       const near = s.c.distanceTo(focus) < 60;
       for (const o of [s.monkeys?.mesh, s.pigeons?.mesh, s.lamps]) if (o) o.visible = near;
+      if (s.strings) s.strings.visible = s.c.distanceTo(focus) < 260;   // the lit stupa is seen from across the city
       if (!near) continue;
       if (s.monkeys) this.stepMonkeys(s.monkeys, dt);
       if (s.pigeons) this.stepPigeons(s.pigeons, dt, t);
