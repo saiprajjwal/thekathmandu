@@ -47,7 +47,7 @@ export class PashupatiLife {
     this.hillPath = r.hill_path.map(([x, y, z]) => B(x, y, z));
     this.buildFires();
     this.buildGlow();
-    this.aar = r.aarati;
+    this.aar = r.aarati; this.approach = r.approach;
     this.buildAarati(toRiver);
     this.buildPeople(toRiver);
     this.buildMonkeys();
@@ -275,16 +275,22 @@ export class PashupatiLife {
 
   // ---------------------------------------------------------------- puja shops on the approach to the west gate
   buildStalls() {
-    const walks = this.pedestrians.walks || [], stalls = [];
-    for (const w of walks) for (let i = 0; i < w.pts.length - 1; i++) {
-      const a = w.pts[i], b = w.pts[i + 1], L = a.distanceTo(b), d = b.clone().sub(a).normalize(), n = new THREE.Vector3(-d.z, 0, d.x);
-      for (let s = 0.2; s < L; s += 0.36) {
-        const p = a.clone().addScaledVector(d, s), dg = p.distanceTo(this.gate);
-        if (dg < 0.8 || dg > 7 || p.distanceTo(this.temple) < 3.2 || Math.random() < 0.35) continue;
-        const gh = this.h(p.x, p.z);
-        if (gh < -0.02 || gh > 0.05) continue;                                    // not in the gorge, on ghats or bridges
-        if (p.clone().sub(this.temple).dot(this.riverGate.clone().sub(this.temple)) > 0) continue;  // only on the town side (west)
-        p.addScaledVector(n, (Math.random() < 0.5 ? -1 : 1) * rnd(0.3, 0.38)); stalls.push({ p, ang: Math.atan2(d.x, d.z) });
+    // the lanes to the west gate and the north stair are lined with puja stalls in front of the shop-houses:
+    // marigold garlands, flowers, incense, rudraksha beads, vermilion, brass lamps
+    const stalls = [];
+    for (const line of Object.values(this.approach || {})) {
+      const pts = line.map(([x, y]) => B(x, y, 0));
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1], L = a.distanceTo(b); if (L < 0.05) continue;
+        const d = b.clone().sub(a).normalize(), n = new THREE.Vector3(-d.z, 0, d.x);
+        for (let s = 0.12; s < L; s += 0.27) {
+          for (const side of [-1, 1]) {
+            if (Math.random() < 0.18) continue;
+            const p = a.clone().addScaledVector(d, s + rnd(-0.03, 0.03)).addScaledVector(n, side * rnd(0.16, 0.2));
+            if (p.distanceTo(this.gate) < 0.45) continue;
+            stalls.push({ p, ang: Math.atan2(d.x, d.z) + (side < 0 ? Math.PI : 0) });
+          }
+        }
       }
     }
     if (!stalls.length) return;
