@@ -92,15 +92,6 @@ def road_dist(x, y, rmax=0.9):
 # ---------------------------------------------------------------- houses
 houses = []   # [cx, cy, w (along local x), d (along local y), ang, h, style, colour, key]
 
-if A.blender:
-    for cx, cy, w, d, ang, h, zb, roof, wall in json.load(open(A.blender)):
-        if w * d > 40: continue
-        k = hsh(f"{cx:.3f},{cy:.3f}")
-        if roof == "Fill_RoofTerra": style = 1
-        elif wall == "Fill_Facade5": style = 2
-        else: style = 0
-        houses.append([cx, cy, w, d, ang, h, style, k % 12, k, zb])
-nb = len(houses)
 # inside the Blender scene's OSM tiles only the Blender houses count (the squares, temple compounds and
 # streets there were cleared on purpose); elsewhere OSM fills in
 tiles = [t[1:] for t in json.load(open(A.tiles))] if A.tiles else []
@@ -112,8 +103,6 @@ def in_tiles(x, y):
     return False
 
 
-print("blender houses", nb)
-
 mask = {}
 if A.mask:
     for x0, y0, x1, y1, _ in json.load(open(A.mask)):
@@ -122,12 +111,39 @@ if A.mask:
                 mask.setdefault((i, j), []).append((x0 - 0.04, y0 - 0.04, x1 + 0.04, y1 + 0.04))
 
 
-def masked(x, y):
+def masked(x, y, grow=0.0):
     for x0, y0, x1, y1 in mask.get((int(math.floor(x)), int(math.floor(y))), ()):
-        if x0 < x < x1 and y0 < y < y1: return True
+        if x0 - grow < x < x1 + grow and y0 - grow < y < y1 + grow: return True
     return False
 
 
+heritage = {}
+if A.mask:
+    for x0, y0, x1, y1, cn in json.load(open(A.mask)):
+        if cn not in ('WH_Landmarks', 'KTM_Temples3', 'WH_Square', 'KTM_Landmarks2', 'KTM_Landmarks3'): continue
+        for i in range(int(math.floor(x0 - 1.2)), int(math.floor(x1 + 1.2)) + 1):
+            for j in range(int(math.floor(y0 - 1.2)), int(math.floor(y1 + 1.2)) + 1): heritage[(i, j)] = True
+
+
+def near_heritage(x, y):
+    return (int(math.floor(x)), int(math.floor(y))) in heritage
+
+
+dropped_b = 0
+
+
+if A.blender:
+    for cx, cy, w, d, ang, h, zb, roof, wall in json.load(open(A.blender)):
+        if w * d > 40: continue
+        if masked(cx, cy, -0.05): dropped_b += 1; continue
+        k = hsh(f"{cx:.3f},{cy:.3f}")
+        if roof == "Fill_RoofTerra": style = 1
+        elif wall == "Fill_Facade5": style = 2
+        else: style = 0
+        if style != 1 and near_heritage(cx, cy) and (k >> 5) % 100 < 55: style = 1     # old city round the squares
+        houses.append([cx, cy, w, d, ang, h, style, k % 12, k, zb])
+print('blender houses on landmarks dropped', dropped_b)
+nb = len(houses)
 seen = set(); dropped = {"covered": 0, "mask": 0, "tag": 0, "size": 0}
 for f in A.osm:
     try:
@@ -161,6 +177,7 @@ for f in A.osm:
         else:
             r = (k >> 8) % 100
             style = 0 if r < 66 else 2 if r < 92 else 1
+            if style != 1 and near_heritage(c[0], c[1]) and (k >> 5) % 100 < 55: style = 1
         houses.append([c[0], c[1], w, d, ang, lv * FLOOR, style, k % 12, k, None])
 print("osm houses", len(houses) - nb, dropped)
 
