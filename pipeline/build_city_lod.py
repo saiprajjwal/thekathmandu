@@ -180,13 +180,14 @@ for f in A.osm:
         if el.get("type") != "way" or not g or len(g) < 4 or el["id"] in seen: continue
         seen.add(el["id"])
         tg = el.get("tags", {})
+        if not (tg.get("building") or tg.get("building:part")) or tg.get("building:part"): continue   # only real buildings (the square dumps also hold gardens, tanks, outlines)
         b = tg.get("building", "yes")
         if b in SKIP or tg.get("amenity") == "place_of_worship" or tg.get("historic"):
             dropped["tag"] += 1; continue
         P = np.array([geo(p["lat"], p["lon"]) for p in g[:-1]])
         if len(P) < 3: continue
         c, w, d, ang = rect(P)
-        if w * d < 0.012 or w > 32 or d > 32: dropped["size"] += 1; continue
+        if w * d < 0.012 or w * d > 40 or max(w, d) > 12: dropped["size"] += 1; continue
         if not A.prefer_osm and in_tiles(c[0], c[1]): dropped["covered"] += 1; continue
         if masked_box(c[0], c[1], w, d, ang): dropped["mask"] += 1; continue
         k = hsh(el["id"])
