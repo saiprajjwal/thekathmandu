@@ -108,6 +108,10 @@ async function boot() {
   // ambient occlusion: contact shadows in corners, under eaves and between buildings (desktop profiles)
   const ao = new GTAOPass(scene, camera, innerWidth, innerHeight, undefined, { radius: 0.22, distanceExponent: 1.4, thickness: 0.6, scale: 1.0, samples: 12 }, { radius: 6, rings: 2, samples: 12 });
   ao.blendIntensity = 0.85;
+  // the AO pre-pass draws everything with a plain normal material, which knows nothing about the vertex
+  // shaders of the house layer and the crowds (prototype offsets, hidden pieces, walk cycle); leave those out
+  const aoHide = ao.overrideVisibility.bind(ao);
+  ao.overrideVisibility = () => { aoHide(); scene.traverse((o) => { if (o.userData.noAO) o.visible = false; }); };
   composer.addPass(ao);
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.38, 0.5, 1.8);
   composer.addPass(bloom);
