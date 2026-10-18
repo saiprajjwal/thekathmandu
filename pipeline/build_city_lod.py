@@ -196,7 +196,9 @@ for f in A.osm:
         if not lv:
             try: lv = float(tg.get("height", "").replace("m", "")) / 3.0
             except ValueError: lv = None
-        if not lv: lv = (2, 3, 3, 4, 4, 4, 5, 5, 6)[k % 9] if w * d > 0.03 else 1 + k % 3
+        if not lv:
+            if w * d < 0.15: lv = 1 + k % 2 if not near_heritage(c[0], c[1]) else 1     # kiosks, shrines, sheds
+            else: lv = (2, 3, 3, 4, 4, 4, 5, 5, 6)[k % 9] if not old_town(c[0], c[1]) else (2, 3, 3, 3, 4, 4, 4, 5)[k % 8]
         lv = max(1, min(round(lv), 14))
         if b in INSTITUTION or tg.get("amenity") in ("school", "hospital", "college") or (w * d > 2.5 and not old_town(c[0], c[1])): style = 3
         else:
