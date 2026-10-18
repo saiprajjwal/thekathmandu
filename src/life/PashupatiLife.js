@@ -288,7 +288,7 @@ export class PashupatiLife {
             if (Math.random() < 0.18) continue;
             const p = a.clone().addScaledVector(d, s + rnd(-0.03, 0.03)).addScaledVector(n, side * rnd(0.16, 0.2));
             if (p.distanceTo(this.gate) < 0.45) continue;
-            stalls.push({ p, ang: Math.atan2(d.x, d.z) + (side < 0 ? Math.PI : 0) });
+            stalls.push({ p, ang: side > 0 ? Math.atan2(d.z, -d.x) : Math.atan2(-d.z, d.x) });
           }
         }
       }
@@ -297,7 +297,7 @@ export class PashupatiLife {
     const n = stalls.length, M = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
     const table = new THREE.InstancedMesh(new THREE.BoxGeometry(0.26, 0.1, 0.18).translate(0, 0.05, 0), M(0x6d4c31), n);
     const goods = new THREE.InstancedMesh(new THREE.SphereGeometry(0.08, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.3, 0.5, 0.85).translate(0, 0.1, 0), M(0xffffff), n);
-    const tarp = new THREE.InstancedMesh(new THREE.BoxGeometry(0.36, 0.012, 0.26).translate(0, 0.28, 0), M(0xffffff), n);
+    const tarp = new THREE.InstancedMesh(new THREE.BoxGeometry(0.28, 0.01, 0.16).rotateX(-0.25).translate(0, 0.3, -0.05), M(0xffffff), n);   // awning sloping down towards the lane
     const GOODS = ['#ff8c1a', '#ffc21a', '#c8102e', '#6d4c41', '#ff8c1a', '#f5f5f5', '#8d6e63'], TARP = ['#c62828', '#f9a825', '#1565c0', '#ef6c00'];
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), c = new THREE.Color();
     stalls.forEach((s, i) => {
