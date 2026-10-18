@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { blenderToThree } from '../core/coords.js';
 import { U } from '../world/CityMaterials.js';
+import { offeringHands } from './Pedestrians.js';
 
 // PASHUPATINATH, alive: what happens around the temple every day.
 //  - Cremation pyres burning on the Arya / Bhasmeshwar ghat platforms, with rising smoke.
@@ -48,6 +49,11 @@ export class PashupatiLife {
     this.buildFires();
     this.buildGlow();
     this.aar = r.aarati; this.approach = r.approach;
+    // the temple courtyard, Pancha Devalaya and Guhyeshwari: open courts where people stand about
+    if (!this.squaresAdded) {
+      this.squaresAdded = true;
+      for (const q of r.squares || []) this.pedestrians.addSquare({ ...q, c: B(q.c[0], q.c[1], 0) });
+    }
     this.buildAarati(toRiver);
     this.buildPeople(toRiver);
     this.buildMonkeys();
@@ -157,17 +163,22 @@ export class PashupatiLife {
       const top = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.01, 0.36), cloth); top.position.y = 0.095; g.add(top);
       // tall stand with the 54-wick lamp tree beside each priest
       const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.01, 0.2, 6), brass); stand.position.set(0.12, 0.2, -0.08); g.add(stand);
-      g.userData.raise = 0.05;
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.11, 7), robe); body.position.y = 0.155; g.add(body);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.017, 7, 6), skin); head.position.y = 0.227; g.add(head);
-      const arm = new THREE.Group(); arm.position.set(0, 0.19, 0); g.add(arm);
-      const lamp = new THREE.Group(); lamp.position.set(0, 0.0, 0.07); arm.add(lamp);
-      for (let k = 0; k < 5; k++) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.036 - k * 0.007, 0.03 - k * 0.007, 0.008, 12), brass); t.position.y = 0.02 + k * 0.022; lamp.add(t); }   // five tiers of wicks
-      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.06, 4), brass); handle.position.y = -0.02; lamp.add(handle);
       this.group.add(g);
-      this.priests.push({ g, arm, lamp, ph: i * 0.4 });
-      flamePos.push(lamp);
+      // the priest: a full figure of the crowd in the standing offering pose, arms circling the lamp
+      p.y += 0.1;
+      this.priests.push({ g, pos: p.clone(), yaw: g.rotation.y, lamp: null, ph: i * 0.4 });
     }
+    this.priestGrp = this.pedestrians.makeGroup(this.priests.map((pr) => ({ pos: pr.pos, yaw: pr.yaw, gait: -0.3, type: 'priest' })));
+    this.priestGrp.commit(); this.priestGrp.setVisible(false);
+    this.priests.forEach((pr, i) => {
+      const it = this.priestGrp.items[i];
+      pr.phase = it.mesh.userData.attrs.aPhase.getX(it.idx);
+      const lamp = new THREE.Group();
+      for (let k = 0; k < 5; k++) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.03 - k * 0.006, 0.025 - k * 0.006, 0.007, 12), brass); t.position.y = 0.012 + k * 0.018; lamp.add(t); }   // five tiers of wicks
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.05, 4), brass); handle.position.y = -0.015; lamp.add(handle);
+      lamp.visible = false; this.group.add(lamp); pr.lamp = lamp;
+      flamePos.push(lamp);
+    });
     // lamp flames as points that follow the lamps (updated each frame)
     const N = NP * 24, pos = new Float32Array(N * 3), seed = new Float32Array(N);
     for (let i = 0; i < N; i++) seed[i] = Math.random();
@@ -334,10 +345,12 @@ export class PashupatiLife {
     this.audience.visible = this.aarati > 0.1;
     this.audienceGrp?.setVisible(this.group.visible && this.audience.visible);
     const fp = this.lampFlames.geometry.attributes.position, wp = new THREE.Vector3();
+    this.priestGrp?.setVisible(this.group.visible && this.aarati > 0.05);
+    const pt = this.pedestrians.uTime.value;
     this.priests.forEach((pr, i) => {
-      const a = t * 1.3 + pr.ph;
-      pr.arm.rotation.z = this.aarati > 0.1 ? Math.sin(a) * 0.9 : 0;
-      pr.arm.rotation.x = this.aarati > 0.1 ? Math.cos(a) * 0.6 : 0;
+      // the lamp sits in the priest's hands, which circle with the offering pose
+      const hnd = offeringHands(pt, pr.phase);
+      pr.lamp.position.set(pr.pos.x + Math.sin(pr.yaw) * hnd.z, pr.pos.y + hnd.y, pr.pos.z + Math.cos(pr.yaw) * hnd.z);
       pr.lamp.visible = this.aarati > 0.05;
       pr.lamp.getWorldPosition(wp);
       for (let k = 0; k < 24; k++) { const r = (k % 8) / 8 * Math.PI * 2, tier = Math.floor(k / 8); fp.setXYZ(i * 24 + k, wp.x + Math.cos(r) * (0.028 - tier * 0.008), wp.y + 0.03 + tier * 0.025, wp.z + Math.sin(r) * (0.028 - tier * 0.008)); }
