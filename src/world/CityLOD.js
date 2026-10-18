@@ -108,8 +108,8 @@ function newarHouse(k) {
   }
   // tiled roof: two slopes facing the street and the back, ridge parallel to the street, deep eaves
   for (const s of [-1, 1]) {
-    const e0 = { u: [-0.5, s * 0.5], a: [-O * 0.7, s * O], y: H - 0.05 }, e1 = { u: [0.5, s * 0.5], a: [O * 0.7, s * O], y: H - 0.05 };
-    const r0 = { u: [-0.5, 0], a: [-O * 0.7, 0], y: H + R + 0.01 }, r1 = { u: [0.5, 0], a: [O * 0.7, 0], y: H + R + 0.01 };
+    const e0 = { u: [-0.5, s * 0.5], a: [-0.012, s * O], y: H - 0.05 }, e1 = { u: [0.5, s * 0.5], a: [0.012, s * O], y: H - 0.05 };   // eaves front and back; flush with the party walls
+    const r0 = { u: [-0.5, 0], a: [-0.012, 0], y: H + R + 0.01 }, r1 = { u: [0.5, 0], a: [0.012, 0], y: H + R + 0.01 };
     B.quad(e0, e1, r1, r0, [0, 0.8, s * 0.6], 7, -1);
     B.quad(e0, e1, r1, r0, [0, -0.8, -s * 0.6], 8, -1);                   // underside of the eaves (wood)
     B.quad({ ...e0 }, { ...e1 }, { ...e1, y: H - 0.075 }, { ...e0, y: H - 0.075 }, [0, 0, s], 8, -1);   // fascia
