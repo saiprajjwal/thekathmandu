@@ -111,7 +111,15 @@ async function boot() {
   // the AO pre-pass draws everything with a plain normal material, which knows nothing about the vertex
   // shaders of the house layer and the crowds (prototype offsets, hidden pieces, walk cycle); leave those out
   const aoHide = ao.overrideVisibility.bind(ao);
-  ao.overrideVisibility = () => { aoHide(); scene.traverse((o) => { if (o.userData.noAO) o.visible = false; }); };
+  // (sprites and see-through effects too: drawn opaque in that pass they cast dark AO slabs)
+  ao.overrideVisibility = () => {
+    aoHide();
+    scene.traverse((o) => {
+      if (o.userData.noAO || o.isSprite) { o.visible = false; return; }
+      const m = o.material;
+      if (m && !Array.isArray(m) && (m.transparent || m.depthWrite === false) && !o.userData.category) o.visible = false;
+    });
+  };
   composer.addPass(ao);
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.38, 0.5, 1.8);
   composer.addPass(bloom);
