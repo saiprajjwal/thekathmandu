@@ -198,3 +198,11 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 - Aarati moved to the east bank opposite the temple (where it is held): three priests on platforms at the aarati ghat facing the temple, five-tier lamps, the crowd seated on the steps behind them (clear of the Shivalayas) and on the temple terrace across.
 - Landmark mask per piece for merged meshes (Deopatan's houses were hidden by the Pashupati merged meshes' boxes); houses re-stand on a zone's relief when it streams in.
 - Crowds: seated cross-legged pose for the shared figures (`aGait < 0`) and a saffron sadhu figure; aarati audience, sadhus and the gate queue use them.
+
+## Phase 7 — people on open ground, Shivaratri, the three great sites (Oct 18)
+- **Walk masks** (`pipeline/walkmask/`): per zone, a 0.06-unit raster of what stands on the ground (house layer, zone buildings, the walls of landmarks). Footways are cut where they run into walls; walkers never step sideways into a wall; people standing about in squares pick open spots and only walk there in a straight open line; static figures inside walls step out.
+- **Maha Shivaratri** (`src/festivals/Shivaratri.js`): sadhu camps round dhuni fires, the packed courtyard and terraces, a double queue up the lanes, butter lamps and the temple strung with lights; flies to Pashupatinath at night.
+- **Swayambhu** on its hill (relief patch, ~8 units high), the great east stairway with flags and statues, the stupa at its real size, Vajra, shikharas, monasteries, chaityas, forest (`pipeline/sites/swy_grand.py`).
+- **Boudhanath** at its real size: mandala platform, prayer-wheel wall, plaza ringed by houses (`bdh_grand.py`); the kora rings moved onto the real kora.
+- **Budhanilkantha** moved to its OSM position: compound on a level terrace, the sunken tank with the reclining Vishnu on Ananta (`bnk_grand.py`); houses filled round it.
+- **Life round the sites** (`src/life/SitesLife.js`): monkeys at Swayambhu, pigeons that wheel round the stupas, butter lamps at night.
