@@ -118,6 +118,16 @@ def masked(x, y, grow=0.0):
     return False
 
 
+def masked_box(x, y, w, d, ang, f=0.7):
+    """centre or any (pulled-in) corner of the house on a landmark"""
+    if masked(x, y): return True
+    ca, sa = math.cos(ang), math.sin(ang)
+    for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        px = x + ca * u * w / 2 * f - sa * v * d / 2 * f; py = y + sa * u * w / 2 * f + ca * v * d / 2 * f
+        if masked(px, py, -0.02): return True
+    return False
+
+
 heritage = {}
 if A.mask:
     for x0, y0, x1, y1, cn in json.load(open(A.mask)):
@@ -149,7 +159,7 @@ dropped_b = 0
 if A.blender:
     for cx, cy, w, d, ang, h, zb, roof, wall in json.load(open(A.blender)):
         if w * d > 40: continue
-        if masked(cx, cy, -0.05): dropped_b += 1; continue
+        if masked_box(cx, cy, w, d, ang, 0.6): dropped_b += 1; continue
         k = hsh(f"{cx:.3f},{cy:.3f}")
         if roof == "Fill_RoofTerra": style = 1
         elif wall == "Fill_Facade5": style = 2
@@ -178,7 +188,7 @@ for f in A.osm:
         c, w, d, ang = rect(P)
         if w * d < 0.012 or w > 32 or d > 32: dropped["size"] += 1; continue
         if not A.prefer_osm and in_tiles(c[0], c[1]): dropped["covered"] += 1; continue
-        if masked(c[0], c[1]): dropped["mask"] += 1; continue
+        if masked_box(c[0], c[1], w, d, ang): dropped["mask"] += 1; continue
         k = hsh(el["id"])
         lv = None
         try: lv = float(tg.get("building:levels", "").split(";")[0])
@@ -188,7 +198,7 @@ for f in A.osm:
             except ValueError: lv = None
         if not lv: lv = (2, 3, 3, 4, 4, 4, 5, 5, 6)[k % 9] if w * d > 0.03 else 1 + k % 3
         lv = max(1, min(round(lv), 14))
-        if b in INSTITUTION or tg.get("amenity") in ("school", "hospital", "college") or w * d > 2.5: style = 3
+        if b in INSTITUTION or tg.get("amenity") in ("school", "hospital", "college") or (w * d > 2.5 and not old_town(c[0], c[1])): style = 3
         else:
             r = (k >> 8) % 100
             style = 0 if r < 66 else 2 if r < 92 else 1
