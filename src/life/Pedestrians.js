@@ -22,8 +22,11 @@ const HAIR = [0.04, 0.035, 0.03];
 const SQUARES = [
   [27.70430, 85.30640, 5.5], [27.70350, 85.30700, 4.5], [27.70600, 85.30960, 2.5], [27.70728, 85.31228, 2.5],
   [27.70060, 85.31180, 3.5], [27.70610, 85.31520, 3.0], [27.67345, 85.32504, 4.0], [27.67208, 85.42813, 4.0],
-  [27.67141, 85.42937, 3.0], [27.72139, 85.36204, 5.5], [27.71494, 85.29039, 3.5], [27.71058, 85.34828, 1.1], [27.71003, 85.34921, 0.7],
+  [27.67141, 85.42937, 3.0], [27.72139, 85.36204, 5.5], [27.71494, 85.29039, 3.5],
+  [27.71003, 85.34921, 0.7],   // Pashupatinath's Shivalaya terrace (its courts come with the zone's relief data)
 ];
+// lingering people per square unit of open ground (keeps any one place from filling with the whole crowd)
+const LINGER_DENSITY = 3.2;
 const STUPAS = [[27.72139, 85.36204], [27.71494, 85.29039]];
 
 // --- geometry helpers -------------------------------------------------------------------------
@@ -196,6 +199,17 @@ const TYPES = {
     L.push(part(box(0.03, 0.006, 0.004, 0.925, 0, 0.065), { color: [0.95, 0.95, 0.9] }));              // tripundra on the forehead
     return L;
   },
+  priest: () => { // Bagmati aarati priest: ochre kurta over a white dhoti, red shawl, tilak
+    const L = []; legs(L, { color: hex('#f3efe4'), bareShin: true, shoe: [0.42, 0.3, 0.22] });
+    torso(L, [1, 1, 1], 1);
+    L.push(part(skirt(0.088, 0.13, 0.3, 0.6), { color: [1, 1, 1], tint: 1 }));
+    L.push(part(skirt(0.07, 0.11, 0.06, 0.32), { color: hex('#f3efe4') }));
+    drape(L, hex('#b71c1c'), 0, 1, 0.11);
+    arms(L, { sleeve: [1, 1, 1], tint: 1 });
+    head(L, { hair: 'short' });
+    L.push(part(box(0.006, 0.03, 0.004, 0.925, 0, 0.065), { color: [0.85, 0.1, 0.08] }));
+    return L;
+  },
   porter: () => { // everyday clothes, doko basket on the back held by a namlo strap across the forehead
     const L = []; legs(L, { color: hex('#3b3a36'), bareShin: true, shoe: hex('#4a3a2a') });
     torso(L, [1, 1, 1], 1);
@@ -217,7 +231,7 @@ const GARMENT = {
   kurta: ['#e57373', '#4fc3f7', '#ffd54f', '#81c784', '#ba68c8', '#f06292', '#ffb74d', '#4db6ac', '#90a4ae'],
   modernMan: ['#ffffff', '#1e1e1e', '#3f51b5', '#8d6e63', '#607d8b', '#c62828', '#2e7d32', '#f5f5f5', '#455a64'],
   modernWoman: ['#ffffff', '#f8bbd0', '#1e1e1e', '#ffcc80', '#90caf9', '#a5d6a7', '#ce93d8', '#ef5350'],
-  monk: ['#7a1d22'], sadhu: ['#ff8f00', '#f57c00', '#ffa000', '#e65100'], porter: ['#6d4c41', '#455a64', '#8d6e63', '#33691e'],
+  monk: ['#7a1d22'], priest: ['#f2b233', '#f0c75e', '#e9a92a'], sadhu: ['#ff8f00', '#f57c00', '#ffa000', '#e65100'], porter: ['#6d4c41', '#455a64', '#8d6e63', '#33691e'],
 };
 
 function crowdMaterial(uTime, uHoli) {
@@ -244,13 +258,18 @@ function crowdMaterial(uTime, uHoli) {
           else if (transformed.y < ${HIP.toFixed(4)}) transformed.y = ${HIP.toFixed(4)} - (${HIP.toFixed(4)} - transformed.y) * 0.12;   // skirt folds onto the ground
           transformed.y -= ${(0.43 * 0.215).toFixed(4)};
           transformed.y += sin(uTime * 0.7 + aPhase) * 0.0006;
+        } else if (aGait < -0.1) {
+          // standing offering (aarati): both arms raised in front, circling a lamp
+          float sh = -1.15 + sin(uTime * 1.3 + aPhase) * 0.3;
+          if (aPart > 2.5 && aPart < 4.5) transformed = swingX(transformed, ${SHOULDER.toFixed(4)}, sh);
+          else if (aPart > 6.5) transformed = swingX(swingX(transformed, ${ELBOW_H.toFixed(4)}, -0.8), ${SHOULDER.toFixed(4)}, sh);
         }
         float cyc = uTime * aRate + aPhase;
         float gait = max(aGait, 0.0);
         float sw = sin(cyc) * 0.48 * gait;
         // knees bend while the leg swings forward; elbows stay softly bent
         float kneeL = (max(0.0, sin(cyc + 1.3)) * 0.85) * gait, kneeR = (max(0.0, sin(cyc + 1.3 + 3.14159)) * 0.85) * gait;
-        if (aGait < -0.5) {} else if (aPart > 0.5 && aPart < 1.5) transformed = swingX(transformed, ${HIP.toFixed(4)}, sw);
+        if (aGait < -0.1) {} else if (aPart > 0.5 && aPart < 1.5) transformed = swingX(transformed, ${HIP.toFixed(4)}, sw);
         else if (aPart > 1.5 && aPart < 2.5) transformed = swingX(transformed, ${HIP.toFixed(4)}, -sw);
         else if (aPart > 4.5 && aPart < 5.5) transformed = swingX(swingX(transformed, ${KNEE_H.toFixed(4)}, -kneeL), ${HIP.toFixed(4)}, sw);
         else if (aPart > 5.5 && aPart < 6.5) transformed = swingX(swingX(transformed, ${KNEE_H.toFixed(4)}, -kneeR), ${HIP.toFixed(4)}, -sw);
@@ -280,6 +299,13 @@ function crowdMaterial(uTime, uHoli) {
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 
+/** where the hands of a figure in the standing offering pose are (figure-local y up, z forward) */
+export function offeringHands(t, phase) {
+  const sh = -1.15 + Math.sin(t * 1.3 + phase) * 0.3, a1 = -0.8;
+  const y1 = Math.cos(a1) * (0.405 * S - ELBOW_H) + ELBOW_H, z1 = Math.sin(a1) * (0.405 * S - ELBOW_H);
+  return { y: Math.cos(sh) * (y1 - SHOULDER) - Math.sin(sh) * z1 + SHOULDER, z: Math.sin(sh) * (y1 - SHOULDER) + Math.cos(sh) * z1 };
+}
+
 export class Pedestrians {
   constructor(scene, terrain) {
     this.scene = scene; this.terrain = terrain;
@@ -303,7 +329,10 @@ export class Pedestrians {
       if (len > 1) this.walks.push({ pts, cum, len, w: w.w, mid: pts[pts.length >> 1], next: [[], []] });
     }
     this.connect();
-    if (!this.squares) this.squares = SQUARES.map(([la, lo, r]) => { const c = geoToThree(la, lo); c.y = this.ground(c.x, c.z); return { c, r }; });
+    if (!this.legacySquares) {
+      this.legacySquares = true;
+      for (const [la, lo, r, ri = 0] of SQUARES) this.addSquare({ c: geoToThree(la, lo), u0: -r, u1: r, v0: -r, v1: r, ko: ri ? [[0, 0, ri]] : [] });
+    }
     if (!this.people.length) this.rebuild();
   }
 
@@ -330,6 +359,42 @@ export class Pedestrians {
     return 'modernMan';
   }
 
+  /** an open place where people stand about: a rectangle (u0..u1, v0..v1) about c turned by rot (three.js xz;
+   *  u along (cos rot, sin rot), v along (sin rot, -cos rot), i.e. Blender's frame), minus keep-out circles
+   *  ko [[u, v, r]] (a temple, a statue, shrines). Capacity follows the open area. */
+  addSquare(spec) {
+    const sq = { rot: 0, ko: [], ...spec, n: 0 };
+    sq.c = sq.c.clone(); sq.c.y = this.ground(sq.c.x, sq.c.z);
+    const area = (sq.u1 - sq.u0) * (sq.v1 - sq.v0) - sq.ko.reduce((a, [, , r]) => a + Math.PI * r * r, 0);
+    sq.cap = Math.max(4, Math.round(Math.max(area, 0.5) * LINGER_DENSITY));
+    sq.cr = Math.cos(sq.rot); sq.sr = Math.sin(sq.rot);
+    sq.r = Math.max(-sq.u0, sq.u1, -sq.v0, sq.v1);
+    (this.squares ||= []).push(sq);
+    return sq;
+  }
+
+  /** a random standing spot in a square, near `from` when given, reachable without crossing a keep-out */
+  inSquare(sq, from) {
+    const toL = (x, z) => { const dx = x - sq.c.x, dz = z - sq.c.z; return [dx * sq.cr + dz * sq.sr, dx * sq.sr - dz * sq.cr]; };
+    const f = from ? toL(from.x, from.z) : null;
+    let u = 0, v = 0;
+    for (let k = 0; k < 20; k++) {
+      if (f && k < 14) { u = f[0] + rnd(-1.0, 1.0); v = f[1] + rnd(-1.0, 1.0); }
+      else { u = rnd(sq.u0, sq.u1); v = rnd(sq.v0, sq.v1); }
+      if (u < sq.u0 || u > sq.u1 || v < sq.v0 || v > sq.v1) continue;
+      if (sq.ko.some(([a, b, r]) => Math.hypot(u - a, v - b) < r)) continue;
+      if (f && sq.ko.some(([a, b, r]) => {   // the straight walk there must not cut through a keep-out
+        const du = u - f[0], dv = v - f[1], L2 = du * du + dv * dv || 1;
+        const t = Math.max(0, Math.min(1, ((a - f[0]) * du + (b - f[1]) * dv) / L2));
+        return Math.hypot(f[0] + du * t - a, f[1] + dv * t - b) < r;
+      })) continue;
+      break;
+    }
+    const p = new THREE.Vector3(sq.c.x + u * sq.cr + v * sq.sr, 0, sq.c.z + u * sq.sr - v * sq.cr);
+    p.y = this.ground(p.x, p.z);
+    return p;
+  }
+
   /** choose a walk, preferring ones near the focus point */
   pickWalk(near, radius) {
     let cands = this.walks;
@@ -347,14 +412,20 @@ export class Pedestrians {
     const linger = Math.random() < 0.3;
     per.linger = linger;
     if (linger) {
-      const sqs = near ? this.squares.filter((s) => s.c.distanceTo(near) < 120) : this.squares;
-      const pool = sqs.length ? sqs : this.squares;
-      const sq = pool[(Math.random() * pool.length) | 0];
-      per.sq = sq;
-      per.pos = sq.c.clone().add(new THREE.Vector3(rnd(-sq.r, sq.r), 0, rnd(-sq.r, sq.r)));
-      per.pos.y = this.ground(per.pos.x, per.pos.z);
-      per.goal = per.pos.clone(); per.wait = Math.random() * 6;
-    } else {
+      // squares near the view that still have room, weighted by their open area
+      const sqs = (near ? this.squares.filter((s) => s.c.distanceTo(near) < 120) : this.squares).filter((s) => s.n < s.cap);
+      let r = Math.random() * sqs.reduce((a, s) => a + s.cap - s.n, 0), sq = null;
+      for (const s of sqs) { r -= s.cap - s.n; if (r <= 0) { sq = s; break; } }
+      if (!sq) per.linger = false;
+      else {
+        if (per.sq) per.sq.n--;
+        per.sq = sq; sq.n++;
+        per.pos = this.inSquare(sq);
+        per.goal = per.pos.clone(); per.wait = Math.random() * 6;
+      }
+    }
+    if (!per.linger) {
+      if (per.sq) { per.sq.n--; per.sq = null; }
       const w = this.pickWalk(near, 110);
       per.w = w; per.s = Math.random() * w.len; per.dir = Math.random() < 0.5 ? 1 : -1; per.pause = 0;
     }
@@ -367,6 +438,7 @@ export class Pedestrians {
     this.meshes.clear();
     const n = this.max;
     this.people = [];
+    if (this.squares) for (const s of this.squares) s.n = 0;
     const byType = new Map();
     for (let i = 0; i < n; i++) {
       const per = { phase: Math.random() * 10, speed: rnd(0.07, 0.12), gait: 0, off: rnd(-0.22, 0.22) };
@@ -460,8 +532,7 @@ export class Pedestrians {
         if (dist < 0.04) {
           moving = false; per.wait -= dt;
           if (per.wait <= 0) {
-            per.goal.copy(per.sq.c).add(new THREE.Vector3(rnd(-per.sq.r, per.sq.r), 0, rnd(-per.sq.r, per.sq.r)));
-            per.goal.y = this.ground(per.goal.x, per.goal.z);
+            per.goal.copy(this.inSquare(per.sq, per.pos));
             per.wait = 3 + Math.random() * 9;
           }
         } else {
