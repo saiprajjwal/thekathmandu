@@ -26,6 +26,7 @@ ap.add_argument("--blender")
 ap.add_argument("--roads")
 ap.add_argument("--mask")
 ap.add_argument("--tiles")
+ap.add_argument("--prefer-osm", action="store_true", help="OSM footprints everywhere; Blender houses only fill gaps")
 ap.add_argument("--osm-roads", nargs="*", default=[])
 A = ap.parse_args()
 
@@ -129,6 +130,19 @@ def near_heritage(x, y):
     return (int(math.floor(x)), int(math.floor(y))) in heritage
 
 
+# old towns (Blender units, radius): mostly Newar brick houses and unplastered brick, few painted ones
+OLD_TOWNS = [(14, 12, 26), (156, -283, 18), (1005, -298, 30), (650, -260, 10)]
+
+
+def old_town(x, y):
+    return any((x - cx) ** 2 + (y - cy) ** 2 < r * r for cx, cy, r in OLD_TOWNS)
+
+
+def oldtown_style(k):
+    r = (k >> 11) % 100
+    return 1 if r < 55 else 2 if r < 85 else 0
+
+
 dropped_b = 0
 
 
@@ -141,6 +155,7 @@ if A.blender:
         elif wall == "Fill_Facade5": style = 2
         else: style = 0
         if style != 1 and near_heritage(cx, cy) and (k >> 5) % 100 < 55: style = 1     # old city round the squares
+        elif style != 1 and old_town(cx, cy): style = oldtown_style(k)
         houses.append([cx, cy, w, d, ang, h, style, k % 12, k, zb])
 print('blender houses on landmarks dropped', dropped_b)
 nb = len(houses)
@@ -162,7 +177,7 @@ for f in A.osm:
         if len(P) < 3: continue
         c, w, d, ang = rect(P)
         if w * d < 0.012 or w > 32 or d > 32: dropped["size"] += 1; continue
-        if in_tiles(c[0], c[1]): dropped["covered"] += 1; continue
+        if not A.prefer_osm and in_tiles(c[0], c[1]): dropped["covered"] += 1; continue
         if masked(c[0], c[1]): dropped["mask"] += 1; continue
         k = hsh(el["id"])
         lv = None
@@ -178,8 +193,25 @@ for f in A.osm:
             r = (k >> 8) % 100
             style = 0 if r < 66 else 2 if r < 92 else 1
             if style != 1 and near_heritage(c[0], c[1]) and (k >> 5) % 100 < 55: style = 1
+            elif style != 1 and old_town(c[0], c[1]): style = oldtown_style(k)
         houses.append([c[0], c[1], w, d, ang, lv * FLOOR, style, k % 12, k, None])
 print("osm houses", len(houses) - nb, dropped)
+if A.prefer_osm:
+    # the OSM map is denser and newer than the Blender scene's houses: keep a Blender house only where no OSM
+    # house stands
+    og = {}
+    for hh in houses[nb:]:
+        og.setdefault((int(math.floor(hh[0] / 0.5)), int(math.floor(hh[1] / 0.5))), []).append(hh)
+    def near_osm(x, y, w, d):
+        gx, gy = int(math.floor(x / 0.5)), int(math.floor(y / 0.5)); r = max(0.3, min(w, d) / 2)
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                for o in og.get((gx + i, gy + j), ()):
+                    if math.hypot(o[0] - x, o[1] - y) < r + min(o[2], o[3]) / 2: return True
+        return False
+    kept = [hh for hh in houses[:nb] if not near_osm(hh[0], hh[1], hh[2], hh[3])]
+    print("blender houses kept to fill gaps", len(kept), "of", nb)
+    houses = kept + houses[nb:]; nb = len(kept)
 
 # ---------------------------------------------------------------- overlaps
 # a house whose centre falls inside a bigger house is a duplicate (OSM parts, tile seams); drop it. The rest are
