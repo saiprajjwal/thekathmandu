@@ -40,7 +40,7 @@ for e in elements:
     L = sum(math.dist(P[i], P[i + 1]) for i in range(len(P) - 1))
     if L < 2:
         continue
-    t = e["tags"]
+    t = e.get("tags", {})
     name = t.get("name:en") or t.get("name")
     if hw in VEHICLE:
         roads.append({"w": VEHICLE[hw], "oneway": t.get("oneway") == "yes", "name": name, "len": round(L, 1), "pts": P})

@@ -10,7 +10,7 @@
   {
    "id": "kathmandu-core",
    "name": "Kathmandu Core",
-   "subtitle": "Basantapur \u00b7 New Road \u00b7 Asan \u00b7 Indra Chowk",
+   "subtitle": "Basantapur · New Road · Asan · Indra Chowk",
    "bbox": [
     27.694,
     85.3,
@@ -23,7 +23,7 @@
   {
    "id": "thamel",
    "name": "Thamel",
-   "subtitle": "Thamel \u00b7 Narayanhiti \u00b7 Lazimpat edge",
+   "subtitle": "Thamel · Narayanhiti · Lazimpat edge",
    "bbox": [
     27.712,
     85.3,
@@ -49,7 +49,7 @@
   {
    "id": "patan",
    "name": "Patan",
-   "subtitle": "Lalitpur \u00b7 Patan Durbar Square",
+   "subtitle": "Lalitpur · Patan Durbar Square",
    "bbox": [
     27.66,
     85.312,
@@ -62,7 +62,7 @@
   {
    "id": "pashupatinath",
    "name": "Pashupatinath",
-   "subtitle": "Bagmati ghats \u00b7 Gaushala",
+   "subtitle": "Bagmati ghats · Gaushala",
    "bbox": [
     27.7,
     85.338,
@@ -88,7 +88,7 @@
   {
    "id": "bhaktapur",
    "name": "Bhaktapur",
-   "subtitle": "Durbar Square \u00b7 Taumadhi \u00b7 Nyatapola",
+   "subtitle": "Durbar Square · Taumadhi · Nyatapola",
    "bbox": [
     27.664,
     85.418,
@@ -103,10 +103,10 @@
    "name": "Budhanilkantha",
    "subtitle": "Sleeping Vishnu",
    "bbox": [
-    27.758,
-    85.356,
-    27.772,
-    85.374
+    27.771,
+    85.353,
+    27.785,
+    85.371
    ],
    "grid": 1,
    "status": "exported"
@@ -114,7 +114,7 @@
   {
    "id": "gokarna",
    "name": "Gokarna",
-   "subtitle": "Gokarna Mahadev \u00b7 Bagmati",
+   "subtitle": "Gokarna Mahadev · Bagmati",
    "bbox": [
     27.732,
     85.382,

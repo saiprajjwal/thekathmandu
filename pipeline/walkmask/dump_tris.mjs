@@ -15,7 +15,7 @@ const mul = (m, p) => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p
 for (const node of doc.getRoot().listNodes()) {
   const mesh = node.getMesh(); if (!mesh) continue;
   const cat = CAT[node.getName().split('_')[0]] ?? 2;
-  if (cat === 3) continue;
+  // ground (roads, plazas, relief) is kept: it gives the walking surface the walls are measured from
   const M = node.getWorldMatrix();
   for (const prim of mesh.listPrimitives()) {
     // the generic fill houses are dropped at runtime (the house layer stands there instead)

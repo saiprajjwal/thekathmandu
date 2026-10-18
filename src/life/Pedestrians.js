@@ -23,8 +23,9 @@ const HAIR = [0.04, 0.035, 0.03];
 const SQUARES = [
   [27.70430, 85.30640, 5.5], [27.70350, 85.30700, 4.5], [27.70600, 85.30960, 2.5], [27.70728, 85.31228, 2.5],
   [27.70060, 85.31180, 3.5], [27.70610, 85.31520, 3.0], [27.67345, 85.32504, 4.0], [27.67208, 85.42813, 4.0],
-  [27.67141, 85.42937, 3.0], [27.72139, 85.36204, 5.5], [27.71494, 85.29039, 3.5],
+  [27.67141, 85.42937, 3.0], [27.721493, 85.362068, 4.4, 4.0], [27.714929, 85.290396, 3.4, 1.4],
   [27.71003, 85.34921, 0.7],   // Pashupatinath's Shivalaya terrace (its courts come with the zone's relief data)
+  [27.778174, 85.362348, 1.6, 0.9],   // round the tank of Budhanilkantha
 ];
 // lingering people per square unit of open ground (keeps any one place from filling with the whole crowd)
 const LINGER_DENSITY = 3.2;
