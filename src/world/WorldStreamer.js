@@ -61,7 +61,7 @@ export class WorldStreamer {
         try { z.reliefData = await loadJSON(z.relief); this.terrain.addPatch(z.id, z.reliefData); } catch (e) { console.warn('relief', e); }
       }
       prepareZoneMaterials(z.root);
-      if ((z.bytes || 0) < 1e6) {
+      if (z.anchor && (z.bytes || 0) < 1e6) {
         // small rural zones: only clear the city layer around the temple compound itself
         const box = new THREE.Box3();
         z.root.updateMatrixWorld(true);

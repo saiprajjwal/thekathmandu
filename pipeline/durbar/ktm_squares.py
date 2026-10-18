@@ -226,7 +226,13 @@ place('Nyatapola', [1011.90, -301.69, 2.233, 1.808], GT, fit=2.6, extra=('Nyatap
 place('Bhairavnath', [1012.70, -304.61, 1.411, 1.22], GT, fit=1.45)
 place('BKT_VatsalaDurga', [1007.02, -294.47, 0.61, 0.51], GB, fit=0.8)
 place('BKT_PashupatiTemple', [1004.32, -297.55, 1.3, 1.3], GB, fit=1.3)
-place('BKT_GoldenGate', [1003.55, -293.32, 1.4, 0.4], GB, mode='keep')
+g = bpy.data.objects.get('BKT_GoldenGate')     # gilded doorway set into the palace's south front, a third of the wall high
+if g and g.dimensions.z > 1.0:
+    bb = [g.matrix_world @ Vector(c) for c in g.bound_box]
+    c0 = Vector(((min(v.x for v in bb) + max(v.x for v in bb)) / 2, (min(v.y for v in bb) + max(v.y for v in bb)) / 2, min(v.z for v in bb)))
+    gz = ground_at(1003.64, -294.5)
+    g.matrix_world = (Matrix.Translation((1003.64, -294.5, gz)) @ Matrix.Rotation(math.radians(-5), 4, 'Z')
+                      @ Matrix.Diagonal((0.55, 0.35, 0.42, 1)) @ Matrix.Translation(-c0) @ g.matrix_world)
 new_pagoda('BKT_Fasidega', [1008.08, -292.45, 1.818, 1.801], GB, 6, 1, step_h=0.13, pinn='plaster', wallm=M('Knit_Plaster'))
 new_pagoda('BKT_ChyasinMandap', [1004.82, -295.36, 0.651, 0.652], GB, 1, 2, step_h=0.1, open_ground=True)
 clone('Patan_KrishnaMandir', 'BKT_SiddhiLaxmi', [1006.32, -295.27, 0.6, 0.6], GB, 0.65)

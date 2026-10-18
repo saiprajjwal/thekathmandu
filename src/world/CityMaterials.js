@@ -197,8 +197,29 @@ const injectWet = (sh) => {
 };
 
 /** Roads, plazas, ground: darken and turn glossy (with puddles) when wet. */
+// old towns (three.js x, z, radius): their streets are brick and stone paving, not asphalt
+const OLD_STREETS = /* glsl */`
+  {
+    vec3 ot[4] = vec3[4](vec3(5.0, -2.0, 11.0), vec3(156.0, 284.0, 12.0), vec3(1005.0, 298.0, 20.0), vec3(38.0, -24.0, 14.0));
+    float k = 0.0;
+    for (int i = 0; i < 4; i++) k = max(k, 1.0 - smoothstep(ot[i].z * 0.8, ot[i].z, distance(vWPos.xz, ot[i].xy)));
+    if (k > 0.0) {
+      vec2 q = vWPos.xz * vec2(30.0, 60.0); q.x += floor(q.y) * 0.5;
+      vec2 f = fract(q); float joint = max(step(f.x, 0.07), step(f.y, 0.12));
+      vec3 brick = vec3(0.56, 0.33, 0.25) * (0.85 + 0.25 * h21(floor(q)));
+      brick = mix(brick, vec3(0.45, 0.4, 0.36), joint);
+      brick = mix(brick, vec3(0.5, 0.36, 0.3), clamp(fwidth(q.x) * 0.5, 0.0, 1.0));
+      diffuseColor.rgb = mix(diffuseColor.rgb, brick, k);
+    }
+  }
+`;
+
 export function patchGround(mat) {
-  patch(mat, 'ground', (sh) => { header(sh); injectWet(sh); });
+  const road = /Asphalt|Street|Road/.test(mat.name || '');
+  patch(mat, road ? 'ground-road' : 'ground', (sh) => {
+    header(sh); injectWet(sh);
+    if (road) sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + OLD_STREETS);
+  });
 }
 
 /** Building walls: dark glass windows by day, randomly lit warm windows at night.
