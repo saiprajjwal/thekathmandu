@@ -185,6 +185,17 @@ const TYPES = {
     head(L, { hair: 'none' });
     return L;
   },
+  sadhu: () => { // saffron lungi and shawl, bare chest painted with ash and tilak, matted hair piled up, long beard
+    const L = []; legs(L, { color: [1, 1, 1], tint: 1, bareShin: true, shoe: [0.42, 0.3, 0.22] });
+    torso(L, [0.62, 0.45, 0.36], 0, { shirt: false });
+    L.push(part(skirt(0.088, 0.14, 0.05, 0.6), { color: [1, 1, 1], tint: 1 }));
+    drape(L, [1, 1, 1], 1, 1, 0.14);
+    arms(L, { bare: true });
+    head(L, { hair: 'bun', beard: true });
+    L.push(part(ball(0.03, 0.97, 0, -0.03, 1.2, 1.1, 1.2), { color: [0.12, 0.09, 0.07] }));            // jata piled on top
+    L.push(part(box(0.03, 0.006, 0.004, 0.925, 0, 0.065), { color: [0.95, 0.95, 0.9] }));              // tripundra on the forehead
+    return L;
+  },
   porter: () => { // everyday clothes, doko basket on the back held by a namlo strap across the forehead
     const L = []; legs(L, { color: hex('#3b3a36'), bareShin: true, shoe: hex('#4a3a2a') });
     torso(L, [1, 1, 1], 1);
@@ -206,7 +217,7 @@ const GARMENT = {
   kurta: ['#e57373', '#4fc3f7', '#ffd54f', '#81c784', '#ba68c8', '#f06292', '#ffb74d', '#4db6ac', '#90a4ae'],
   modernMan: ['#ffffff', '#1e1e1e', '#3f51b5', '#8d6e63', '#607d8b', '#c62828', '#2e7d32', '#f5f5f5', '#455a64'],
   modernWoman: ['#ffffff', '#f8bbd0', '#1e1e1e', '#ffcc80', '#90caf9', '#a5d6a7', '#ce93d8', '#ef5350'],
-  monk: ['#7a1d22'], porter: ['#6d4c41', '#455a64', '#8d6e63', '#33691e'],
+  monk: ['#7a1d22'], sadhu: ['#ff8f00', '#f57c00', '#ffa000', '#e65100'], porter: ['#6d4c41', '#455a64', '#8d6e63', '#33691e'],
 };
 
 function crowdMaterial(uTime, uHoli) {
@@ -224,11 +235,22 @@ function crowdMaterial(uTime, uHoli) {
         vColor.rgb = mix(vColor.rgb, vColor.rgb * aGarment, aTint);
         vColor.rgb = mix(vColor.rgb, aSkin, aSkinM);`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
+        if (aGait < -0.5) {
+          // seated cross-legged: thighs forward along the ground, shins folded under them, hands in the lap
+          if (aPart > 0.5 && aPart < 2.5) transformed = swingX(transformed, ${HIP.toFixed(4)}, -1.5);
+          else if (aPart > 4.5 && aPart < 6.5) transformed = swingX(swingX(transformed, ${KNEE_H.toFixed(4)}, 2.9), ${HIP.toFixed(4)}, -1.5);
+          else if (aPart > 2.5 && aPart < 4.5) transformed = swingX(transformed, ${SHOULDER.toFixed(4)}, -0.35);
+          else if (aPart > 6.5) transformed = swingX(swingX(transformed, ${ELBOW_H.toFixed(4)}, -1.25), ${SHOULDER.toFixed(4)}, -0.35);
+          else if (transformed.y < ${HIP.toFixed(4)}) transformed.y = ${HIP.toFixed(4)} - (${HIP.toFixed(4)} - transformed.y) * 0.12;   // skirt folds onto the ground
+          transformed.y -= ${(0.43 * 0.215).toFixed(4)};
+          transformed.y += sin(uTime * 0.7 + aPhase) * 0.0006;
+        }
         float cyc = uTime * aRate + aPhase;
-        float sw = sin(cyc) * 0.48 * aGait;
+        float gait = max(aGait, 0.0);
+        float sw = sin(cyc) * 0.48 * gait;
         // knees bend while the leg swings forward; elbows stay softly bent
-        float kneeL = (max(0.0, sin(cyc + 1.3)) * 0.85) * aGait, kneeR = (max(0.0, sin(cyc + 1.3 + 3.14159)) * 0.85) * aGait;
-        if (aPart > 0.5 && aPart < 1.5) transformed = swingX(transformed, ${HIP.toFixed(4)}, sw);
+        float kneeL = (max(0.0, sin(cyc + 1.3)) * 0.85) * gait, kneeR = (max(0.0, sin(cyc + 1.3 + 3.14159)) * 0.85) * gait;
+        if (aGait < -0.5) {} else if (aPart > 0.5 && aPart < 1.5) transformed = swingX(transformed, ${HIP.toFixed(4)}, sw);
         else if (aPart > 1.5 && aPart < 2.5) transformed = swingX(transformed, ${HIP.toFixed(4)}, -sw);
         else if (aPart > 4.5 && aPart < 5.5) transformed = swingX(swingX(transformed, ${KNEE_H.toFixed(4)}, -kneeL), ${HIP.toFixed(4)}, sw);
         else if (aPart > 5.5 && aPart < 6.5) transformed = swingX(swingX(transformed, ${KNEE_H.toFixed(4)}, -kneeR), ${HIP.toFixed(4)}, -sw);
@@ -236,8 +258,8 @@ function crowdMaterial(uTime, uHoli) {
         else if (aPart > 3.5 && aPart < 4.5) transformed = swingX(transformed, ${SHOULDER.toFixed(4)}, sw * 0.75);
         else if (aPart > 6.5 && aPart < 7.5) transformed = swingX(swingX(transformed, ${ELBOW_H.toFixed(4)}, 0.3 + max(0.0, -sw) * 0.5), ${SHOULDER.toFixed(4)}, -sw * 0.75);
         else if (aPart > 7.5) transformed = swingX(swingX(transformed, ${ELBOW_H.toFixed(4)}, 0.3 + max(0.0, sw) * 0.5), ${SHOULDER.toFixed(4)}, sw * 0.75);
-        transformed.y += (abs(cos(cyc)) - 0.6) * 0.004 * aGait;
-        transformed.x += sin(cyc) * 0.0012 * aGait;   // slight sway from foot to foot
+        transformed.y += (abs(cos(cyc)) - 0.6) * 0.004 * gait;
+        transformed.x += sin(cyc) * 0.0012 * gait;   // slight sway from foot to foot
         vHoliPos = position; vHoliSeed = aPhase;`);
     // Holi: people get splashed with coloured powder (abir) when the festival is on
     sh.fragmentShader = sh.fragmentShader

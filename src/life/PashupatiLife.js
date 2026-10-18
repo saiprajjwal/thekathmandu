@@ -199,11 +199,11 @@ export class PashupatiLife {
       const p = across.clone().addScaledVector(along, rnd(-1.6, 1.6)).addScaledVector(east, rnd(-0.6, 0.15)); p.y = this.h(p.x, p.z);
       crowd.push(p); faces.push(Math.atan2(east.x, east.z));
     }
-    this.audience = new THREE.InstancedMesh(seatedGeo(), new THREE.MeshStandardMaterial({ roughness: 0.9 }), crowd.length);
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
-    const cols = ['#c62828', '#f9a825', '#e65100', '#1565c0', '#2e7d32', '#ad1457', '#f5f5f5', '#6d4c41'];
-    crowd.forEach((p, i) => { q.setFromAxisAngle(up, faces[i] + rnd(-0.3, 0.3)); m.compose(p, q, one); this.audience.setMatrixAt(i, m); this.audience.setColorAt(i, c.set(cols[i % cols.length])); });
-    this.audience.visible = false; this.group.add(this.audience);
+    // the same Nepali crowd as everywhere else, seated cross-legged
+    const MIXA = ['sari', 'sari', 'kurta', 'haku', 'daura', 'newarMan', 'modernWoman', 'modernMan', 'sari', 'kurta'];
+    this.audienceGrp = this.pedestrians.makeGroup(crowd.map((p, i) => ({ pos: p.clone().setY(p.y + 0.005), yaw: faces[i] + rnd(-0.3, 0.3), gait: -1, type: MIXA[(Math.random() * MIXA.length) | 0] })));
+    this.audienceGrp.commit(); this.audienceGrp.setVisible(false);
+    this.audience = { visible: false };
   }
 
   // ---------------------------------------------------------------- sadhus and pilgrims
@@ -212,17 +212,17 @@ export class PashupatiLife {
     // sadhus: saffron robes, sitting along the Shivalaya terrace
     const sad = [];
     for (let i = 0; i < 8; i++) { const s = this.shiv[(i * 2) % this.shiv.length]; const p = s.clone().addScaledVector(toRiver, -0.22).addScaledVector(along, 0.16); p.y = this.h(p.x, p.z); sad.push(p); }
-    const sadhus = new THREE.InstancedMesh(seatedGeo(), new THREE.MeshStandardMaterial({ roughness: 0.85 }), sad.length);
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
-    sad.forEach((p, i) => { q.setFromAxisAngle(up, Math.random() * 6); m.compose(p, q, one); sadhus.setMatrixAt(i, m); sadhus.setColorAt(i, c.set(i % 3 ? '#ff7a00' : '#ffb000')); });
-    this.group.add(sadhus);
+    this.sadhuGrp = this.pedestrians.makeGroup(sad.map((p) => ({ pos: p, yaw: Math.atan2(-toRiver.x, -toRiver.z) + rnd(-0.6, 0.6), gait: -1, type: 'sadhu' })));
+    this.sadhuGrp.commit();
     // pilgrims queueing at the west gate (the line shuffles forward)
     const out = this.gate.clone().sub(this.temple).setY(0).normalize();
     this.queueDir = out; this.queueN = 46;
-    this.queue = new THREE.InstancedMesh(personGeo(), new THREE.MeshStandardMaterial({ roughness: 0.9 }), this.queueN);
-    const cols = ['#c62828', '#d81b60', '#f9a825', '#ffffff', '#1565c0', '#2e7d32', '#6a1b9a', '#ff7043'];
-    for (let i = 0; i < this.queueN; i++) this.queue.setColorAt(i, c.set(cols[(Math.random() * cols.length) | 0]));
-    this.queue.frustumCulled = false; this.group.add(this.queue);
+    // the queue runs back from the gate along the approach lane (or straight out if the lane is unknown)
+    const lane = (this.approach?.west || []).map(([x, y]) => B(x, y, 0)).reverse();
+    this.queuePath = lane.length > 1 ? [this.gate.clone(), ...lane] : [this.gate.clone(), this.gate.clone().addScaledVector(out, 8)];
+    this.queueCum = [0]; for (let i = 1; i < this.queuePath.length; i++) this.queueCum.push(this.queueCum[i - 1] + this.queuePath[i].distanceTo(this.queuePath[i - 1]));
+    const QM = ['sari', 'sari', 'kurta', 'daura', 'haku', 'newarMan', 'modernWoman', 'modernMan', 'sadhu'];
+    this.queueGrp = this.pedestrians.makeGroup(Array.from({ length: this.queueN }, () => ({ pos: this.gate.clone(), yaw: 0, gait: 0.15, type: QM[(Math.random() * QM.length) | 0] })));
     // incense smoke at the four doors of the temple
     const N = 4 * 30, pos = new Float32Array(N * 3), seed = new Float32Array(N);
     for (let i = 0; i < N; i++) {
@@ -318,7 +318,8 @@ export class PashupatiLife {
     const d = focus.distanceTo(this.temple);
     if (this.stallCount === undefined && (this.stallTry = (this.stallTry || 0) - dt) <= 0) { this.stallTry = 3; this.buildStalls(); }
     this.group.visible = d < 90;
-    if (!this.group.visible) return;
+    this.sadhuGrp?.setVisible(this.group.visible);
+    if (!this.group.visible) { this.audienceGrp?.setVisible(false); this.queueGrp?.setVisible(false); return; }
 
     // pyres: each burns for a while, then another is lit
     this.burnT = (this.burnT || 0) - dt;
@@ -331,6 +332,7 @@ export class PashupatiLife {
     this.aarati += (on - this.aarati) * Math.min(1, dt * 0.6);
     this.uAarati.value = this.aarati;
     this.audience.visible = this.aarati > 0.1;
+    this.audienceGrp?.setVisible(this.group.visible && this.audience.visible);
     const fp = this.lampFlames.geometry.attributes.position, wp = new THREE.Vector3();
     this.priests.forEach((pr, i) => {
       const a = t * 1.3 + pr.ph;
@@ -348,17 +350,20 @@ export class PashupatiLife {
     // temple bells now and then whenever near
     if (this.audio?.ctx && this.audio.enabled && d < 25) { this.bellT -= dt; if (this.bellT <= 0) { this.bellT = rnd(2, 7); this.audio.bell?.(this.audio.ctx.currentTime); } }
 
-    // pilgrims' queue shuffling towards the gate
-    {
-      const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
-      const side = new THREE.Vector3(-this.queueDir.z, 0, this.queueDir.x), shuffle = (t * 0.04) % 0.12;
-      for (let i = 0; i < this.queueN; i++) {
-        const s = 0.35 + i * 0.12 - shuffle;
-        p.copy(this.gate).addScaledVector(this.queueDir, s).addScaledVector(side, Math.sin(i * 1.7) * 0.025);
-        p.y = this.h(p.x, p.z) + Math.abs(Math.sin(t * 4 + i)) * 0.004;
-        q.setFromAxisAngle(up, Math.atan2(this.queueDir.z, -this.queueDir.x) - Math.PI / 2); m.compose(p, q, one); this.queue.setMatrixAt(i, m);
-      }
-      this.queue.instanceMatrix.needsUpdate = true;
+    // pilgrims' queue shuffling towards the gate, along the lane, keeping to its north side
+    if (this.queueGrp) {
+      const P = this.queuePath, C = this.queueCum, shuffle = (t * 0.04) % 0.12, p = new THREE.Vector3(), d = new THREE.Vector3();
+      this.queueGrp.items.forEach((it, i) => {
+        const s = Math.min(0.35 + i * 0.12 - shuffle, C[C.length - 1] - 0.01);
+        let k = 1; while (k < C.length - 1 && C[k] < s) k++;
+        const f = (s - C[k - 1]) / Math.max(1e-4, C[k] - C[k - 1]);
+        p.lerpVectors(P[k - 1], P[k], f); d.subVectors(P[k - 1], P[k]).setY(0).normalize();
+        p.addScaledVector(new THREE.Vector3(-d.z, 0, d.x), 0.08 + Math.sin(i * 1.7) * 0.02);
+        p.y = this.h(p.x, p.z) + 0.01;
+        this.queueGrp.set(it, p, Math.atan2(d.x, d.z));
+      });
+      this.queueGrp.commit();
+      this.queueGrp.setVisible(this.group.visible);
     }
     // monkeys scamper between spots, pause, scratch
     {
