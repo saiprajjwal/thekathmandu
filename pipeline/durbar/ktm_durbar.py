@@ -164,7 +164,7 @@ def court(spec):
     H = floors * F + 0.12
     newar = style == 'newar'
     mats = [M('Knit_PalaceWhite' if not newar else 'Knit_NewarBrick'), M('Knit_DarkWood'), M('Glass_Window'),
-            M('Knit_Roof') if newar else M('Knit_PalaceShade'), M('Knit_RedWood') if newar else M('Knit_PalaceWhite')]
+            M('Knit_TempleRoof') if newar else M('Knit_PalaceShade'), M('Knit_RedWood') if newar else M('Knit_PalaceWhite')]
     bm = bmesh.new()
     rings = [(spec['outer'], 1)] + [(list(reversed(r)), -1) for r in spec['inner']]
     tops, bots = [], []
