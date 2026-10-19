@@ -227,14 +227,42 @@ export class SitesLife {
     return { id: 'budhanilkantha', c, lamps: this.lamps(pts) };
   }
 
+  // Gokarna: devotees standing about the courtyard among the stone gods, lamps round the temple at night
+  buildGokarna(d) {
+    const c = B(...d.landmark); c.y = this.h(c.x, c.z);
+    const rot = -d.angle;
+    const ko = [[0, 0, 1.05], ...d.statues.map(([x, y]) => { const q = B(x, y), dx = q.x - c.x, dz = q.z - c.z; return [dx * Math.cos(rot) + dz * Math.sin(rot), dx * Math.sin(rot) - dz * Math.cos(rot), 0.14]; })];
+    this.pedestrians.addSquare({ c, rot, u0: -2.1, u1: 2.1, v0: -0.7, v1: 2.6, ko });
+    return { id: 'gokarna', c, lamps: this.lamps(this.ring(c, 0.95, 0.07)) };
+  }
+
+  // Dakshinkali: the twin queue of devotees from the north gate to the shrine, shuffling forward; lamps; bells
+  buildDakshinkali(d) {
+    const c = B(...d.shrine); c.y = this.h(c.x, c.z);
+    const a = -d.angle, u = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), v = new THREE.Vector3(Math.sin(a), 0, -Math.cos(a));
+    const C = B(...d.court);
+    const gate = C.clone().addScaledVector(u, 0.7).addScaledVector(v, 0.85), end = c.clone().addScaledVector(v, 0.44);
+    const items = [];
+    for (const s of [-0.09, 0.09]) {
+      for (let k = 0; k < 9; k++) {
+        const p = gate.clone().lerp(end, k / 8).addScaledVector(u, s); p.y = this.h(p.x, p.z) + 0.01;
+        items.push({ pos: p, yaw: Math.atan2(end.x - gate.x, end.z - gate.z), gait: 0.08, type: ['sari', 'sari', 'kurta', 'haku', 'daura', 'modernWoman', 'modernMan'][(Math.random() * 7) | 0] });
+      }
+    }
+    const grp = this.pedestrians.makeGroup(items); grp.commit();
+    this.pedestrians.addSquare({ c: C, rot: a, u0: -1.1, u1: 1.1, v0: -0.75, v1: 0.75, ko: [[0.15, 0, 0.5], [-0.85, 0.45, 0.25], [-0.85, -0.5, 0.2]] });
+    return { id: 'dakshinkali', c, queue: grp, lamps: this.lamps(this.ring(c, 0.42, 0.05)) };
+  }
+
   update(dt, t, focus) {
     if (!this.data) return;
-    for (const [id, fn, key] of [['swayambhu', 'buildSwayambhu', 'swayambhu'], ['boudha', 'buildBoudha', 'boudha'], ['budhanilkantha', 'buildBudhanilkantha', 'budhanilkantha']]) {
+    for (const [id, fn, key] of [['swayambhu', 'buildSwayambhu', 'swayambhu'], ['boudha', 'buildBoudha', 'boudha'], ['budhanilkantha', 'buildBudhanilkantha', 'budhanilkantha'], ['gokarna', 'buildGokarna', 'gokarna'], ['dakshinkali', 'buildDakshinkali', 'dakshinkali']]) {
       if (!this.sites.some((s) => s.id === id) && this.loaded(id) && this.M.masks.some((m) => m.zone === id) && this.data[key]) this.sites.push(this[fn](this.data[key]));
     }
     for (const s of this.sites) {
       const near = s.c.distanceTo(focus) < 60;
       for (const o of [s.monkeys?.mesh, s.pigeons?.mesh, s.lamps]) if (o) o.visible = near;
+      s.queue?.setVisible(near);
       if (s.strings) s.strings.visible = s.c.distanceTo(focus) < 260;   // the lit stupa is seen from across the city
       if (!near) continue;
       if (s.monkeys) this.stepMonkeys(s.monkeys, dt);

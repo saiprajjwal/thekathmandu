@@ -317,14 +317,14 @@ export function patchFlag(mat) {
  *  for zones that are not streamed yet). */
 export function patchTerrain(mat, urban) {
   mat.color.set(0xffffff);
-  const holes = { uHole: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uHoleCount: { value: 0 } };
+  const holes = { uHole: { value: [0, 1, 2, 3, 4, 5, 6, 7].map(() => new THREE.Vector4()) }, uHoleCount: { value: 0 } };
   patch(mat, 'terrain', (sh) => {
     sh.uniforms.uUrban = { value: urban };
     sh.uniforms.uHole = holes.uHole; sh.uniforms.uHoleCount = holes.uHoleCount;
-    header(sh, `uniform vec4 uUrban[${urban.length}];\nuniform vec4 uHole[4]; uniform int uHoleCount;\n`);
+    header(sh, `uniform vec4 uUrban[${urban.length}];\nuniform vec4 uHole[8]; uniform int uHoleCount;\n`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', /* glsl */`
       #include <color_fragment>
-      for (int i = 0; i < 4; i++) { if (i >= uHoleCount) break; vec4 r = uHole[i];
+      for (int i = 0; i < 8; i++) { if (i >= uHoleCount) break; vec4 r = uHole[i];
         if (vWPos.x > r.x && vWPos.x < r.z && vWPos.z > r.y && vWPos.z < r.w) discard; }
       {
         float h = vWPos.y;
