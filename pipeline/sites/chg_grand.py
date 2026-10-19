@@ -36,10 +36,10 @@ coll = coll_of('KTM_Changu', 'KTM_Temples3'); L['C2'] = 'KTM_Changu'
 def tag(o):
     for q in [o] + list(o.children_recursive): q['chg_grand'] = 1
     return o
-for c in (coll, bpy.data.collections['KTM_CityGround']):
-    for o in list(c.objects):
-        if o.parent is None and o.get('chg_grand'):
-            for q in list(o.children_recursive) + [o]: bpy.data.objects.remove(q)
+_dead = [q.name for c in (coll, bpy.data.collections['KTM_CityGround']) for q in c.objects if q.get('chg_grand')]
+for nm in _dead:
+    q = bpy.data.objects.get(nm)
+    if q: bpy.data.objects.remove(q)
 _done = Builder.done
 Builder.done = lambda self, smooth_shade=False: tag(_done(self, smooth_shade))
 
@@ -146,6 +146,7 @@ e = L['pagoda']('CHG_Temple', (T.x, T.y, ZC), A, 3, 0.1, 1.42, 0.08,
 for o in e.children_recursive:
     if '_St' in o.name and o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(GOLD)
     if '_Roof' in o.name and o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(ROOF)
+    if '_Step' in o.name and o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(M('Knit_NewarBrick'))   # brick plinth
 e.scale = (1.0, 1.0, SZ); tag(e)
 B = Builder('CHG_TempleOrn', coll)
 zd = ZC + 0.3 * SZ
