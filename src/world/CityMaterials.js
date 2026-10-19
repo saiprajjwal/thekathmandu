@@ -200,9 +200,11 @@ const injectWet = (sh) => {
 // old towns (three.js x, z, radius): their streets are brick and stone paving, not asphalt
 const OLD_STREETS = /* glsl */`
   {
-    vec3 ot[4] = vec3[4](vec3(5.0, -2.0, 11.0), vec3(156.0, 284.0, 12.0), vec3(1005.0, 298.0, 20.0), vec3(38.0, -24.0, 14.0));
+    // old towns (three.js x, z, radius): Kathmandu, Patan, Bhaktapur (Durbar Sq./Taumadhi and Dattatreya), Thimi, Kirtipur
+    vec3 ot[9] = vec3[9](vec3(5.0, -2.0, 11.0), vec3(156.0, 284.0, 12.0), vec3(1005.0, 298.0, 20.0), vec3(38.0, -24.0, 14.0),
+      vec3(1045.0, 288.0, 22.0), vec3(1068.0, 281.0, 12.0), vec3(652.0, 256.0, 14.0), vec3(655.0, 226.0, 16.0), vec3(-240.0, 238.0, 22.0));
     float k = 0.0;
-    for (int i = 0; i < 4; i++) k = max(k, 1.0 - smoothstep(ot[i].z * 0.8, ot[i].z, distance(vWPos.xz, ot[i].xy)));
+    for (int i = 0; i < 9; i++) k = max(k, 1.0 - smoothstep(ot[i].z * 0.8, ot[i].z, distance(vWPos.xz, ot[i].xy)));
     if (k > 0.0) {
       vec2 q = vWPos.xz * vec2(30.0, 60.0); q.x += floor(q.y) * 0.5;
       vec2 f = fract(q); float joint = max(step(f.x, 0.07), step(f.y, 0.12));

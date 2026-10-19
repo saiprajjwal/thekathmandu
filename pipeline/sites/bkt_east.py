@@ -72,7 +72,7 @@ z0 = ground_at(*DT)
 B = Builder('BKT_TachupalSquare', coll)
 t_ = bmesh.new()                                              # the brick paving of the square, the Dattatreya court beyond
 poly = [TACH[0], Vector((1061.85, -281.0)), Vector((1061.9, -283.0)), TACH[1], TACH[2], TACH[3], TACH[4], TACH[5]]
-vs = [t_.verts.new((p.x, p.y, ground_at(p.x, p.y) + 0.015)) for p in poly]
+vs = [t_.verts.new((p.x, p.y, ground_at(p.x, p.y) + 0.07)) for p in poly]   # above the road meshes and the web terrain
 try:
     t_.faces.new(vs); bmesh.ops.triangulate(t_, faces=t_.faces[:])
 except Exception as ex: LOG.append(('paving', str(ex)))
@@ -180,7 +180,7 @@ B.done()
 # ================================================================ Pottery Square (Talako Tole)
 PS = Vector((998.4, -315.75)); zq = ground_at(*PS)
 B = Builder('BKT_PotterySquare', coll)
-B.box(2.6, 2.1, 0.02, v3(PS + Vector((0.2, 0.0)), zq + 0.012), mat('BKT_PotteryGround', (0.46, 0.38, 0.3), rough=1.0), rz=0.1)
+B.box(2.6, 2.1, 0.02, v3(PS + Vector((0.2, 0.0)), zq + 0.045), mat('BKT_PotteryGround', (0.46, 0.38, 0.3), rough=1.0), rz=0.1)
 jg = PS + Vector((0.95, 0.55))                                # Jeth Ganesh
 B.box(0.46, 0.46, 0.1, v3(jg, zq + 0.05), STONE, rz=0.1); B.box(0.34, 0.34, 0.3, v3(jg, zq + 0.25), BRICK, rz=0.1)
 B.box(0.18, 0.02, 0.2, v3(jg - Vector((0.0, 0.172)), zq + 0.2), GOLD, rz=0.1)
@@ -199,7 +199,7 @@ for r in range(9):                                             # the square cove
     for k in range(16):
         q = PS + Vector((-0.9 + k * 0.12 + random.uniform(-0.01, 0.01), -0.75 + r * 0.13))
         if (q - jg).length < 0.38 or (q - vs_).length < 0.3 or abs(q.y - PS.y) < 0.12 or random.random() < 0.12: continue
-        pot(q, zq + 0.02, (r + k // 4) % 4, random.choice((CLAY, CLAY, CLAYW, CLAYD)))
+        pot(q, zq + 0.055, (r + k // 4) % 4, random.choice((CLAY, CLAY, CLAYW, CLAYD)))
 for kc in (PS + Vector((-1.25, -0.55)), PS + Vector((1.25, -0.6))):   # kilns of straw and ash
     B.sphere(0.24, v3(kc, zq), ASH, sub=2, scale=(1.4, 1.0, 0.55), rz=0.3)
     B.sphere(0.22, v3(kc, zq + 0.02), STRAW, sub=2, scale=(1.35, 0.95, 0.45), rz=0.6)
