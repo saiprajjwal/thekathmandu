@@ -268,7 +268,7 @@ def stairway(pts, width=0.36, stalls=True, end_z=None):
             for s in (-1, 1):
                 if random.random() < 0.25: continue
                 c = q + nn * (width / 2 + 0.17) * s; zc = max(gz(c), z)
-                if (c - C).length < max(CU, CV) + 0.3: continue
+                if (c - C).length < max(CU, CV) + 0.3 or stream_d(c)[0] < 0.9: continue
                 rz_ = ang + (0 if s > 0 else math.pi)
                 Bk.box(0.26, 0.18, 0.1, v3(c, zc + 0.05), DARKW, rz=ang)
                 Bk.sphere(0.08, v3(c, zc + 0.11), random.choice(GOODS), sub=1, scale=(1.4, 0.9, 0.45), rz=ang)
@@ -288,7 +288,7 @@ for o in list(bpy.data.objects):
         if x0 < c.x < x1 and y0 < c.y < y1: retire(o)
 Bt = Builder('DAK_Forest', coll)
 n = 0; tries = 0
-while n < 900 and tries < 30000:
+while n < 1800 and tries < 40000:
     tries += 1
     q = Vector((random.uniform(x0 + 1, x1 - 1), random.uniform(y0 + 1, y1 - 1)))
     if stream_d(q)[0] < 0.7 or any(a0 - 0.15 < q.x < a1 + 0.15 and b0 - 0.15 < q.y < b1 + 0.15 for a0, b0, a1, b1 in OCC): continue

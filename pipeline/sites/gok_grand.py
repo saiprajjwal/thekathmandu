@@ -88,7 +88,7 @@ e = L['pagoda']('GOK_Temple', (T.x, T.y, Z0), A, 3, 0.07, 1.62, 0.1,
 L['gild'](e)
 for o in e.children_recursive:
     if '_St' in o.name and o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(GOLD)
-    if o.name.startswith('GOK_Temple_Roof2') and o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(GOLD)   # gilded top roof
+    if o.name.startswith(('GOK_Temple_Roof0', 'GOK_Temple_Roof1')) and o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(ROOF)   # tiled lower roofs, the top one stays gilded
 e.scale = (SXY, SXY, SZ); tag(e)
 B = Builder('GOK_TempleOrn', coll)
 z0 = Z0 + 0.21 * SZ
