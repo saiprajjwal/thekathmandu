@@ -87,6 +87,11 @@ def Zat(x, y):
 def gz(p): return Zat(p.x, p.y)
 LOG.append(('relief', nx, ny, 'top', round(max(max(r) for r in Z), 2)))
 FOREST = M('Knit_Forest'); CITYG = M('Knit_CityGround'); GRASS = M('Knit_Grass'); PAVE = M('Knit_DurbarPave')
+TOWN = set()   # paved town ground only where the houses stand; fields and grass beyond
+for P_ in BLDS:
+    c_ = centre(P_) if len(P_) > 2 else P_[0]
+    for di in (-1, 0, 1):
+        for dj in (-1, 0, 1): TOWN.add((int(math.floor(c_.x)) + di, int(math.floor(c_.y)) + dj))
 bm = bmesh.new(); vid = {}
 def VV(i, j):
     if (i, j) not in vid: vid[(i, j)] = bm.verts.new((x0 + i * S, y0 + j * S, Z[j][i]))
@@ -95,7 +100,8 @@ for j in range(ny - 1):
     for i in range(nx - 1):
         f = bm.faces.new((VV(i, j), VV(i + 1, j), VV(i + 1, j + 1), VV(i, j + 1)))
         sl = max(abs(Z[j][i] - Z[j + 1][i + 1]), abs(Z[j][i + 1] - Z[j + 1][i])) / (S * 1.414)
-        f.material_index = 0 if sl > 0.32 else 1
+        cx_, cy_ = int(math.floor(x0 + (i + 0.5) * S)), int(math.floor(y0 + (j + 0.5) * S))
+        f.material_index = 0 if sl > 0.32 or (cx_, cy_) not in TOWN else 1
 me = bpy.data.meshes.new('KIR_Ground'); bm.to_mesh(me); bm.free()
 for m_ in (GRASS, CITYG): me.materials.append(m_)
 for pz in me.polygons: pz.use_smooth = True
