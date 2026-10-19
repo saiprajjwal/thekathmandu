@@ -268,6 +268,33 @@
     "https://en.wikipedia.org/wiki/Dakshinkali_Temple"
    ],
    "verified": false
+  },
+  {
+   "id": "changunarayan",
+   "name": "Changu Narayan",
+   "local_name": "चाँगुनारायण",
+   "subtitle": "The oldest temple of the valley",
+   "lat": 27.71635,
+   "lon": 85.4279,
+   "coord_confidence": "osm",
+   "zone": "changunarayan",
+   "camera": {
+    "distance": 22,
+    "elevation": 30,
+    "azimuth": 240
+   },
+   "summary": "A hilltop temple of Vishnu above the Manohara river, north of Bhaktapur, one of the oldest Hindu temples in Nepal and part of the Kathmandu Valley World Heritage Site.",
+   "facts": [
+    "A two-tiered pagoda on a wide plinth, its four doors each guarded by a pair of lions, sarabhas, griffins or elephants; the main door is gilded.",
+    "The stone pillar of the Licchavi king Manadeva, dated 464 AD, is among the oldest inscriptions in Nepal.",
+    "Garuda kneels before the west door; pillars carry the discus, conch and lotus of Vishnu.",
+    "The temple was destroyed in the 2015 earthquake and rebuilt over five years."
+   ],
+   "image": null,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Changu_Narayan_Temple"
+   ],
+   "verified": false
   }
  ]
 }

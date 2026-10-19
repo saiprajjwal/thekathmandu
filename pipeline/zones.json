@@ -136,6 +136,19 @@
    ],
    "grid": 1,
    "status": "exported"
+  },
+  {
+   "id": "changunarayan",
+   "name": "Changu Narayan",
+   "subtitle": "Hilltop temple of Vishnu",
+   "bbox": [
+    27.71,
+    85.421,
+    27.722,
+    85.435
+   ],
+   "grid": 1,
+   "status": "exported"
   }
  ],
  "categories": {
