@@ -32,6 +32,7 @@ import { StaticPeople } from './life/StaticPeople.js';
 import { setupTouchControls } from './ui/Joystick.js';
 import { RoadLOD } from './world/RoadLOD.js';
 import { Holi } from './festivals/Holi.js';
+import { SindoorJatra } from './festivals/SindoorJatra.js';
 import { Shivaratri } from './festivals/Shivaratri.js';
 import { PashupatiLife } from './life/PashupatiLife.js';
 import { SitesLife } from './life/SitesLife.js';
@@ -100,6 +101,7 @@ async function boot() {
   const staticPeople = new StaticPeople({ pedestrians, terrain });
   loadJSON('data/static-people.json').then((d) => staticPeople.init(d)).catch((e) => console.warn('static people', e));
   const holi = new Holi({ scene, terrain, pedestrians, streamer, audio });
+  const sindoor = new SindoorJatra({ scene, terrain, pedestrians, streamer, audio, rig });
   const pashupati = new PashupatiLife({ scene, terrain, streamer, pedestrians, audio });
   const sitesLife = new SitesLife({ scene, terrain, streamer, pedestrians });
   const shivaratri = new Shivaratri({ scene, terrain, pedestrians, pashupati, rig, audio });
@@ -134,7 +136,7 @@ async function boot() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
     composer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
     bloom.enabled = p.bloom; ao.enabled = !!p.ao;
-    env.setQuality(p); streamer.setQuality(p); cityLod.setQuality(p); roadLod.setQuality(p); traffic.setQuality(p); pedestrians.setQuality(p); pigeons.setQuality(p); clouds.setQuality(p); weather.setQuality(p); dashain.setQuality(p); tihar.setQuality(p); indra.setQuality(p); holi.setQuality(p);
+    env.setQuality(p); streamer.setQuality(p); cityLod.setQuality(p); roadLod.setQuality(p); traffic.setQuality(p); pedestrians.setQuality(p); pigeons.setQuality(p); clouds.setQuality(p); weather.setQuality(p); dashain.setQuality(p); tihar.setQuality(p); indra.setQuality(p); holi.setQuality(p); sindoor.setQuality(p);
   };
   store.on('quality', applyQuality);
 
@@ -183,6 +185,7 @@ async function boot() {
   experiences.register('rain', { enable: (p) => weather.enable(p), disable: () => weather.disable() });
   for (const name of ['kites', 'pings', 'marketCrowds']) experiences.register(name, { enable: () => dashain.enable(), disable: () => dashain.disable() });
   for (const name of ['holiCrowds', 'colourPowder', 'colourGround']) experiences.register(name, { enable: () => holi.enable(), disable: () => holi.disable() });
+  for (const name of ['khats', 'sindoorPowder', 'sindoorCrowds']) experiences.register(name, { enable: () => sindoor.enable(), disable: () => sindoor.disable() });
   for (const name of ['sadhuCamps', 'dhuniFires', 'shivaratriCrowds', 'shivaratriLights']) experiences.register(name, { enable: () => shivaratri.enable(), disable: () => shivaratri.disable() });
   for (const name of ['festivalCrowds', 'yosinPole', 'chariots', 'lakhey', 'musicians', 'festivalLights']) experiences.register(name, { enable: () => indra.enable(), disable: () => indra.disable() });
   for (const name of ['diyas', 'houseLights', 'rangoli', 'marigolds', 'bazaars', 'fireworks']) experiences.register(name, { enable: () => tihar.enable(), disable: () => tihar.disable() });
@@ -264,7 +267,7 @@ async function boot() {
     weather.update(dt, focus, altitude, e.night);
     // festival / life layers must never stop the render loop
     for (const [name, fn] of [['dashain', () => dashain.update(dt, elapsed, focus)], ['indra', () => indra.update(dt, elapsed, focus)],
-      ['pashupati', () => pashupati.update(dt, elapsed, focus, store.get('time'))], ['shivaratri', () => shivaratri.update(dt, elapsed, focus)], ['sites', () => sitesLife.update(dt, elapsed, focus)], ['tihar', () => tihar.update(dt, elapsed, focus)], ['holi', () => holi.update(dt, elapsed, focus)]]) {
+      ['pashupati', () => pashupati.update(dt, elapsed, focus, store.get('time'))], ['shivaratri', () => shivaratri.update(dt, elapsed, focus)], ['sites', () => sitesLife.update(dt, elapsed, focus)], ['tihar', () => tihar.update(dt, elapsed, focus)], ['holi', () => holi.update(dt, elapsed, focus)], ['sindoor', () => sindoor.update(dt, elapsed, focus)]]) {
       try { fn(); } catch (err) { if (!loop.warned?.[name]) { (loop.warned ||= {})[name] = 1; console.error(name, err); } }
     }
     const wl = weather.level;
@@ -295,7 +298,7 @@ async function boot() {
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
-    lights.resize(); tihar.resize(); indra.resize(); pashupati.resize(); holi.resize(); shivaratri.resize(); sitesLife.resize();
+    lights.resize(); tihar.resize(); indra.resize(); pashupati.resize(); holi.resize(); sindoor.resize(); shivaratri.resize(); sitesLife.resize();
   });
 
   if (qp.has('stats')) {
@@ -307,7 +310,7 @@ async function boot() {
     store.on('frame', tick);
     setInterval(() => { const i = renderer.info; el.textContent = `${frames} fps · ${i.render.calls} calls · ${(i.render.triangles / 1e3).toFixed(0)}k tris · ${store.get('quality')}`; frames = 0; }, 1000);
   }
-  app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather; app.dashain = dashain; app.tihar = tihar; app.indra = indra; app.pashupati = pashupati; app.holi = holi; app.shivaratri = shivaratri; app.sitesLife = sitesLife; app.staticPeople = staticPeople;
+  app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather; app.dashain = dashain; app.tihar = tihar; app.indra = indra; app.pashupati = pashupati; app.holi = holi; app.sindoor = sindoor; app.shivaratri = shivaratri; app.sitesLife = sitesLife; app.staticPeople = staticPeople;
   window.__ek = app; app.THREE_V = THREE.Vector3; app.cityLod = cityLod; // handy for debugging in the console
 }
 

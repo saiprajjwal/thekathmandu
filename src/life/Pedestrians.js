@@ -236,10 +236,10 @@ const GARMENT = {
   monk: ['#7a1d22'], priest: ['#f2b233', '#f0c75e', '#e9a92a'], sadhu: ['#ff8f00', '#f57c00', '#ffa000', '#e65100'], porter: ['#6d4c41', '#455a64', '#8d6e63', '#33691e'],
 };
 
-function crowdMaterial(uTime, uHoli) {
+function crowdMaterial(uTime, uHoli, uSindoor) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uTime = uTime; sh.uniforms.uHoli = uHoli;
+    sh.uniforms.uTime = uTime; sh.uniforms.uHoli = uHoli; sh.uniforms.uSindoor = uSindoor;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         uniform float uTime;
@@ -285,13 +285,14 @@ function crowdMaterial(uTime, uHoli) {
     // Holi: people get splashed with coloured powder (abir) when the festival is on
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform float uHoli; varying vec3 vHoliPos; varying float vHoliSeed;
+        uniform float uHoli; uniform float uSindoor; varying vec3 vHoliPos; varying float vHoliSeed;
         float hh(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         if (uHoli > 0.001) {
           vec3 q = floor(vHoliPos * 70.0 + vHoliSeed * 13.0);
           float n = hh(q), k = hh(q + 7.1);
           vec3 c = k < 0.2 ? vec3(1.0, 0.1, 0.55) : k < 0.4 ? vec3(0.1, 0.85, 0.25) : k < 0.6 ? vec3(1.0, 0.85, 0.05) : k < 0.8 ? vec3(0.2, 0.45, 1.0) : vec3(0.65, 0.2, 0.95);
+          c = mix(c, k < 0.6 ? vec3(0.88, 0.06, 0.04) : k < 0.85 ? vec3(0.95, 0.22, 0.06) : vec3(0.75, 0.03, 0.08), uSindoor);   // sindoor: vermilion only
           float cover = 0.35 + 0.4 * hh(vec3(vHoliSeed * 91.0));
           diffuseColor.rgb = mix(diffuseColor.rgb, c, step(1.0 - cover, n) * uHoli * 0.9);
         }`);
@@ -312,8 +313,8 @@ export class Pedestrians {
   constructor(scene, terrain) {
     this.scene = scene; this.terrain = terrain;
     this.walks = []; this.people = []; this.meshes = new Map(); this.max = 600; this.density = 1;
-    this.uTime = { value: 0 }; this.uHoli = { value: 0 };
-    this.mat = crowdMaterial(this.uTime, this.uHoli);
+    this.uTime = { value: 0 }; this.uHoli = { value: 0 }; this.uSindoor = { value: 0 };
+    this.mat = crowdMaterial(this.uTime, this.uHoli, this.uSindoor);
     this.geos = Object.fromEntries(Object.entries(TYPES).map(([k, f]) => [k, mergeGeometries(f())]));
     this.m = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.p = new THREE.Vector3(); this.d = new THREE.Vector3();
     this.up = new THREE.Vector3(0, 1, 0); this.one = new THREE.Vector3(1, 1, 1);
@@ -382,8 +383,18 @@ export class Pedestrians {
     return sq;
   }
 
+  /** festival layers add plain { c, r } squares: give them the rectangle form addSquare makes */
+  prepSquare(sq) {
+    if (sq.cr !== undefined) return sq;
+    const r = sq.r || 1;
+    Object.assign(sq, { rot: 0, ko: sq.ko || [], u0: -r, u1: r, v0: -r, v1: r, cr: 1, sr: 0, n: sq.n || 0 });
+    sq.cap = Math.max(4, Math.round(4 * r * r * LINGER_DENSITY));
+    return sq;
+  }
+
   /** a random standing spot in a square, near `from` when given, reachable without crossing a keep-out */
   inSquare(sq, from) {
+    this.prepSquare(sq);
     const toL = (x, z) => { const dx = x - sq.c.x, dz = z - sq.c.z; return [dx * sq.cr + dz * sq.sr, dx * sq.sr - dz * sq.cr]; };
     const f = from ? toL(from.x, from.z) : null;
     let u = 0, v = 0, ok = false;
@@ -427,7 +438,7 @@ export class Pedestrians {
     per.linger = linger;
     if (linger) {
       // squares near the view that still have room, weighted by their open area
-      const sqs = (near ? this.squares.filter((s) => s.c.distanceTo(near) < 120) : this.squares).filter((s) => s.n < s.cap);
+      const sqs = (near ? this.squares.filter((s) => s.c.distanceTo(near) < 120) : this.squares).map((s) => this.prepSquare(s)).filter((s) => s.n < s.cap);
       let r = Math.random() * sqs.reduce((a, s) => a + s.cap - s.n, 0), sq = null;
       for (const s of sqs) { r -= s.cap - s.n; if (r <= 0) { sq = s; break; } }
       if (!sq) per.linger = false;

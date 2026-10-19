@@ -323,6 +323,33 @@
     "https://en.wikipedia.org/wiki/Kirtipur"
    ],
    "verified": false
+  },
+  {
+   "id": "thimi",
+   "name": "Madhyapur Thimi",
+   "local_name": "मध्यपुर थिमि",
+   "subtitle": "Balkumari and the town of potters",
+   "lat": 27.67592,
+   "lon": 85.38532,
+   "coord_confidence": "osm",
+   "zone": "thimi",
+   "camera": {
+    "distance": 16,
+    "elevation": 32,
+    "azimuth": 225
+   },
+   "summary": "An old Newar town between Kathmandu and Bhaktapur, known for its potters and for the Sindoor Jatra at the Nepali New Year, when the deities of Thimi are carried to the Balkumari temple in a cloud of red vermilion.",
+   "facts": [
+    "Balkumari, the three-tiered temple of the town's mother goddess, stands in a brick-paved square beside its pond; a column before it carries a peacock, Kumari's mount.",
+    "Potters dry rows of pots, jars and water pitchers in the courts and lanes, and fire them in kilns of straw and ash.",
+    "At Sindoor Jatra (Bisket) about 32 palanquins of the deities of Thimi are carried to Balkumari, and the crowd throws red vermilion."
+   ],
+   "image": null,
+   "sources": [
+    "https://www.bhaktapur.com/discover/balkumari-temple-of-thimi/",
+    "https://en.wikipedia.org/wiki/Madhyapur_Thimi"
+   ],
+   "verified": false
   }
  ]
 }

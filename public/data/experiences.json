@@ -185,6 +185,32 @@
    ]
   },
   {
+   "id": "sindoor-jatra",
+   "layer": "festival",
+   "label": "Sindoor Jatra",
+   "icon": "✺",
+   "status": "live",
+   "description": "The Nepali New Year at Madhyapur Thimi: the khats (palanquins) of the deities of Thimi carried, swung and spun round the Balkumari temple by teams of young men, handfuls of sindoor (vermilion) thrown over them until the square, the crowd and the paving are red, and dhime drums.",
+   "focus": [
+    "thimi"
+   ],
+   "params": {
+    "time": 0.42
+   },
+   "activates": [
+    "khats",
+    "sindoorPowder",
+    "sindoorCrowds"
+   ],
+   "research": [
+    "https://www.bhaktapur.com/discover/balkumari-temple-of-thimi/",
+    "https://en.wikipedia.org/wiki/Sindoor_Jatra"
+   ],
+   "audio": [
+    "crowd"
+   ]
+  },
+  {
    "id": "shivaratri",
    "layer": "festival",
    "label": "Maha Shivaratri",
