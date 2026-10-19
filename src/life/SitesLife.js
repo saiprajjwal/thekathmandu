@@ -254,9 +254,17 @@ export class SitesLife {
     return { id: 'dakshinkali', c, queue: grp, lamps: this.lamps(this.ring(c, 0.42, 0.05)) };
   }
 
+  // Changu Narayan: people about the court, pigeons, lamps round the temple at night
+  buildChangu(d) {
+    const c = B(...d.landmark); c.y = this.h(c.x, c.z);
+    const rot = -d.angle, [u0, u1, v0, v1] = d.court;
+    this.pedestrians.addSquare({ c, rot, u0: u0 + 0.15, u1: u1 - 0.15, v0: v0 + 0.15, v1: v1 - 0.15, ko: [[0, 0, 0.95], [-1.15, 0, 0.25], [-1.25, 0.55, 0.12], [-1.25, -0.55, 0.12], [-0.95, -0.75, 0.32], [1.0, 1.25, 0.35], [1.05, -1.0, 0.28]] });
+    return { id: 'changunarayan', c, pigeons: this.pigeons(c, 1.0, 1.4, 40), lamps: this.lamps(this.ring(c, 0.9, 0.07)) };
+  }
+
   update(dt, t, focus) {
     if (!this.data) return;
-    for (const [id, fn, key] of [['swayambhu', 'buildSwayambhu', 'swayambhu'], ['boudha', 'buildBoudha', 'boudha'], ['budhanilkantha', 'buildBudhanilkantha', 'budhanilkantha'], ['gokarna', 'buildGokarna', 'gokarna'], ['dakshinkali', 'buildDakshinkali', 'dakshinkali']]) {
+    for (const [id, fn, key] of [['swayambhu', 'buildSwayambhu', 'swayambhu'], ['boudha', 'buildBoudha', 'boudha'], ['budhanilkantha', 'buildBudhanilkantha', 'budhanilkantha'], ['gokarna', 'buildGokarna', 'gokarna'], ['dakshinkali', 'buildDakshinkali', 'dakshinkali'], ['changunarayan', 'buildChangu', 'changunarayan']]) {
       if (!this.sites.some((s) => s.id === id) && this.loaded(id) && this.M.masks.some((m) => m.zone === id) && this.data[key]) this.sites.push(this[fn](this.data[key]));
     }
     for (const s of this.sites) {

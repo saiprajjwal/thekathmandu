@@ -205,6 +205,26 @@
    "url": "assets/valley/dakshinkali.glb",
    "bytes": 2012416,
    "relief": "data/relief-dakshinkali.json"
+  },
+  {
+   "id": "changunarayan",
+   "name": "Changu Narayan",
+   "subtitle": "Hilltop temple of Vishnu",
+   "bbox_geo": [
+    27.71,
+    85.421,
+    27.722,
+    85.435
+   ],
+   "bbox_blender": [
+    943.14,
+    54.95,
+    1058.12,
+    165.85
+   ],
+   "url": "assets/valley/changunarayan.glb",
+   "bytes": 2022500,
+   "relief": "data/relief-changunarayan.json"
   }
  ]
 }
