@@ -1,49 +1,1041 @@
 {
-  "about": "Film mode shots (src/film/Film.js). Points are [x, y, h] in Blender units (1 unit = 12 m) or {r, a, h} round the place's centre c (a in degrees: 0 east, 90 north, -90 south); h is height above the ground. lens in mm (35 mm equivalent on the frame's short side), blur = depth of field strength (0 sharp, 0.3 gentle, 0.6 strong), time = time of day (0.27 sunrise gold, 0.42 late morning, 0.73 evening gold, 0.78 blue hour), timeTo = timelapse, exp = festival experience, settle = seconds of world time before rolling.",
-  "places": {
-    "boudhanath": {
-      "name": "Boudhanath",
-      "local": "बौद्धनाथ",
-      "tagline": "The great stupa · Kathmandu",
-      "c": [459.11, 161.16],
-      "shots": [
-        {
-          "id": "eyes", "title": "The eyes of the Buddha", "dur": 9, "time": 0.29, "blur": 0.35,
-          "keys": [
-            { "cam": { "r": 5.7, "a": -124, "h": 0.12 }, "look": { "r": 2.6, "a": -135, "h": 1.0 } },
-            { "cam": { "r": 5.3, "a": -131, "h": 1.3 }, "look": { "r": 1.6, "a": -135, "h": 2.1 } },
-            { "cam": { "r": 4.7, "a": -135, "h": 2.72 }, "look": { "r": 0, "a": 0, "h": 2.66 } }
-          ],
-          "lens": [28, 55]
-        },
-        {
-          "id": "kora", "title": "Walking the kora", "dur": 10, "time": 0.31, "blur": 0.55, "linear": true,
-          "orbit": { "r": [5.0, 5.0], "a": [-95, -150], "h": [0.15, 0.15], "look": { "r": 4.1, "da": -14, "h": 0.32 } },
-          "lens": 35
-        },
-        {
-          "id": "pigeons", "title": "Morning pigeons", "dur": 8, "time": 0.28, "blur": 0.3,
-          "keys": [
-            { "cam": { "r": 5.6, "a": -150, "h": 0.03 }, "look": { "r": 0, "a": 0, "h": 3.6 } },
-            { "cam": { "r": 5.3, "a": -158, "h": 0.22 }, "look": { "r": 0, "a": 0, "h": 3.2 } }
-          ],
-          "lens": 24
-        },
-        {
-          "id": "dusk", "title": "Butter lamps at dusk", "dur": 12, "time": 0.775, "blur": 0.2, "settle": 8,
-          "orbit": { "r": [7.6, 7.0], "a": [-175, -95], "h": [3.4, 4.2], "look": { "r": 0, "h": 2.3 } },
-          "lens": 35
-        },
-        {
-          "id": "crane", "title": "Up the prayer flags", "dur": 10, "time": 0.34, "blur": 0.15,
-          "keys": [
-            { "cam": { "r": 4.7, "a": -62, "h": 0.4 }, "look": { "r": 0, "a": 0, "h": 4.2 } },
-            { "cam": { "r": 5.2, "a": -52, "h": 3.2 }, "look": { "r": 0, "a": 0, "h": 3.6 } },
-            { "cam": { "r": 10.5, "a": -40, "h": 8.5 }, "look": { "r": 0, "a": 0, "h": 2.0 } }
-          ],
-          "lens": [20, 32]
-        }
-      ]
+ "about": "Film mode shots (src/film/Film.js). Points are [x, y, h] in Blender units (1 unit = 12 m) or {r, a, h} round the place's centre c (a in degrees: 0 east, 90 north, -90 south); h is height above the ground. lens in mm (35 mm equivalent on the frame's short side), blur = depth of field strength (0 sharp, 0.3 gentle, 0.6 strong), time = time of day (0.27 sunrise gold, 0.42 late morning, 0.73 evening gold, 0.78 blue hour), timeTo = timelapse, exp = festival experience, settle = seconds of world time before rolling.",
+ "places": {
+  "boudhanath": {
+   "name": "Boudhanath",
+   "local": "बौद्धनाथ",
+   "tagline": "The great stupa · Kathmandu",
+   "c": [
+    459.11,
+    161.16
+   ],
+   "shots": [
+    {
+     "id": "eyes",
+     "title": "The eyes of the Buddha",
+     "dur": 9,
+     "time": 0.29,
+     "blur": 0.35,
+     "keys": [
+      {
+       "cam": {
+        "r": 5.7,
+        "a": -104,
+        "h": 0.12
+       },
+       "look": {
+        "r": 2.6,
+        "a": -112,
+        "h": 1.0
+       }
+      },
+      {
+       "cam": {
+        "r": 5.3,
+        "a": -109,
+        "h": 1.3
+       },
+       "look": {
+        "r": 1.6,
+        "a": -112,
+        "h": 2.1
+       }
+      },
+      {
+       "cam": {
+        "r": 4.7,
+        "a": -112,
+        "h": 2.72
+       },
+       "look": {
+        "r": 0,
+        "a": 0,
+        "h": 2.66
+       }
+      }
+     ],
+     "lens": [
+      28,
+      55
+     ]
+    },
+    {
+     "id": "kora",
+     "title": "Walking the kora",
+     "dur": 10,
+     "time": 0.31,
+     "blur": 0.55,
+     "linear": true,
+     "orbit": {
+      "r": [
+       5.0,
+       5.0
+      ],
+      "a": [
+       -95,
+       -150
+      ],
+      "h": [
+       0.15,
+       0.15
+      ],
+      "look": {
+       "r": 4.1,
+       "da": -14,
+       "h": 0.32
+      }
+     },
+     "lens": 35
+    },
+    {
+     "id": "pigeons",
+     "title": "Morning pigeons",
+     "dur": 8,
+     "time": 0.28,
+     "blur": 0.3,
+     "keys": [
+      {
+       "cam": {
+        "r": 5.6,
+        "a": -150,
+        "h": 0.03
+       },
+       "look": {
+        "r": 0,
+        "a": 0,
+        "h": 3.6
+       }
+      },
+      {
+       "cam": {
+        "r": 5.3,
+        "a": -158,
+        "h": 0.22
+       },
+       "look": {
+        "r": 0,
+        "a": 0,
+        "h": 3.2
+       }
+      }
+     ],
+     "lens": 24
+    },
+    {
+     "id": "dusk",
+     "title": "Butter lamps at dusk",
+     "dur": 12,
+     "time": 0.775,
+     "blur": 0.2,
+     "settle": 8,
+     "orbit": {
+      "r": [
+       7.6,
+       7.0
+      ],
+      "a": [
+       -175,
+       -95
+      ],
+      "h": [
+       3.4,
+       4.2
+      ],
+      "look": {
+       "r": 0,
+       "h": 2.3
+      }
+     },
+     "lens": 35
+    },
+    {
+     "id": "crane",
+     "title": "Up the prayer flags",
+     "dur": 10,
+     "time": 0.34,
+     "blur": 0.15,
+     "keys": [
+      {
+       "cam": {
+        "r": 4.7,
+        "a": -62,
+        "h": 0.4
+       },
+       "look": {
+        "r": 0,
+        "a": 0,
+        "h": 4.2
+       }
+      },
+      {
+       "cam": {
+        "r": 5.2,
+        "a": -52,
+        "h": 3.2
+       },
+       "look": {
+        "r": 0,
+        "a": 0,
+        "h": 3.6
+       }
+      },
+      {
+       "cam": {
+        "r": 10.5,
+        "a": -40,
+        "h": 8.5
+       },
+       "look": {
+        "r": 0,
+        "a": 0,
+        "h": 2.0
+       }
+      }
+     ],
+     "lens": [
+      20,
+      32
+     ]
     }
+   ]
+  },
+  "swayambhunath": {
+   "name": "Swayambhunath",
+   "local": "स्वयम्भूनाथ",
+   "tagline": "The hilltop stupa · Kathmandu",
+   "c": [
+    -129.56,
+    100.5
+   ],
+   "shots": [
+    {
+     "id": "eyes",
+     "title": "Eyes over the valley",
+     "dur": 9,
+     "time": 0.29,
+     "blur": 0.35,
+     "keys": [
+      {
+       "cam": {
+        "r": 3.4,
+        "a": 8,
+        "z": 8.45
+       },
+       "look": {
+        "r": 0,
+        "z": 9.0
+       }
+      },
+      {
+       "cam": {
+        "r": 2.6,
+        "a": 3,
+        "z": 9.1
+       },
+       "look": {
+        "r": 0,
+        "z": 9.4
+       }
+      },
+      {
+       "cam": {
+        "r": 2.1,
+        "a": 0,
+        "z": 9.5
+       },
+       "look": {
+        "r": 0,
+        "z": 9.5
+       }
+      }
+     ],
+     "lens": [
+      30,
+      55
+     ]
+    },
+    {
+     "id": "stairs",
+     "title": "The eastern stairway",
+     "dur": 9,
+     "time": 0.3,
+     "blur": 0.25,
+     "keys": [
+      {
+       "cam": [
+        -112.0,
+        95.3,
+        0.15
+       ],
+       "look": [
+        -129.56,
+        100.5,
+        3.4
+       ]
+      },
+      {
+       "cam": [
+        -116.5,
+        96.0,
+        0.18
+       ],
+       "look": [
+        -129.56,
+        100.5,
+        2.6
+       ]
+      }
+     ],
+     "lens": 35
+    },
+    {
+     "id": "dusk",
+     "title": "Dusk over Kathmandu",
+     "dur": 12,
+     "time": 0.76,
+     "timeTo": 0.79,
+     "blur": 0.15,
+     "settle": 8,
+     "orbit": {
+      "r": [
+       6.2,
+       5.4
+      ],
+      "z": [
+       13.0,
+       12.4
+      ],
+      "a": [
+       215,
+       140
+      ],
+      "look": {
+       "r": 0,
+       "z": 9.4
+      }
+     },
+     "lens": 32
+    }
+   ]
+  },
+  "pashupatinath": {
+   "name": "Pashupatinath",
+   "local": "पशुपतिनाथ",
+   "tagline": "On the banks of the Bagmati",
+   "c": [
+    349.03,
+    59.24
+   ],
+   "shots": [
+    {
+     "id": "roofs",
+     "title": "The golden roofs",
+     "dur": 10,
+     "time": 0.3,
+     "blur": 0.3,
+     "orbit": {
+      "r": [
+       3.0,
+       2.7
+      ],
+      "h": [
+       2.4,
+       2.9
+      ],
+      "a": [
+       -40,
+       35
+      ],
+      "look": {
+       "r": 0,
+       "h": 2.2
+      }
+     },
+     "lens": 45
+    },
+    {
+     "id": "aarati",
+     "title": "Evening aarati",
+     "dur": 10,
+     "time": 0.775,
+     "blur": 0.4,
+     "settle": 10,
+     "keys": [
+      {
+       "cam": [
+        355.6,
+        53.6,
+        0.25
+       ],
+       "look": [
+        352.4,
+        56.6,
+        0.3
+       ]
+      },
+      {
+       "cam": [
+        355.4,
+        56.8,
+        0.3
+       ],
+       "look": [
+        352.0,
+        57.2,
+        0.4
+       ]
+      }
+     ],
+     "lens": 35
+    },
+    {
+     "id": "ghats",
+     "title": "The ghats",
+     "dur": 10,
+     "time": 0.72,
+     "blur": 0.2,
+     "keys": [
+      {
+       "cam": [
+        353.0,
+        47.5,
+        0.8
+       ],
+       "look": [
+        349.03,
+        59.24,
+        1.6
+       ]
+      },
+      {
+       "cam": [
+        353.4,
+        53.0,
+        0.6
+       ],
+       "look": [
+        349.03,
+        59.24,
+        1.8
+       ]
+      }
+     ],
+     "lens": 35
+    }
+   ]
+  },
+  "kathmandu-durbar": {
+   "name": "Kathmandu Durbar Square",
+   "local": "हनुमानढोका दरबार क्षेत्र",
+   "tagline": "Basantapur · Hanuman Dhoka",
+   "c": [
+    3.2,
+    2.18
+   ],
+   "shots": [
+    {
+     "id": "temples",
+     "title": "Temples of the old palace",
+     "dur": 12,
+     "time": 0.73,
+     "blur": 0.15,
+     "orbit": {
+      "r": [
+       7.5,
+       6.0
+      ],
+      "h": [
+       3.2,
+       2.2
+      ],
+      "a": [
+       -120,
+       -60
+      ],
+      "look": {
+       "r": 0,
+       "h": 0.7
+      }
+     },
+     "lens": 35
+    },
+    {
+     "id": "rise",
+     "title": "Over the rooftops",
+     "dur": 10,
+     "time": 0.3,
+     "blur": 0.1,
+     "keys": [
+      {
+       "cam": {
+        "r": 5.5,
+        "a": -110,
+        "h": 0.9
+       },
+       "look": {
+        "r": 0,
+        "h": 1.0
+       }
+      },
+      {
+       "cam": {
+        "r": 9,
+        "a": -100,
+        "h": 6
+       },
+       "look": {
+        "r": 0,
+        "h": 0.4
+       }
+      }
+     ],
+     "lens": [
+      28,
+      35
+     ]
+    }
+   ]
+  },
+  "patan-durbar": {
+   "name": "Patan Durbar Square",
+   "local": "पाटन दरबार क्षेत्र",
+   "tagline": "Lalitpur",
+   "c": [
+    154.99,
+    -282.84
+   ],
+   "shots": [
+    {
+     "id": "temples",
+     "title": "The city of fine arts",
+     "dur": 12,
+     "time": 0.72,
+     "blur": 0.15,
+     "orbit": {
+      "r": [
+       7.0,
+       5.8
+      ],
+      "h": [
+       3.0,
+       2.0
+      ],
+      "a": [
+       -100,
+       -40
+      ],
+      "look": {
+       "r": 0,
+       "h": 0.7
+      }
+     },
+     "lens": 35
+    },
+    {
+     "id": "rise",
+     "title": "Over Patan",
+     "dur": 10,
+     "time": 0.29,
+     "blur": 0.1,
+     "keys": [
+      {
+       "cam": {
+        "r": 5.0,
+        "a": -80,
+        "h": 0.9
+       },
+       "look": {
+        "r": 0,
+        "h": 1.0
+       }
+      },
+      {
+       "cam": {
+        "r": 9,
+        "a": -70,
+        "h": 6
+       },
+       "look": {
+        "r": 0,
+        "h": 0.4
+       }
+      }
+     ],
+     "lens": [
+      28,
+      35
+     ]
+    }
+   ]
+  },
+  "bhaktapur": {
+   "name": "Bhaktapur",
+   "local": "भक्तपुर",
+   "tagline": "Taumadhi · Durbar Square · Tachupal",
+   "c": [
+    1011.9,
+    -301.69
+   ],
+   "shots": [
+    {
+     "id": "nyatapola",
+     "title": "Up the Nyatapola stairs",
+     "dur": 10,
+     "time": 0.3,
+     "blur": 0.3,
+     "keys": [
+      {
+       "cam": {
+        "r": 3.0,
+        "a": 178,
+        "z": 2.12
+       },
+       "look": {
+        "r": 0,
+        "z": 3.5
+       }
+      },
+      {
+       "cam": {
+        "r": 2.1,
+        "a": 180,
+        "z": 2.7
+       },
+       "look": {
+        "r": 0,
+        "z": 4.1
+       }
+      }
+     ],
+     "lens": [
+      24,
+      30
+     ]
+    },
+    {
+     "id": "dattatreya",
+     "title": "Dattatreya Square",
+     "dur": 9,
+     "time": 0.72,
+     "blur": 0.4,
+     "keys": [
+      {
+       "cam": [
+        1058.3,
+        -282.05,
+        0.12
+       ],
+       "look": [
+        1061.32,
+        -282.03,
+        1.2
+       ]
+      },
+      {
+       "cam": [
+        1059.2,
+        -282.03,
+        0.45
+       ],
+       "look": [
+        1061.32,
+        -282.03,
+        1.4
+       ]
+      }
+     ],
+     "lens": 32
+    },
+    {
+     "id": "pottery",
+     "title": "Pottery Square",
+     "dur": 9,
+     "time": 0.33,
+     "blur": 0.6,
+     "keys": [
+      {
+       "cam": [
+        997.4,
+        -316.3,
+        0.08
+       ],
+       "look": [
+        997.9,
+        -315.5,
+        0.05
+       ]
+      },
+      {
+       "cam": [
+        999.4,
+        -316.3,
+        0.08
+       ],
+       "look": [
+        999.9,
+        -315.5,
+        0.05
+       ]
+      }
+     ],
+     "lens": 35,
+     "linear": true
+    },
+    {
+     "id": "dusk",
+     "title": "Taumadhi at dusk",
+     "dur": 12,
+     "time": 0.775,
+     "blur": 0.15,
+     "settle": 8,
+     "orbit": {
+      "r": [
+       5.5,
+       4.6
+      ],
+      "h": [
+       3.0,
+       2.4
+      ],
+      "a": [
+       170,
+       230
+      ],
+      "look": {
+       "r": 0,
+       "h": 1.6
+      }
+     },
+     "lens": 35
+    }
+   ]
+  },
+  "thimi": {
+   "name": "Madhyapur Thimi",
+   "local": "मध्यपुर थिमि",
+   "tagline": "Balkumari and the town of potters",
+   "c": [
+    650.12,
+    -260.02
+   ],
+   "shots": [
+    {
+     "id": "balkumari",
+     "title": "Balkumari",
+     "dur": 10,
+     "time": 0.3,
+     "blur": 0.3,
+     "orbit": {
+      "r": [
+       3.2,
+       2.8
+      ],
+      "h": [
+       0.3,
+       1.3
+      ],
+      "a": [
+       -150,
+       -90
+      ],
+      "look": {
+       "r": 0,
+       "h": 0.9
+      }
+     },
+     "lens": 35
+    },
+    {
+     "id": "sindoor",
+     "title": "Sindoor Jatra",
+     "dur": 12,
+     "time": 0.42,
+     "blur": 0.15,
+     "exp": "sindoor-jatra",
+     "settle": 10,
+     "orbit": {
+      "r": [
+       6.5,
+       5.5
+      ],
+      "h": [
+       2.4,
+       1.6
+      ],
+      "a": [
+       -120,
+       -60
+      ],
+      "look": {
+       "r": 0,
+       "h": 0.3
+      }
+     },
+     "lens": 32
+    }
+   ]
+  },
+  "changunarayan": {
+   "name": "Changu Narayan",
+   "local": "चाँगुनारायण",
+   "tagline": "The oldest temple of the valley",
+   "c": [
+    999.78,
+    113.6
+   ],
+   "shots": [
+    {
+     "id": "garuda",
+     "title": "Garuda keeps watch",
+     "dur": 9,
+     "time": 0.29,
+     "blur": 0.5,
+     "keys": [
+      {
+       "cam": {
+        "r": 2.5,
+        "a": 172,
+        "z": 23.8
+       },
+       "look": {
+        "r": 0,
+        "z": 24.6
+       }
+      },
+      {
+       "cam": {
+        "r": 1.95,
+        "a": 176,
+        "z": 23.95
+       },
+       "look": {
+        "r": 0,
+        "z": 24.7
+       }
+      }
+     ],
+     "lens": 50
+    },
+    {
+     "id": "hill",
+     "title": "On its hill",
+     "dur": 12,
+     "time": 0.72,
+     "blur": 0.1,
+     "orbit": {
+      "r": [
+       9,
+       7
+      ],
+      "z": [
+       28.5,
+       27
+      ],
+      "a": [
+       200,
+       260
+      ],
+      "look": {
+       "r": 0,
+       "z": 24.2
+      }
+     },
+     "lens": 35
+    }
+   ]
+  },
+  "budhanilkantha": {
+   "name": "Budhanilkantha",
+   "local": "बूढानीलकण्ठ",
+   "tagline": "The sleeping Vishnu",
+   "c": [
+    461.41,
+    684.98
+   ],
+   "shots": [
+    {
+     "id": "vishnu",
+     "title": "Vishnu on the cosmic serpent",
+     "dur": 10,
+     "time": 0.3,
+     "blur": 0.35,
+     "keys": [
+      {
+       "cam": {
+        "r": 1.9,
+        "a": -45,
+        "h": 0.5
+       },
+       "look": {
+        "r": 0,
+        "h": 0.05
+       }
+      },
+      {
+       "cam": {
+        "r": 1.3,
+        "a": -62,
+        "h": 0.35
+       },
+       "look": {
+        "r": 0,
+        "h": 0.03
+       }
+      }
+     ],
+     "lens": 35
+    }
+   ]
+  },
+  "gokarna": {
+   "name": "Gokarna Mahadev",
+   "local": "गोकर्णेश्वर महादेव",
+   "tagline": "Gokarna, on the Bagmati",
+   "c": [
+    670.81,
+    326.24
+   ],
+   "shots": [
+    {
+     "id": "temple",
+     "title": "Gokarneshwar",
+     "dur": 10,
+     "time": 0.3,
+     "blur": 0.3,
+     "orbit": {
+      "r": [
+       2.6,
+       2.3
+      ],
+      "h": [
+       0.25,
+       0.9
+      ],
+      "a": [
+       200,
+       260
+      ],
+      "look": {
+       "r": 0,
+       "h": 0.8
+      }
+     },
+     "lens": 35
+    }
+   ]
+  },
+  "dakshinkali": {
+   "name": "Dakshinkali",
+   "local": "दक्षिणकाली",
+   "tagline": "Near Pharping, southern valley",
+   "c": [
+    -350.15,
+    -914.57
+   ],
+   "shots": [
+    {
+     "id": "descent",
+     "title": "Down to the shrine",
+     "dur": 10,
+     "time": 0.33,
+     "blur": 0.25,
+     "keys": [
+      {
+       "cam": [
+        -346.9,
+        -909.4,
+        0.3
+       ],
+       "look": [
+        -350.15,
+        -914.57,
+        0.4
+       ]
+      },
+      {
+       "cam": [
+        -348.6,
+        -911.9,
+        0.25
+       ],
+       "look": [
+        -350.15,
+        -914.57,
+        0.3
+       ]
+      }
+     ],
+     "lens": 32
+    }
+   ]
+  },
+  "kirtipur": {
+   "name": "Kirtipur",
+   "local": "कीर्तिपुर",
+   "tagline": "The old Newar town on its hill",
+   "c": [
+    -243.36,
+    -227.79
+   ],
+   "shots": [
+    {
+     "id": "bagh",
+     "title": "Bagh Bhairab",
+     "dur": 10,
+     "time": 0.3,
+     "blur": 0.3,
+     "orbit": {
+      "r": [
+       3.0,
+       2.6
+      ],
+      "h": [
+       0.5,
+       1.1
+      ],
+      "a": [
+       60,
+       120
+      ],
+      "look": {
+       "r": 0,
+       "h": 0.9
+      }
+     },
+     "lens": 35
+    },
+    {
+     "id": "chilancho",
+     "title": "Chilancho at dusk",
+     "dur": 12,
+     "time": 0.75,
+     "timeTo": 0.78,
+     "blur": 0.15,
+     "c": [
+      -231.78,
+      -250.54
+     ],
+     "orbit": {
+      "r": [
+       3.0,
+       3.6
+      ],
+      "h": [
+       1.2,
+       2.0
+      ],
+      "a": [
+       -20,
+       40
+      ],
+      "look": {
+       "r": 0,
+       "h": 0.8
+      }
+     },
+     "lens": 32
+    }
+   ]
   }
+ }
 }
