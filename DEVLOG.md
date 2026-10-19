@@ -210,3 +210,10 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 ### Kirtipur (new zone)
 - `pipeline/sites/kir_grand.py`: the hill as a relief patch (western knoll, eastern knoll, saddle; about +9 units), Bagh Bhairab (three-tiered temple in its walled court, siege weapons on the walls, pati, lamps), Uma Maheshwar on a high stepped plinth with its stair and stone elephants, Chilancho stupa with four corner chaityas and prayer flags, Kirti Vihar (Thai-style roofs), Saraswati and 61 OSM shrines and chaityas.
 - Zone `kirtipur` (relief, streets, walk mask), landmark entry, `OLD_TOWNS` Newar style for the town, OSM houses added to the house layer, SitesLife: people in the Bagh Bhairab court and round Chilancho, pigeons, lamps, light strings from the stupa.
+
+### Madhyapur Thimi (new zone) and Sindoor Jatra
+- `pipeline/sites/thm_grand.py`: Balkumari, the three-tiered temple on its brick plinth in the brick-paved square at the junction of Purano Thimi, gilded struts, doors and banner, the peacock column, Digu Bhairav, lamp pillars and bell; Balkumari Pokhari and Wammune Pukhu as stone-stepped ponds; the dhunge dhara; six potters' yards (rows of pots, jars and pitchers drying, straw-and-ash kilns, wheels under awnings); 29 OSM shrines. The old generic Balkumari and square retired.
+- Zone `thimi` (streets, walk mask), landmark entry, Thimi as an old town in the house layer (OSM houses), SitesLife: people in the square, potters at the yards, pigeons, lamps.
+- `src/festivals/SindoorJatra.js` (experience "Sindoor Jatra"): khats carried, swung and spun round Balkumari by teams of bearers, vermilion clouds, everyone and the paving turning red (`uSindoor` in the crowd shader), dhime drums.
+- House layer rebuilt with the OSM tiles fetched since (259k houses); landmark mask regenerated from the master; all walk masks rebuilt.
+- Fix: festival layers (Holi, Dashain, Indra Jatra, Tihar) pushed plain `{c, r}` squares that the rectangle squares code could not read; `Pedestrians.prepSquare` converts them.

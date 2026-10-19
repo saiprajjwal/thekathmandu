@@ -162,6 +162,19 @@
    ],
    "grid": 1,
    "status": "exported"
+  },
+  {
+   "id": "thimi",
+   "name": "Madhyapur Thimi",
+   "subtitle": "Town of potters",
+   "bbox": [
+    27.672,
+    85.381,
+    27.6865,
+    85.3915
+   ],
+   "grid": 1,
+   "status": "exported"
   }
  ],
  "categories": {

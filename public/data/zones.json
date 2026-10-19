@@ -245,6 +245,25 @@
    "url": "assets/valley/kirtipur.glb",
    "bytes": 581036,
    "relief": "data/relief-kirtipur.json"
+  },
+  {
+   "id": "thimi",
+   "name": "Madhyapur Thimi",
+   "subtitle": "Town of potters",
+   "bbox_geo": [
+    27.672,
+    85.381,
+    27.6865,
+    85.3915
+   ],
+   "bbox_blender": [
+    614.6,
+    -296.24,
+    700.84,
+    -162.23
+   ],
+   "url": "assets/valley/thimi.glb",
+   "bytes": 214748
   }
  ]
 }
