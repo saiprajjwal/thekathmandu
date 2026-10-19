@@ -212,6 +212,7 @@ B.sphere(0.12, v3(PS + Vector((1.3, 0.2)), zq), CLAYW, sub=1, scale=(1.3, 1, 0.6
 B.sphere(0.15, v3(PS + Vector((-1.35, 0.25)), zq), STRAW, sub=1, scale=(1.2, 1, 0.7))
 B.done()
 occ(jg, 0.3); occ(vs_, 0.22)
+OCC.append((PS.x - 1.1, PS.y - 1.05, PS.x + 1.5, PS.y + 1.05))   # the whole square stays open
 
 mask = [[round(a, 3), round(b, 3), round(c, 3), round(d, 3), 'KTM_BhaktapurEast'] for a, b, c, d in OCC]
 json.dump({'dattatreya': [DT.x, DT.y], 'angle': A, 'bhimsen': [bc.x, bc.y], 'square': [[round(p.x, 3), round(p.y, 3)] for p in poly],
