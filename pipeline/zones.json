@@ -149,6 +149,19 @@
    ],
    "grid": 1,
    "status": "exported"
+  },
+  {
+   "id": "kirtipur",
+   "name": "Kirtipur",
+   "subtitle": "The old Newar town on its hill",
+   "bbox": [
+    27.671,
+    85.2697,
+    27.6845,
+    85.2845
+   ],
+   "grid": 1,
+   "status": "exported"
   }
  ],
  "categories": {

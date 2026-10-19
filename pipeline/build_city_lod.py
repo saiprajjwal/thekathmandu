@@ -142,7 +142,7 @@ def near_heritage(x, y):
 
 
 # old towns (Blender units, radius): mostly Newar brick houses and unplastered brick, few painted ones
-OLD_TOWNS = [(14, 12, 26), (156, -283, 18), (1005, -298, 30), (650, -260, 10), (1010, 114, 15), (668, 330, 9)]
+OLD_TOWNS = [(14, 12, 26), (156, -283, 18), (1005, -298, 30), (650, -260, 10), (1010, 114, 15), (668, 330, 9), (-240, -238, 30)]
 
 
 def old_town(x, y):

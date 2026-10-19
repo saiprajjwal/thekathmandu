@@ -206,3 +206,7 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 - **Boudhanath** at its real size: mandala platform, prayer-wheel wall, plaza ringed by houses (`bdh_grand.py`); the kora rings moved onto the real kora.
 - **Budhanilkantha** moved to its OSM position: compound on a level terrace, the sunken tank with the reclining Vishnu on Ananta (`bnk_grand.py`); houses filled round it.
 - **Life round the sites** (`src/life/SitesLife.js`): monkeys at Swayambhu, pigeons that wheel round the stupas, butter lamps at night.
+
+### Kirtipur (new zone)
+- `pipeline/sites/kir_grand.py`: the hill as a relief patch (western knoll, eastern knoll, saddle; about +9 units), Bagh Bhairab (three-tiered temple in its walled court, siege weapons on the walls, pati, lamps), Uma Maheshwar on a high stepped plinth with its stair and stone elephants, Chilancho stupa with four corner chaityas and prayer flags, Kirti Vihar (Thai-style roofs), Saraswati and 61 OSM shrines and chaityas.
+- Zone `kirtipur` (relief, streets, walk mask), landmark entry, `OLD_TOWNS` Newar style for the town, OSM houses added to the house layer, SitesLife: people in the Bagh Bhairab court and round Chilancho, pigeons, lamps, light strings from the stupa.
