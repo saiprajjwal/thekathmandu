@@ -88,7 +88,7 @@ export class Terrain {
 
   updateHoles() {
     const U = this.holeU; if (!U) return;
-    const ps = (this.patches || []).slice(0, 4);
+    const ps = (this.patches || []).slice(0, 8);
     ps.forEach((q, i) => U.uHole.value[i].set(q.x0 + 0.05, -q.y1 + 0.05, q.x1 - 0.05, -q.y0 - 0.05));
     U.uHoleCount.value = ps.length;
   }
