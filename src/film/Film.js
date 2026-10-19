@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { Pass, FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
+import { CopyShader } from 'three/examples/jsm/shaders/CopyShader.js';
 import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
 import { blenderToThree } from '../core/coords.js';
 
@@ -81,11 +82,18 @@ class DofPass extends Pass {
     super();
     this.mat = new THREE.ShaderMaterial({ ...DofShader, uniforms: THREE.UniformsUtils.clone(DofShader.uniforms), depthTest: false, depthWrite: false });
     this.uniforms = this.mat.uniforms; this.quad = new FullScreenQuad(this.mat); this.depth = null;
+    // the blur goes to a target of its own: the composer target written next may hold the very depth texture
+    // being read (a feedback loop), so the result is copied over afterwards
+    this.rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+    const cm = new THREE.ShaderMaterial({ ...CopyShader, uniforms: THREE.UniformsUtils.clone(CopyShader.uniforms), depthTest: false, depthWrite: false });
+    cm.uniforms.tDiffuse.value = this.rt.texture; this.copy = new FullScreenQuad(cm);
   }
+  setSize(w, h) { this.rt.setSize(w, h); }
   render(renderer, writeBuffer, readBuffer) {
     this.uniforms.tColor.value = readBuffer.texture; this.uniforms.tDepth.value = this.depth;
     this.uniforms.uPx.value.set(1 / readBuffer.width, 1 / readBuffer.height);
-    renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer); this.quad.render(renderer);
+    renderer.setRenderTarget(this.rt); this.quad.render(renderer);
+    renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer); this.copy.render(renderer);
   }
 }
 // remembers which target the scene was drawn into this frame (its depth is the frame's depth)
@@ -202,7 +210,9 @@ export class Film {
   // 90 = north); h is the height above the ground there
   P(p, c) {
     const xy = Array.isArray(p) ? p : [c[0] + Math.cos(THREE.MathUtils.degToRad(p.a || 0)) * (p.r || 0), c[1] + Math.sin(THREE.MathUtils.degToRad(p.a || 0)) * (p.r || 0), p.h];
-    const v = blenderToThree(xy[0], xy[1], 0); v.y = this.app.terrain.heightAt(v.x, v.z) + (xy[2] ?? p.h ?? 0); return v;
+    const v = blenderToThree(xy[0], xy[1], 0);
+    if (!Array.isArray(p) && p.z !== undefined) { v.y = p.z; return v; }   // {z}: an absolute height (hilltops, roofs)
+    v.y = this.app.terrain.heightAt(v.x, v.z) + (xy[2] ?? p.h ?? 0); return v;
   }
 
   evalShot(shot, t) {
@@ -213,9 +223,9 @@ export class Film {
         const o = shot.orbit, N = 32, oc = o.c || c, L = o.look || { r: 0, h: 0 };
         const pts = Array.from({ length: N + 1 }, (_, i) => {
           const s = i / N, a = lerp(o.a[0], o.a[1], s);
-          const cam = this.P({ r: lerp(o.r[0], o.r[1], s), a, h: lerp(o.h[0], o.h[1], s) }, oc);
+          const cam = this.P(o.z ? { r: lerp(o.r[0], o.r[1], s), a, z: lerp(o.z[0], o.z[1], s) } : { r: lerp(o.r[0], o.r[1], s), a, h: lerp(o.h[0], o.h[1], s) }, oc);
           const lh = Array.isArray(L.h) ? lerp(L.h[0], L.h[1], s) : L.h;
-          const look = Array.isArray(L) ? this.P(L, oc) : this.P({ r: L.r || 0, a: a + (L.da || 0), h: lh }, oc);
+          const look = Array.isArray(L) ? this.P(L, oc) : this.P(L.z !== undefined ? { r: L.r || 0, a: a + (L.da || 0), z: L.z } : { r: L.r || 0, a: a + (L.da || 0), h: lh }, oc);
           return [cam, look];
         });
         shot._cam = pts.map((q) => q[0]); shot._look = pts.map((q) => q[1]);

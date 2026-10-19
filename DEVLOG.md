@@ -226,3 +226,9 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 - `pipeline/osm_extract.py`: the valley's buildings (449k) and roads (43k ways) from the Geofabrik Nepal extract (Overpass tiles only covered the centre); the house layer now covers the whole valley floor and its edges (448k houses, 7.2 MB), the road layer every road class from trunk to residential (27k ways).
 - `pipeline/build_urban_tex.py` + terrain shader: the city ground under and between houses comes from a built-up mask of the real houses and roads (urban.png), instead of circles of painted fake roofs; fields, forest and rock beyond.
 - Walk masks rebuilt.
+
+### Film mode (reels and YouTube)
+- `src/film/Film.js` + `public/data/film.json`: a cinema camera for promo films. `?film=studio` lists every place's shots with checkboxes (reels 9:16 at 1080×1920, YouTube 16:9 at 1920×1080, one file per shot or each place joined into one film, titles on/off, 30 or 60 fps); `?film=<place>[:<shot>]&aspect=9:16|16:9|both[&reel=1][&preview=1][&ss=1.5]`.
+- Shots are camera paths (keys or orbits, points as Blender [x, y, h] or {r, a, h|z} round the place), lens in mm, depth of field on the subject, time of day (with timelapse), festival, settle time.
+- Rendering is frame-exact: the whole world steps 1/fps per frame, supersampled, then encoded with WebCodecs (H.264) into MP4 (mp4-muxer) and downloaded; place name in English and Nepali, end card with the site address.
+- Depth of field from the frame's own depth buffer (golden-angle gather), a film grade (warm highlights, lifted blacks, vignette, grain, dips to black).
