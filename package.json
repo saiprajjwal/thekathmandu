@@ -1,7 +1,7 @@
 {
   "name": "explore-kathmandu",
   "version": "1.0.0",
-  "description": "EXPLORE KATHMANDU \u2014 Experience the Living Valley. Interactive Three.js experience of the Kathmandu Valley.",
+  "description": "EXPLORE KATHMANDU — Experience the Living Valley. Interactive Three.js experience of the Kathmandu Valley.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -19,6 +19,7 @@
   },
   "homepage": "https://github.com/saiprajjwal/thekathmandu#readme",
   "dependencies": {
+    "mp4-muxer": "5.2.2",
     "three": "^0.170.0"
   },
   "devDependencies": {

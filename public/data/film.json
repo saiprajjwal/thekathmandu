@@ -1,0 +1,49 @@
+{
+  "about": "Film mode shots (src/film/Film.js). Points are [x, y, h] in Blender units (1 unit = 12 m) or {r, a, h} round the place's centre c (a in degrees: 0 east, 90 north, -90 south); h is height above the ground. lens in mm (35 mm equivalent on the frame's short side), blur = depth of field strength (0 sharp, 0.3 gentle, 0.6 strong), time = time of day (0.27 sunrise gold, 0.42 late morning, 0.73 evening gold, 0.78 blue hour), timeTo = timelapse, exp = festival experience, settle = seconds of world time before rolling.",
+  "places": {
+    "boudhanath": {
+      "name": "Boudhanath",
+      "local": "बौद्धनाथ",
+      "tagline": "The great stupa · Kathmandu",
+      "c": [459.11, 161.16],
+      "shots": [
+        {
+          "id": "eyes", "title": "The eyes of the Buddha", "dur": 9, "time": 0.29, "blur": 0.35,
+          "keys": [
+            { "cam": { "r": 5.7, "a": -124, "h": 0.12 }, "look": { "r": 2.6, "a": -135, "h": 1.0 } },
+            { "cam": { "r": 5.3, "a": -131, "h": 1.3 }, "look": { "r": 1.6, "a": -135, "h": 2.1 } },
+            { "cam": { "r": 4.7, "a": -135, "h": 2.72 }, "look": { "r": 0, "a": 0, "h": 2.66 } }
+          ],
+          "lens": [28, 55]
+        },
+        {
+          "id": "kora", "title": "Walking the kora", "dur": 10, "time": 0.31, "blur": 0.55, "linear": true,
+          "orbit": { "r": [5.0, 5.0], "a": [-95, -150], "h": [0.15, 0.15], "look": { "r": 4.1, "da": -14, "h": 0.32 } },
+          "lens": 35
+        },
+        {
+          "id": "pigeons", "title": "Morning pigeons", "dur": 8, "time": 0.28, "blur": 0.3,
+          "keys": [
+            { "cam": { "r": 5.6, "a": -150, "h": 0.03 }, "look": { "r": 0, "a": 0, "h": 3.6 } },
+            { "cam": { "r": 5.3, "a": -158, "h": 0.22 }, "look": { "r": 0, "a": 0, "h": 3.2 } }
+          ],
+          "lens": 24
+        },
+        {
+          "id": "dusk", "title": "Butter lamps at dusk", "dur": 12, "time": 0.775, "blur": 0.2, "settle": 8,
+          "orbit": { "r": [7.6, 7.0], "a": [-175, -95], "h": [3.4, 4.2], "look": { "r": 0, "h": 2.3 } },
+          "lens": 35
+        },
+        {
+          "id": "crane", "title": "Up the prayer flags", "dur": 10, "time": 0.34, "blur": 0.15,
+          "keys": [
+            { "cam": { "r": 4.7, "a": -62, "h": 0.4 }, "look": { "r": 0, "a": 0, "h": 4.2 } },
+            { "cam": { "r": 5.2, "a": -52, "h": 3.2 }, "look": { "r": 0, "a": 0, "h": 3.6 } },
+            { "cam": { "r": 10.5, "a": -40, "h": 8.5 }, "look": { "r": 0, "a": 0, "h": 2.0 } }
+          ],
+          "lens": [20, 32]
+        }
+      ]
+    }
+  }
+}
