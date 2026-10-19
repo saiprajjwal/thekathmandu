@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { loadGLB } from '../core/assets.js';
+import { loadGLB, assetUrl } from '../core/assets.js';
 import { geoToThree } from '../core/coords.js';
 import { patchTerrain } from './CityMaterials.js';
 
@@ -35,7 +35,19 @@ export class Terrain {
     });
     this.group.add(root);
     this.buildHeightGrid();
+    this.loadUrban();
     return this;
+  }
+
+  /** the built-up ground mask (houses and roads) the terrain paints city ground with */
+  async loadUrban() {
+    try {
+      const meta = await fetch(assetUrl('assets/valley/urban.json'), { cache: 'no-cache' }).then((r) => r.json());
+      const tex = await new THREE.TextureLoader().loadAsync(assetUrl('assets/valley/urban.png') + '?v=' + (meta.v || 1));
+      tex.flipY = false; tex.colorSpace = THREE.NoColorSpace; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
+      tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.anisotropy = 4; tex.needsUpdate = true;
+      this.holeU.uUrbanTex.value = tex; this.holeU.uUrbanBox.value.set(meta.x0, meta.z0, meta.x1, meta.z1); this.holeU.uUrbanOn.value = 1;
+    } catch (e) { console.info('urban ground mask skipped', e?.message); }
   }
 
   /** Rasterise the terrain triangles into a regular height grid for fast heightAt() queries. */

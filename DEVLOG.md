@@ -221,3 +221,8 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 ### Bhaktapur: Dattatreya Square and Pottery Square
 - `pipeline/sites/bkt_east.py`: Tachupal Tole paved; the three-tiered Dattatreya temple on its high plinth with the wrestlers on the stair, kneeling Garuda, conch and discus pillars; the two-storey Bhimsen temple with its open ground floor, lion pillar and the conduit behind; Salan Ganesh and the Ganesh pond; the Pujari Math and the brass and bronze math from their OSM outlines, the peacock window on the lane; Pottery Square with Jeth Ganesh, a Vishnu shrine, rows of drying pots, kilns, wheels.
 - Landmarks "Dattatreya Square" and "Pottery Square"; SitesLife: people and pigeons in Tachupal, potters at work.
+
+### The whole valley connected
+- `pipeline/osm_extract.py`: the valley's buildings (449k) and roads (43k ways) from the Geofabrik Nepal extract (Overpass tiles only covered the centre); the house layer now covers the whole valley floor and its edges (448k houses, 7.2 MB), the road layer every road class from trunk to residential (27k ways).
+- `pipeline/build_urban_tex.py` + terrain shader: the city ground under and between houses comes from a built-up mask of the real houses and roads (urban.png), instead of circles of painted fake roofs; fields, forest and rock beyond.
+- Walk masks rebuilt.

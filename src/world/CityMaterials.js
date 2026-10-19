@@ -319,11 +319,14 @@ export function patchFlag(mat) {
  *  for zones that are not streamed yet). */
 export function patchTerrain(mat, urban) {
   mat.color.set(0xffffff);
-  const holes = { uHole: { value: [0, 1, 2, 3, 4, 5, 6, 7].map(() => new THREE.Vector4()) }, uHoleCount: { value: 0 } };
+  const holes = { uHole: { value: [0, 1, 2, 3, 4, 5, 6, 7].map(() => new THREE.Vector4()) }, uHoleCount: { value: 0 },
+    // built-up mask from the real houses and roads (pipeline/build_urban_tex.py); until it loads, the circles
+    uUrbanTex: { value: null }, uUrbanBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uUrbanOn: { value: 0 } };
   patch(mat, 'terrain', (sh) => {
     sh.uniforms.uUrban = { value: urban };
     sh.uniforms.uHole = holes.uHole; sh.uniforms.uHoleCount = holes.uHoleCount;
-    header(sh, `uniform vec4 uUrban[${urban.length}];\nuniform vec4 uHole[8]; uniform int uHoleCount;\n`);
+    sh.uniforms.uUrbanTex = holes.uUrbanTex; sh.uniforms.uUrbanBox = holes.uUrbanBox; sh.uniforms.uUrbanOn = holes.uUrbanOn;
+    header(sh, `uniform vec4 uUrban[${urban.length}];\nuniform vec4 uHole[8]; uniform int uHoleCount;\nuniform sampler2D uUrbanTex; uniform vec4 uUrbanBox; uniform float uUrbanOn;\n`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', /* glsl */`
       #include <color_fragment>
       for (int i = 0; i < 8; i++) { if (i >= uHoleCount) break; vec4 r = uHole[i];
@@ -340,18 +343,29 @@ export function patchTerrain(mat, urban) {
         vec3 c = mix(fields, forest, smoothstep(10.0, 34.0, h + n1 * 10.0));
         c = mix(c, rock, smoothstep(0.62, 0.86, slope));
         float u = 0.0;
-        for (int i = 0; i < ${urban.length}; i++) {
-          float d = distance(vWPos.xz, uUrban[i].xy);
-          float edge = vnoise(vWPos.xz * 0.012 + float(i) * 7.0) * 0.8 + vnoise(vWPos.xz * 0.05) * 0.35;
-          u = max(u, (1.0 - smoothstep(uUrban[i].z * 0.25, uUrban[i].z * 1.1, d * (0.75 + edge))) * uUrban[i].w);
+        if (uUrbanOn > 0.5) {
+          // the real built-up ground: packed earth, concrete and brick dust under and between the houses
+          vec2 uv = (vWPos.xz - uUrbanBox.xy) / (uUrbanBox.zw - uUrbanBox.xy);
+          u = texture2D(uUrbanTex, uv).r;
+          u = smoothstep(0.05, 0.6, u + (vnoise(vWPos.xz * 0.35) - 0.5) * 0.25);
+          vec3 ground = mix(vec3(0.56, 0.52, 0.47), vec3(0.47, 0.44, 0.40), vnoise(vWPos.xz * 0.6));
+          ground = mix(ground, vec3(0.58, 0.45, 0.36), step(0.7, vnoise(vWPos.xz * 1.3)) * 0.35);
+          ground = mix(ground, fields * 0.9, step(0.8, vnoise(vWPos.xz * 0.8 + 3.0)) * 0.6);   // kitchen gardens and plots
+          c = mix(c, ground, u * 0.9);
+        } else {
+          for (int i = 0; i < ${urban.length}; i++) {
+            float d = distance(vWPos.xz, uUrban[i].xy);
+            float edge = vnoise(vWPos.xz * 0.012 + float(i) * 7.0) * 0.8 + vnoise(vWPos.xz * 0.05) * 0.35;
+            u = max(u, (1.0 - smoothstep(uUrban[i].z * 0.25, uUrban[i].z * 1.1, d * (0.75 + edge))) * uUrban[i].w);
+          }
+          u *= 1.0 - smoothstep(8.0, 22.0, h);
+          vec2 blk = fract(vWPos.xz / vec2(2.6, 2.2) + vnoise(vWPos.xz * 0.05) * 0.6);
+          float street = 1.0 - step(0.12, blk.x) * step(0.12, blk.y);
+          vec3 roofs = mix(vec3(0.64, 0.57, 0.50), vec3(0.47, 0.40, 0.35), vnoise(vWPos.xz * 0.9));
+          roofs = mix(roofs, vec3(0.70, 0.40, 0.30), step(0.82, vnoise(vWPos.xz * 1.7)) * 0.6);
+          vec3 city = mix(roofs, vec3(0.30, 0.29, 0.28), street * 0.8);
+          c = mix(c, city, u * 0.85);
         }
-        u *= 1.0 - smoothstep(8.0, 22.0, h);
-        vec2 blk = fract(vWPos.xz / vec2(2.6, 2.2) + vnoise(vWPos.xz * 0.05) * 0.6);
-        float street = 1.0 - step(0.12, blk.x) * step(0.12, blk.y);
-        vec3 roofs = mix(vec3(0.64, 0.57, 0.50), vec3(0.47, 0.40, 0.35), vnoise(vWPos.xz * 0.9));
-        roofs = mix(roofs, vec3(0.70, 0.40, 0.30), step(0.82, vnoise(vWPos.xz * 1.7)) * 0.6);
-        vec3 city = mix(roofs, vec3(0.30, 0.29, 0.28), street * 0.8);
-        c = mix(c, city, u * 0.85);
         diffuseColor.rgb = c * (1.0 - 0.25 * uWet);
       }
     `);
@@ -360,7 +374,8 @@ export function patchTerrain(mat, urban) {
       #include <emissivemap_fragment>
       {
         float u = 0.0;
-        for (int i = 0; i < ${urban.length}; i++) {
+        if (uUrbanOn > 0.5) u = texture2D(uUrbanTex, (vWPos.xz - uUrbanBox.xy) / (uUrbanBox.zw - uUrbanBox.xy)).r * 0.5;
+        else for (int i = 0; i < ${urban.length}; i++) {
           float d = distance(vWPos.xz, uUrban[i].xy);
           u = max(u, (1.0 - smoothstep(uUrban[i].z * 0.5, uUrban[i].z, d)) * uUrban[i].w);
         }
