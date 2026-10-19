@@ -262,9 +262,25 @@ export class SitesLife {
     return { id: 'changunarayan', c, pigeons: this.pigeons(c, 1.0, 1.4, 40), lamps: this.lamps(this.ring(c, 0.9, 0.07)) };
   }
 
+  // Kirtipur: people about the Bagh Bhairab court and round Chilancho stupa, pigeons, lamps, the stupa's light strings
+  buildKirtipur(d) {
+    const loc = (c, rot, x, y) => { const q = B(x, y), dx = q.x - c.x, dz = q.z - c.z; return [dx * Math.cos(rot) + dz * Math.sin(rot), dx * Math.sin(rot) - dz * Math.cos(rot)]; };
+    const cb = B(...d.bagh); cb.y = this.h(cb.x, cb.z);
+    const rb = -d.angle, [tu, tv] = loc(cb, rb, ...d.landmark);
+    this.pedestrians.addSquare({ c: cb, rot: rb, u0: -1.15, u1: 1.15, v0: -1.15, v1: 1.15, ko: [[tu, tv, 0.62]] });
+    const cc = B(...d.chilancho); cc.y = this.h(cc.x, cc.z);
+    const rc = -d.chilancho_angle, ko = [[0, 0, 0.6]];
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) ko.push([0.78 * sx, -0.78 * sy, 0.2]);
+    this.pedestrians.addSquare({ c: cc, rot: rc, u0: -0.85, u1: 0.85, v0: -0.85, v1: 0.85, ko });
+    const ct = B(...d.landmark); ct.y = this.h(ct.x, ct.z);
+    const site = { id: 'kirtipur', c: ct, pigeons: this.pigeons(cb, 0.7, 1.15, 36), lamps: this.lamps([...this.ring(ct, 0.62, 0.07), ...this.ring(cc, 0.62, 0.06)]) };
+    const top = this.topAt('kirtipur', cc.x, cc.z); if (top) site.strings = this.strings(cc, top - 0.05, 0.95, 12);
+    return site;
+  }
+
   update(dt, t, focus) {
     if (!this.data) return;
-    for (const [id, fn, key] of [['swayambhu', 'buildSwayambhu', 'swayambhu'], ['boudha', 'buildBoudha', 'boudha'], ['budhanilkantha', 'buildBudhanilkantha', 'budhanilkantha'], ['gokarna', 'buildGokarna', 'gokarna'], ['dakshinkali', 'buildDakshinkali', 'dakshinkali'], ['changunarayan', 'buildChangu', 'changunarayan']]) {
+    for (const [id, fn, key] of [['swayambhu', 'buildSwayambhu', 'swayambhu'], ['boudha', 'buildBoudha', 'boudha'], ['budhanilkantha', 'buildBudhanilkantha', 'budhanilkantha'], ['gokarna', 'buildGokarna', 'gokarna'], ['dakshinkali', 'buildDakshinkali', 'dakshinkali'], ['changunarayan', 'buildChangu', 'changunarayan'], ['kirtipur', 'buildKirtipur', 'kirtipur']]) {
       if (!this.sites.some((s) => s.id === id) && this.loaded(id) && this.M.masks.some((m) => m.zone === id) && this.data[key]) this.sites.push(this[fn](this.data[key]));
     }
     for (const s of this.sites) {

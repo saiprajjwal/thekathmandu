@@ -225,6 +225,26 @@
    "url": "assets/valley/changunarayan.glb",
    "bytes": 2022516,
    "relief": "data/relief-changunarayan.json"
+  },
+  {
+   "id": "kirtipur",
+   "name": "Kirtipur",
+   "subtitle": "The old Newar town on its hill",
+   "bbox_geo": [
+    27.671,
+    85.2697,
+    27.6845,
+    85.2845
+   ],
+   "bbox_blender": [
+    -299.5,
+    -305.5,
+    -178.0,
+    -180.7
+   ],
+   "url": "assets/valley/kirtipur.glb",
+   "bytes": 549292,
+   "relief": "data/relief-kirtipur.json"
   }
  ]
 }

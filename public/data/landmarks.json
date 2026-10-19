@@ -295,6 +295,34 @@
     "https://en.wikipedia.org/wiki/Changu_Narayan_Temple"
    ],
    "verified": false
+  },
+  {
+   "id": "kirtipur",
+   "name": "Kirtipur",
+   "local_name": "कीर्तिपुर",
+   "subtitle": "The old Newar town on its hill",
+   "lat": 27.67948,
+   "lon": 85.2765,
+   "coord_confidence": "osm",
+   "zone": "kirtipur",
+   "camera": {
+    "distance": 26,
+    "elevation": 32,
+    "azimuth": 200
+   },
+   "summary": "A medieval Newar hill town south-west of Kathmandu, built along a saddle-shaped ridge between two knolls, with brick lanes, temple squares and wide views over the valley.",
+   "facts": [
+    "Bagh Bhairab, the three-tiered temple of Bhairav as a tiger, stands in its court with swords and shields from the 1767 siege hung on its walls.",
+    "Uma Maheshwar crowns the western knoll on a high plinth; a pair of stone elephants guards its stair.",
+    "Chilancho stupa (1515) on the eastern knoll is ringed by four smaller chaityas.",
+    "Kirtipur held out against Prithvi Narayan Shah through three sieges before falling in 1767.",
+    "Below the town, the Nagar Mandap Kirti Vihar is a Theravada monastery in Thai style."
+   ],
+   "image": null,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Kirtipur"
+   ],
+   "verified": false
   }
  ]
 }
