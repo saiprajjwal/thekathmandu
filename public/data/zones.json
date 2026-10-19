@@ -184,7 +184,7 @@
     369.16
    ],
    "url": "assets/valley/gokarna.glb",
-   "bytes": 120644
+   "bytes": 120640
   },
   {
    "id": "dakshinkali",
@@ -203,7 +203,7 @@
     -813.77
    ],
    "url": "assets/valley/dakshinkali.glb",
-   "bytes": 1276476,
+   "bytes": 2012416,
    "relief": "data/relief-dakshinkali.json"
   }
  ]
