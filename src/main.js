@@ -39,13 +39,15 @@ import { SitesLife } from './life/SitesLife.js';
 import { IndraJatra } from './festivals/IndraJatra.js';
 import { Tihar } from './festivals/Tihar.js';
 import { UI } from './ui/UI.js';
+import { Film } from './film/Film.js';
 
 const $ = (s) => document.querySelector(s);
 const setProgress = (f, msg) => { $('#progress-bar').style.width = `${Math.round(f * 100)}%`; if (msg) $('#loader-status').textContent = msg; };
 
 async function boot() {
   const canvas = $('#scene');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const filmMode = new URLSearchParams(location.search).has('film');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: filmMode });
   renderer.setSize(innerWidth, innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -131,11 +133,17 @@ async function boot() {
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
+  // film mode (?film=...): a cinema camera that renders shots of each place to MP4 (src/film/Film.js)
+  const filmState = { driving: false };
+  const film = new Film({ renderer, composer, scene, camera, rig, terrain, streamer, store, experiences, labels, discovery, bloom, film: filmState, frame: (dt) => frame(dt) });
+  if (film.active) store.set('quality', 'high');
+
   const applyQuality = () => {
     const p = quality.profile;
     renderer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
     composer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
     bloom.enabled = p.bloom; ao.enabled = !!p.ao;
+    if (film.active && film.w) film.frameCanvas(film.aspect);
     env.setQuality(p); streamer.setQuality(p); cityLod.setQuality(p); roadLod.setQuality(p); traffic.setQuality(p); pedestrians.setQuality(p); pigeons.setQuality(p); clouds.setQuality(p); weather.setQuality(p); dashain.setQuality(p); tihar.setQuality(p); indra.setQuality(p); holi.setQuality(p); sindoor.setQuality(p);
   };
   store.on('quality', applyQuality);
@@ -232,12 +240,11 @@ async function boot() {
   const clock = new THREE.Clock();
   let elapsed = 0, lastZone;
   const coreRect = core.rect;
-  const loop = () => {
-    const dt = Math.min(clock.getDelta(), 0.1);
+  const frame = (dt) => {
     renderer.info.reset();
     elapsed += dt;
     U.uTime.value = elapsed;
-    quality.sample(dt);
+    if (!film.active) quality.sample(dt);
 
     // time of day eases forward toward its target (never pops)
     const t = store.get('time'), tt = store.get('timeTarget');
@@ -247,7 +254,9 @@ async function boot() {
       store.set('time', (t + step) % 1);
     }
 
-    if (store.get('phase') === 'intro') {
+    if (filmState.driving) {
+      // the film director has placed the camera for this frame
+    } else if (store.get('phase') === 'intro') {
       introT = Math.min(INTRO, introT + dt);
       const k = introT / INTRO, e = 1 - Math.pow(1 - k, 3);
       camera.position.lerpVectors(introFrom, introTo, e);
@@ -289,13 +298,23 @@ async function boot() {
     for (const p of discovery.points) templeProx = Math.max(templeProx, 1 - Math.min(1, p.position.distanceTo(focus) / 12));
     audio.update(dt, { altitude, cityProx: 1 - Math.min(1, dCore / 150), templeProx, night: e.night, traffic: dens });
 
-    if (bloom.enabled || ao.enabled) composer.render(); else renderer.render(scene, camera);
+    if (bloom.enabled || ao.enabled || film.active) composer.render(); else renderer.render(scene, camera);
     store.emit('frame');
+  };
+  const loop = () => {
+    const dt = Math.min(clock.getDelta(), 0.1);
+    if (!filmState.driving) frame(dt);   // while filming, the director steps the world frame by frame
     requestAnimationFrame(loop);
   };
   loop();
+  if (film.active) {
+    $('#loader').classList.add('done'); $('#intro').hidden = true;
+    store.set('phase', 'film'); labels.setVisible(false); discovery.group.visible = false; rig.setEnabled(false);
+    film.start().catch((e) => { console.error(e); film.say(`Film mode failed: ${e.message}`); });
+  }
 
   addEventListener('resize', () => {
+    if (film.active) { if (film.w) film.frameCanvas(film.aspect); return; }
     camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
     lights.resize(); tihar.resize(); indra.resize(); pashupati.resize(); holi.resize(); sindoor.resize(); shivaratri.resize(); sitesLife.resize();
