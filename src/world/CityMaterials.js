@@ -347,7 +347,7 @@ export function patchTerrain(mat, urban) {
           // the real built-up ground: packed earth, concrete and brick dust under and between the houses
           vec2 uv = (vWPos.xz - uUrbanBox.xy) / (uUrbanBox.zw - uUrbanBox.xy);
           u = texture2D(uUrbanTex, uv).r;
-          u = smoothstep(0.05, 0.6, u + (vnoise(vWPos.xz * 0.35) - 0.5) * 0.25);
+          u = smoothstep(0.14, 0.75, u + (vnoise(vWPos.xz * 0.35) - 0.5) * 0.25);
           vec3 ground = mix(vec3(0.56, 0.52, 0.47), vec3(0.47, 0.44, 0.40), vnoise(vWPos.xz * 0.6));
           ground = mix(ground, vec3(0.58, 0.45, 0.36), step(0.7, vnoise(vWPos.xz * 1.3)) * 0.35);
           ground = mix(ground, fields * 0.9, step(0.8, vnoise(vWPos.xz * 0.8 + 3.0)) * 0.6);   // kitchen gardens and plots

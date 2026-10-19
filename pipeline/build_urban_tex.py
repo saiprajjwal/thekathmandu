@@ -41,7 +41,7 @@ roads = np.asarray(rim, np.float32) / 255.0
 # houses: area per pixel -> coverage, spread so the ground between neighbouring houses is city too
 cov = ndimage.gaussian_filter(img, 2.0) * 7.0
 cov = np.clip(cov, 0, 1)
-built = np.maximum(cov, ndimage.gaussian_filter(roads, 1.0) * 0.55 * np.clip(ndimage.gaussian_filter(img, 6) * 60, 0, 1))
+built = np.maximum(cov, ndimage.gaussian_filter(roads, 1.0) * 0.35 * np.clip(ndimage.gaussian_filter(img, 6) * 60, 0, 1))
 built = ndimage.gaussian_filter(built, 0.8)
 Image.fromarray((np.clip(built, 0, 1) * 255).astype(np.uint8)).save(os.path.join(d, 'urban.png'), optimize=True)
 import time
