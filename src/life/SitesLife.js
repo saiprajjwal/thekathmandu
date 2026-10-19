@@ -296,9 +296,26 @@ export class SitesLife {
     return { id: 'thimi', c, queue: grp, pigeons: this.pigeons(c, 0.85, 1.4, 30), lamps: this.lamps(this.ring(c, 0.7, 0.07)) };
   }
 
+  // Bhaktapur's Dattatreya Square (people about, its famous pigeons, lamps) and Pottery Square (the potters)
+  buildBhaktapurEast(d) {
+    const c = B(...d.dattatreya); c.y = this.h(c.x, c.z);
+    const rot = -d.angle, m = B(...d.bhimsen);
+    const mid = c.clone().lerp(m, 0.5); mid.y = this.h(mid.x, mid.z);
+    const half = c.distanceTo(m) / 2;
+    this.pedestrians.addSquare({ c: mid, rot, u0: -half + 0.5, u1: half - 0.7, v0: -0.6, v1: 0.55, ko: [[half - 0.15, 0, 0.95], [half - 1.55, 0, 0.18]] });
+    const ps = B(...d.pottery); ps.y = this.h(ps.x, ps.z);
+    const items = [];
+    for (const [dx, dz, g, ty] of [[-0.3, -0.95, -1, 'newarMan'], [0.35, -0.98, -1, 'haku'], [0.6, 0.2, 0, 'sari'], [-0.7, 0.1, 0, 'newarMan'], [1.1, -0.1, -1, 'haku'], [-1.1, 0.4, 0, 'daura']]) {
+      const q = ps.clone().add(new THREE.Vector3(dx, 0, dz)); q.y = this.h(q.x, q.z);
+      items.push({ pos: q, yaw: rnd(0, 6.28), gait: g, type: ty });
+    }
+    const grp = this.pedestrians.makeGroup(items); grp.commit();
+    return { id: 'bhaktapur', c: mid, queue: grp, pigeons: this.pigeons(mid, 0.3, 1.4, 70), lamps: this.lamps(this.ring(c, 0.8, 0.06)) };
+  }
+
   update(dt, t, focus) {
     if (!this.data) return;
-    for (const [id, fn, key] of [['swayambhu', 'buildSwayambhu', 'swayambhu'], ['boudha', 'buildBoudha', 'boudha'], ['budhanilkantha', 'buildBudhanilkantha', 'budhanilkantha'], ['gokarna', 'buildGokarna', 'gokarna'], ['dakshinkali', 'buildDakshinkali', 'dakshinkali'], ['changunarayan', 'buildChangu', 'changunarayan'], ['kirtipur', 'buildKirtipur', 'kirtipur'], ['thimi', 'buildThimi', 'thimi']]) {
+    for (const [id, fn, key] of [['swayambhu', 'buildSwayambhu', 'swayambhu'], ['boudha', 'buildBoudha', 'boudha'], ['budhanilkantha', 'buildBudhanilkantha', 'budhanilkantha'], ['gokarna', 'buildGokarna', 'gokarna'], ['dakshinkali', 'buildDakshinkali', 'dakshinkali'], ['changunarayan', 'buildChangu', 'changunarayan'], ['kirtipur', 'buildKirtipur', 'kirtipur'], ['thimi', 'buildThimi', 'thimi'], ['bhaktapur', 'buildBhaktapurEast', 'bhaktapur_east']]) {
       if (!this.sites.some((s) => s.id === id) && this.loaded(id) && this.M.masks.some((m) => m.zone === id) && this.data[key]) this.sites.push(this[fn](this.data[key]));
     }
     for (const s of this.sites) {

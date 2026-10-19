@@ -350,6 +350,57 @@
     "https://en.wikipedia.org/wiki/Madhyapur_Thimi"
    ],
    "verified": false
+  },
+  {
+   "id": "dattatreya-square",
+   "name": "Dattatreya Square",
+   "local_name": "दत्तात्रेय चोक",
+   "subtitle": "Tachupal Tole, Bhaktapur's oldest square",
+   "camera": {
+    "distance": 12,
+    "elevation": 30,
+    "azimuth": 240
+   },
+   "summary": "The oldest of Bhaktapur's squares, in the east of the town: the Dattatreya temple at one end, the Bhimsen temple at the other, and the old priests' houses (maths) round it, one of them now the woodcarving museum with the famous peacock window.",
+   "facts": [
+    "The three-storey Dattatreya temple stands on a raised brick plinth; statues of two legendary wrestlers guard its stair and a kneeling Garuda faces its door.",
+    "The two-storey rectangular Bhimsen temple, with its open ground floor, faces the Dattatreya temple across the square.",
+    "The 15th-century peacock window of the Pujari Math is carved into a wall on the lane beside the woodcarving museum."
+   ],
+   "lat": 27.67353,
+   "lon": 85.43523,
+   "coord_confidence": "osm",
+   "zone": "bhaktapur",
+   "image": null,
+   "sources": [
+    "https://www.bhaktapur.com/discover/dattatraya-square-temples-ponds-museums/",
+    "https://nepaltraveller.com/sidetrack/dattatreya-temple-bhaktapur-a-quiet-masterpiece-of-newar-craftsmanship"
+   ],
+   "verified": false
+  },
+  {
+   "id": "pottery-square",
+   "name": "Pottery Square",
+   "local_name": "तलाको टोल",
+   "subtitle": "Talako Tole, where Bhaktapur's potters work",
+   "camera": {
+    "distance": 8,
+    "elevation": 38,
+    "azimuth": 200
+   },
+   "summary": "A small square south of Taumadhi where the potters of Bhaktapur throw pots on their wheels and dry them in rows in the sun, beside the shrine of Jeth Ganesh.",
+   "facts": [
+    "Hundreds of pots, jars and water pitchers dry in the square before they are fired in kilns of straw and ash."
+   ],
+   "lat": 27.66989,
+   "lon": 85.42773,
+   "coord_confidence": "osm",
+   "zone": "bhaktapur",
+   "image": null,
+   "sources": [
+    "https://www.openstreetmap.org/node/12287948902"
+   ],
+   "verified": false
   }
  ]
 }

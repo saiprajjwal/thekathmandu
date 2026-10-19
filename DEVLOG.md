@@ -217,3 +217,7 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 - `src/festivals/SindoorJatra.js` (experience "Sindoor Jatra"): khats carried, swung and spun round Balkumari by teams of bearers, vermilion clouds, everyone and the paving turning red (`uSindoor` in the crowd shader), dhime drums.
 - House layer rebuilt with the OSM tiles fetched since (259k houses); landmark mask regenerated from the master; all walk masks rebuilt.
 - Fix: festival layers (Holi, Dashain, Indra Jatra, Tihar) pushed plain `{c, r}` squares that the rectangle squares code could not read; `Pedestrians.prepSquare` converts them.
+
+### Bhaktapur: Dattatreya Square and Pottery Square
+- `pipeline/sites/bkt_east.py`: Tachupal Tole paved; the three-tiered Dattatreya temple on its high plinth with the wrestlers on the stair, kneeling Garuda, conch and discus pillars; the two-storey Bhimsen temple with its open ground floor, lion pillar and the conduit behind; Salan Ganesh and the Ganesh pond; the Pujari Math and the brass and bronze math from their OSM outlines, the peacock window on the lane; Pottery Square with Jeth Ganesh, a Vishnu shrine, rows of drying pots, kilns, wheels.
+- Landmarks "Dattatreya Square" and "Pottery Square"; SitesLife: people and pigeons in Tachupal, potters at work.
