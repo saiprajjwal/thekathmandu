@@ -21,11 +21,17 @@ SPEC = {
     'PBR_PaintedWood':  ('rough_wood', 0.6, (0.46, 0.15, 0.11), 0.90, 0.70, 0.9, 0),
     'PBR_LimePlaster':  ('white_plaster_rough_02', 1.0, (0.80, 0.76, 0.68), 0.50, 0.5, 1.0, 0),
     'PBR_Paving':       ('herringbone_brick', 1.8, (0.48, 0.36, 0.28), 0.75, 0.55, 1.0, 0),
+    'PBR_PalaceWhite':  ('white_plaster_rough_02', 1.0, (0.84, 0.83, 0.79), 0.40, 0.5, 1.0, 0),
+    'PBR_PalaceCream':  ('white_plaster_rough_02', 1.0, (0.82, 0.74, 0.58), 0.50, 0.5, 1.0, 0),
+    'PBR_Stone':        ('granite_wall', 1.9, (0.46, 0.44, 0.41), 0.50, 0.65, 1.0, 0),
+    'PBR_DarkStone':    ('granite_wall', 1.9, (0.20, 0.19, 0.18), 0.40, 0.65, 0.9, 0),
 }
 # untextured but physically sensible metals / glass
 PLAIN = {
     'PBR_Brass':  ((0.62, 0.43, 0.17), 0.38, 1.0),
     'PBR_Gilt':   ((0.83, 0.60, 0.22), 0.30, 1.0),
+    'PBR_Sindoor': ((0.62, 0.10, 0.04), 0.65, 0.0),   # vermilion powder caked on stone
+    'PBR_BhairavPaint': ((0.07, 0.08, 0.12), 0.45, 0.0),
 }
 # old material -> new
 MAP = {
@@ -34,7 +40,10 @@ MAP = {
     'Torana_Red': 'PBR_PaintedWood', 'Knit_BrickRed': 'PBR_NewarBrick', 'Knit_NewarBrick': 'PBR_NewarBrick',
     'Knit_NewarBrick2': 'PBR_NewarBrick', 'Knit_Plaster': 'PBR_NewarBrick', 'Knit_DurbarPave': 'PBR_Paving', 'Knit_TempleRoof': 'PBR_TempleTile',
     'Door_Step': 'PBR_PlinthBrick', 'Strut_Aureole': 'PBR_Gilt', 'Gold_Leaf': 'PBR_Gilt', 'Gold': 'PBR_Gilt',
-    'PSP_Brass': 'PBR_Brass',
+    'PSP_Brass': 'PBR_Brass', 'Knit_PalaceWhite': 'PBR_PalaceWhite', 'Knit_PalaceShade': 'PBR_PalaceWhite',
+    'Knit_Cream': 'PBR_PalaceCream', 'Knit_KrishnaStone': 'PBR_Stone', 'Knit_StoneGrey': 'PBR_Stone',
+    'Knit_SteleStone': 'PBR_DarkStone', 'Knit_StoneWhite': 'PBR_Stone', 'Knit_StoneWhite2': 'PBR_Stone',
+    'Knit_Sindoor': 'PBR_Sindoor', 'Knit_Bhairav': 'PBR_BhairavPaint',
 }
 
 

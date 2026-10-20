@@ -277,3 +277,7 @@ All ten landmarks now have a detailed zone, and all three tours are live.
   Parvati (red), posed leaning on the rail, in a 1.8 m carved timber window; the house gets the PBR brick and timber.
 - **Broken temple check:** a scan of every temple for roofs detached from their tiers found only Maju Dega (its three
   roofs had been replaced by a generic set floating half a storey high); fixed by the rebuild above.
+- **Durbar Square rollout:** every landmark in the square (Taleju, Kasthamandap, the Hanuman Dhoka palace courts,
+  Nau Talle, Gaddi Baithak, Jagannath, Kaal Bhairav, the towers and shrines; 1,389 parts, 125k tris) moved to a second
+  hero file (`hero-durbar.glb`, 5.2 MB) with the PBR library, now including lime plaster for the palace, granite for
+  stone shrines, vermilion and Bhairav's paint. Low-sun sky fill keeps shade readable.
