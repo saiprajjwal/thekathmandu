@@ -29,7 +29,7 @@
     73.43
    ],
    "url": "assets/valley/kathmandu-core.glb",
-   "bytes": 3824044
+   "bytes": 3825680
   },
   {
    "id": "thamel",
@@ -48,7 +48,7 @@
     202.81
    ],
    "url": "assets/valley/thamel.glb",
-   "bytes": 523528
+   "bytes": 523808
   },
   {
    "id": "swayambhu",
@@ -87,7 +87,7 @@
     -185.34
    ],
    "url": "assets/valley/patan.glb",
-   "bytes": 1301720
+   "bytes": 1304148
   },
   {
    "id": "pashupatinath",
@@ -106,7 +106,7 @@
     128.88
    ],
    "url": "assets/valley/pashupatinath.glb",
-   "bytes": 2152856,
+   "bytes": 2153688,
    "relief": "data/relief-pashupatinath.json"
   },
   {
@@ -145,7 +145,7 @@
     -222.3
    ],
    "url": "assets/valley/bhaktapur.glb",
-   "bytes": 1380256
+   "bytes": 1384316
   },
   {
    "id": "budhanilkantha",
@@ -184,7 +184,7 @@
     369.16
    ],
    "url": "assets/valley/gokarna.glb",
-   "bytes": 252920
+   "bytes": 254120
   },
   {
    "id": "dakshinkali",
@@ -223,7 +223,7 @@
     165.85
    ],
    "url": "assets/valley/changunarayan.glb",
-   "bytes": 2168080,
+   "bytes": 2168804,
    "relief": "data/relief-changunarayan.json"
   },
   {
@@ -243,7 +243,7 @@
     -180.7
    ],
    "url": "assets/valley/kirtipur.glb",
-   "bytes": 796580,
+   "bytes": 797832,
    "relief": "data/relief-kirtipur.json"
   },
   {
@@ -263,7 +263,7 @@
     -162.23
    ],
    "url": "assets/valley/thimi.glb",
-   "bytes": 312504
+   "bytes": 313044
   }
  ]
 }
