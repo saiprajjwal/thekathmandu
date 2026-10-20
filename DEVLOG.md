@@ -237,3 +237,5 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 
 ### Temple close-up detail
 - `pipeline_scripts/ktm_detail.py` (in the master .blend): every pagoda in the valley (30 temples from the older builders, the new site builders' Balkumari, Bagh Bhairab, Uma Maheshwar, Changu, Gokarna, Pashupati) gets carved roof struts in place of plain beams (a deity standing on its vahana, raised arms, aureole, gilded crown, bracket and capital, gilded where the temple's struts are gilded), latticed windows (recessed panel, grid of bars, the long Newar lintel and sill), and bells hanging all along the eaves. Nine zones re-exported (Thamel now leaves its generic houses to the house layer like the other zones).
+- Rafters under the eaves of 103 temple roofs (common rafters on all four sides, hip rafters to the corners, the wall plate), so the underside of a roof reads as timber from below.
+- Shiva-Parvati Dega: the famous upper window, with Shiva (red shawl, matted hair) and Parvati (yellow, gilded crown) leaning out over the sill and watching the square, in a carved frame with lattice panels.
