@@ -141,16 +141,33 @@ export class Film {
     this.data = await fetch('data/film.json', { cache: 'no-cache' }).then((r) => r.json());
     const f = this.qp.get('film');
     if (f === 'studio' || !f) return this.studio();
-    const [place, shot] = f.split(':');
     const aspects = (this.qp.get('aspect') || 'both') === 'both' ? ['9:16', '16:9'] : [this.qp.get('aspect')];
+    const [place, shot] = f.split(':');
+    if (place === 'movie') {   // ?film=movie:kathmandu – a film of many places (data/film.json "films")
+      const F = (this.data.films || {})[shot];
+      if (!F) { this.say(`No film "${shot}" in film.json`); return; }
+      await this.renderJobs(aspects.map((a) => ({ film: shot, clips: this.clipsOf(F), aspect: a })));
+      return;
+    }
     const P = this.data.places[place];
     if (!P) { this.say(`No place "${place}" in film.json`); return; }
     const shots = shot ? P.shots.filter((s) => s.id === shot) : P.shots;
     if (this.qp.has('preview')) return this.preview(place, shots[0], aspects[0]);
     const jobs = [];
-    if (this.qp.get('reel') === '1') for (const a of aspects) jobs.push({ place, shots, aspect: a, reel: true });
-    else for (const a of aspects) for (const s of shots) jobs.push({ place, shots: [s], aspect: a });
+    if (this.qp.get('reel') === '1') for (const a of aspects) jobs.push({ place, clips: shots.map((s) => ({ place, shot: s })), aspect: a, reel: true });
+    else for (const a of aspects) for (const s of shots) jobs.push({ place, clips: [{ place, shot: s }], aspect: a });
     await this.renderJobs(jobs);
+  }
+
+  /** a film's clips: [place, shot, seconds?] -> {place, shot} (a shorter cut keeps the middle of the move) */
+  clipsOf(F) {
+    return F.clips.map(([p, id, dur]) => {
+      const base = this.data.places[p]?.shots.find((x) => x.id === id);
+      if (!base) throw new Error(`film clip ${p}:${id} not found`);
+      const shot = { ...base, _cam: null, _look: null };
+      if (dur && dur < base.dur) { const k = (1 - dur / base.dur) / 2; shot.dur = dur; shot.cut = [k, 1 - k]; }
+      return { place: p, shot };
+    });
   }
 
   say(html) { this.ui.innerHTML = html; }
@@ -165,11 +182,16 @@ export class Film {
       html += `<div class="place"><label><input type="checkbox" class="fplace" data-p="${id}"> ${p.name}</label></div>`;
       for (const s of p.shots) html += `<label class="muted"><input type="checkbox" class="fshot" data-p="${id}" data-s="${s.id}"> ${s.title || s.id} (${s.dur}s)</label>`;
     }
+    const films = Object.entries(this.data.films || {});
+    if (films.length) {
+      html += `<div class="place">Films (many places in one)</div>`;
+      for (const [id, F] of films) html += `<label><input type="checkbox" class="ffilm" data-f="${id}"> ${F.name} (${F.clips.reduce((a, c) => a + (c[2] || this.data.places[c[0]].shots.find((x) => x.id === c[1]).dur), 0)}s)</label>`;
+    }
     html += `<br><button id="fgo">Render selected</button><button id="fall">Select all</button><div id="fstat" class="muted"></div>`;
     this.say(html);
     const q = (s) => this.ui.querySelector(s), qa = (s) => [...this.ui.querySelectorAll(s)];
     qa('.fplace').forEach((c) => c.onchange = () => qa(`.fshot[data-p="${c.dataset.p}"]`).forEach((x) => { x.checked = c.checked; }));
-    q('#fall').onclick = () => qa('.fplace,.fshot').forEach((x) => { x.checked = true; });
+    q('#fall').onclick = () => qa('.fplace,.fshot,.ffilm').forEach((x) => { x.checked = true; });
     q('#fgo').onclick = async () => {
       this.fps = +q('#ffps').value; this.titles = q('#ftitles').checked;
       const aspects = [q('#fa916').checked && '9:16', q('#fa169').checked && '16:9'].filter(Boolean);
@@ -177,9 +199,10 @@ export class Film {
       const jobs = [];
       const byPlace = new Map(); for (const [p, s] of sel) { if (!byPlace.has(p)) byPlace.set(p, []); byPlace.get(p).push(P[p].shots.find((x) => x.id === s)); }
       for (const a of aspects) for (const [p, shots] of byPlace) {
-        if (q('#freel').checked) jobs.push({ place: p, shots, aspect: a, reel: true });
-        else for (const s of shots) jobs.push({ place: p, shots: [s], aspect: a });
+        if (q('#freel').checked) jobs.push({ place: p, clips: shots.map((s) => ({ place: p, shot: s })), aspect: a, reel: true });
+        else for (const s of shots) jobs.push({ place: p, clips: [{ place: p, shot: s }], aspect: a });
       }
+      for (const a of aspects) for (const x of qa('.ffilm:checked')) jobs.push({ film: x.dataset.f, clips: this.clipsOf(this.data.films[x.dataset.f]), aspect: a });
       await this.renderJobs(jobs);
     };
   }
@@ -327,27 +350,37 @@ export class Film {
     throw new Error('this browser cannot encode H.264 video (use Chrome or Edge)');
   }
 
-  drawTitles(place, shot, i, n, frames, first, last) {
+  // titles: the opening card (the place, or the film), a small place caption when a film moves to a new place,
+  // and the end card
+  drawTitles(job, place, i, frames, first, last, newPlace) {
     if (!this.titles) return;
-    const c = this.ctx, w = this.w, h = this.h, P = this.data.places[place];
+    const c = this.ctx, w = this.w, h = this.h, P = job.film ? this.data.films[job.film] : this.data.places[place];
     const vertical = h > w, s = vertical ? w / 1080 : h / 1080;
     const t = i / this.fps, end = frames / this.fps;
     const alpha = (a, b, fade = 0.6) => Math.max(0, Math.min(1, (t - a) / fade, (b - t) / fade));
     c.save(); c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = 18 * s;
-    if (first) {   // the place's name, English and Nepali, in the upper third (clear of reels captions)
+    if (first) {   // English and Nepali, in the upper third (clear of reels captions)
       const a = alpha(0.6, 4.2);
       if (a > 0) {
         c.globalAlpha = a; c.fillStyle = '#fff';
-        const y = vertical ? h * 0.2 : h * 0.16;
-        c.font = `600 ${Math.round(74 * s)}px Georgia, 'Times New Roman', serif`; c.fillText(P.name, w / 2, y);
+        const y = vertical ? h * 0.2 : h * 0.16, big = job.film ? 96 : 74;
+        c.font = `600 ${Math.round(big * s)}px Georgia, 'Times New Roman', serif`; c.fillText(P.name, w / 2, y);
         if (P.local) { c.font = `${Math.round(46 * s)}px 'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif`; c.fillText(P.local, w / 2, y + 64 * s); }
         c.globalAlpha = a * 0.85; c.font = `${Math.round(30 * s)}px system-ui, sans-serif`; c.fillText((P.tagline || '').toUpperCase(), w / 2, y + (P.local ? 118 : 60) * s);
+      }
+    } else if (job.film && newPlace) {   // which place this is: a quiet caption
+      const a = alpha(0.7, 3.6), Q = this.data.places[place];
+      if (a > 0) {
+        c.globalAlpha = a * 0.92; c.fillStyle = '#fff'; c.textAlign = vertical ? 'center' : 'left';
+        const x = vertical ? w / 2 : 90 * s, y = vertical ? h * 0.16 : h - 120 * s;
+        c.font = `600 ${Math.round(46 * s)}px Georgia, serif`; c.fillText(Q.name, x, y);
+        c.globalAlpha = a * 0.8; c.font = `${Math.round(34 * s)}px 'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif`; c.fillText(Q.local || '', x, y + 46 * s);
       }
     }
     if (last) {    // end card
       const a = alpha(end - 3.2, end + 1);
       if (a > 0) {
-        c.globalAlpha = a; c.fillStyle = '#fff';
+        c.globalAlpha = a; c.fillStyle = '#fff'; c.textAlign = 'center';
         const y = vertical ? h * 0.62 : h * 0.72;
         c.font = `600 ${Math.round(58 * s)}px Georgia, serif`; c.fillText('Explore Kathmandu in 3D', w / 2, y);
         c.font = `${Math.round(36 * s)}px system-ui, sans-serif`; c.fillStyle = '#f0c46a'; c.fillText('thekathmandu.vercel.app', w / 2, y + 60 * s);
@@ -362,12 +395,12 @@ export class Film {
       const job = jobs[j];
       try {
         const blob = await this.renderJob(job, `${j + 1}/${jobs.length}`);
-        const name = `${job.place}${job.reel ? '-reel' : '-' + job.shots[0].id}_${job.aspect.replace(':', 'x')}.mp4`;
+        const name = `${job.film ? job.film + '-film' : job.place + (job.reel ? '-reel' : '-' + job.clips[0].shot.id)}_${job.aspect.replace(':', 'x')}.mp4`;
         const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
         document.body.appendChild(a); a.click(); a.remove();
         done.push(`${name} (${(blob.size / 1e6).toFixed(1)} MB)`);
         this.lastBlob = blob; this.lastName = name;
-      } catch (e) { console.error(e); done.push(`${job.place} ${job.aspect}: failed – ${e.message}`); }
+      } catch (e) { console.error(e); done.push(`${job.film || job.place} ${job.aspect}: failed – ${e.message}`); }
       await sleep(400);
     }
     this.say(`<h3>Done</h3>${done.join('<br>')}<br><span class="muted">The films are in your Downloads folder.</span>`);
@@ -376,8 +409,7 @@ export class Film {
   }
 
   async renderJob(job, label) {
-    const { place, shots, aspect } = job;
-    this.place = this.data.places[place];
+    const { clips, aspect } = job;
     this.frameCanvas(aspect);
     const cfg = await this.encoderFor(this.w, this.h);
     const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: this.w, height: this.h, frameRate: this.fps }, fastStart: 'in-memory' });
@@ -387,20 +419,23 @@ export class Film {
     this.app.film.driving = true;
     let n = 0;
     const dip = Math.round(0.5 * this.fps);
-    for (let si = 0; si < shots.length; si++) {
-      const shot = shots[si];
+    const shots = clips.map((c) => c.shot);
+    for (let si = 0; si < clips.length; si++) {
+      const { place, shot } = clips[si];
+      const newPlace = si > 0 && clips[si - 1].place !== place;
+      this.place = this.data.places[place];
       shot._cam = null; shot._look = null;
       this.setScene(shot);
-      this.say(`Rendering ${label} · <b>${this.data.places[place].name}</b> · ${shot.title || shot.id} · ${aspect}<br><span class="muted">getting the place ready…</span>`);
+      this.say(`Rendering ${label} · <b>${this.data.places[place].name}</b> · ${shot.title || shot.id} · ${aspect} · clip ${si + 1}/${clips.length}<br><span class="muted">getting the place ready…</span>`);
       await this.ready(shot);
       const frames = Math.round(shot.dur * this.fps);
       for (let i = 0; i < frames; i++) {
         if (err) throw err;
-        const t = i / (frames - 1);
+        const u = i / (frames - 1), t = shot.cut ? lerp(shot.cut[0], shot.cut[1], u) : u;
         this.applyCamera(shot, t);
         // dip to black between the shots of a reel, fade in and out at the ends
         let fade = 0;
-        if (job.reel || shots.length > 1) {
+        if (shots.length > 1) {
           if (si > 0 && i < dip) fade = 1 - i / dip;
           if (si < shots.length - 1 && i > frames - dip) fade = (i - (frames - dip)) / dip;
         }
@@ -410,7 +445,7 @@ export class Film {
         this.grade.uniforms.uTime.value = (n % 997) * 0.37;
         this.app.frame(1 / this.fps);
         this.ctx.drawImage(this.app.renderer.domElement, 0, 0, this.w, this.h);
-        this.drawTitles(place, shot, i, n, frames, si === 0, si === shots.length - 1);
+        this.drawTitles(job, place, i, frames, si === 0, si === shots.length - 1, newPlace);
         const vf = new VideoFrame(this.out, { timestamp: Math.round(n * 1e6 / this.fps), duration: Math.round(1e6 / this.fps) });
         enc.encode(vf, { keyFrame: n % (this.fps * 2) === 0 });
         vf.close(); n++;

@@ -434,65 +434,219 @@
    ],
    "shots": [
     {
-     "id": "temples",
-     "title": "Temples of the old palace",
+     "id": "aerial",
+     "title": "Over the old palace",
      "dur": 12,
-     "time": 0.73,
-     "blur": 0.15,
-     "orbit": {
-      "r": [
-       7.5,
-       6.0
-      ],
-      "h": [
-       3.2,
-       2.2
-      ],
-      "a": [
-       -120,
-       -60
-      ],
-      "look": {
-       "r": 0,
-       "h": 0.7
-      }
-     },
-     "lens": 35
-    },
-    {
-     "id": "rise",
-     "title": "Over the rooftops",
-     "dur": 10,
-     "time": 0.3,
-     "blur": 0.1,
+     "time": 0.29,
+     "blur": 0.08,
      "keys": [
       {
-       "cam": {
-        "r": 5.5,
-        "a": -110,
-        "h": 0.9
-       },
-       "look": {
-        "r": 0,
-        "h": 1.0
-       }
+       "cam": [
+        -7.0,
+        -10.0,
+        5.5
+       ],
+       "look": [
+        0.03,
+        1.93,
+        0.8
+       ]
       },
       {
-       "cam": {
-        "r": 9,
-        "a": -100,
-        "h": 6
-       },
-       "look": {
-        "r": 0,
-        "h": 0.4
-       }
+       "cam": [
+        3.5,
+        -6.0,
+        3.4
+       ],
+       "look": [
+        6.0,
+        2.5,
+        1.0
+       ]
+      },
+      {
+       "cam": [
+        9.5,
+        -6.5,
+        4.6
+       ],
+       "look": [
+        14.68,
+        7.83,
+        2.6
+       ]
       }
      ],
      "lens": [
       28,
       35
      ]
+    },
+    {
+     "id": "majudega",
+     "title": "Maju Dega at dawn",
+     "dur": 9,
+     "time": 0.28,
+     "blur": 0.35,
+     "keys": [
+      {
+       "cam": [
+        3.1,
+        1.75,
+        0.1
+       ],
+       "look": [
+        0.03,
+        1.93,
+        1.2
+       ]
+      },
+      {
+       "cam": [
+        2.2,
+        1.85,
+        0.55
+       ],
+       "look": [
+        0.03,
+        1.93,
+        1.9
+       ]
+      }
+     ],
+     "lens": [
+      24,
+      32
+     ]
+    },
+    {
+     "id": "window",
+     "title": "Shiva and Parvati at the window",
+     "dur": 8,
+     "time": 0.31,
+     "blur": 0.45,
+     "keys": [
+      {
+       "cam": [
+        2.65,
+        1.55,
+        0.85
+       ],
+       "look": [
+        2.65,
+        3.0,
+        0.95
+       ]
+      },
+      {
+       "cam": [
+        2.65,
+        2.15,
+        0.95
+       ],
+       "look": [
+        2.65,
+        3.0,
+        1.0
+       ]
+      }
+     ],
+     "lens": 50
+    },
+    {
+     "id": "basantapur",
+     "title": "Basantapur tower",
+     "dur": 10,
+     "time": 0.72,
+     "blur": 0.25,
+     "c": [
+      12.0,
+      -1.95
+     ],
+     "orbit": {
+      "r": [
+       4.4,
+       3.6
+      ],
+      "h": [
+       0.5,
+       1.6
+      ],
+      "a": [
+       -125,
+       -70
+      ],
+      "look": {
+       "r": 0,
+       "h": 2.2
+      }
+     },
+     "lens": 32
+    },
+    {
+     "id": "taleju",
+     "title": "Taleju above the city",
+     "dur": 11,
+     "time": 0.735,
+     "blur": 0.12,
+     "c": [
+      14.68,
+      7.83
+     ],
+     "orbit": {
+      "r": [
+       6.5,
+       5.2
+      ],
+      "h": [
+       5.2,
+       4.2
+      ],
+      "a": [
+       205,
+       255
+      ],
+      "look": {
+       "r": 0,
+       "h": 3.4
+      }
+     },
+     "lens": 35
+    },
+    {
+     "id": "kasthamandap",
+     "title": "Kasthamandap at dusk",
+     "dur": 10,
+     "time": 0.775,
+     "blur": 0.35,
+     "settle": 8,
+     "keys": [
+      {
+       "cam": [
+        -0.4,
+        -1.7,
+        0.15
+       ],
+       "look": [
+        -3.21,
+        -1.12,
+        0.7
+       ]
+      },
+      {
+       "cam": [
+        -1.1,
+        -1.95,
+        0.22
+       ],
+       "look": [
+        -3.21,
+        -1.12,
+        0.8
+       ]
+      }
+     ],
+     "lens": 32
     }
    ]
   },
@@ -1035,6 +1189,229 @@
      },
      "lens": 32
     }
+   ]
+  },
+  "valley": {
+   "name": "Kathmandu Valley",
+   "local": "काठमाडौं उपत्यका",
+   "tagline": "Nepal",
+   "c": [
+    0,
+    1.9
+   ],
+   "shots": [
+    {
+     "id": "opening",
+     "title": "Dawn over the valley",
+     "dur": 12,
+     "time": 0.265,
+     "timeTo": 0.285,
+     "blur": 0.0,
+     "keys": [
+      {
+       "cam": [
+        80,
+        -460,
+        140
+       ],
+       "look": [
+        0,
+        120,
+        0
+       ]
+      },
+      {
+       "cam": [
+        40,
+        -220,
+        70
+       ],
+       "look": [
+        0,
+        40,
+        0
+       ]
+      },
+      {
+       "cam": [
+        18,
+        -70,
+        22
+       ],
+       "look": [
+        3,
+        2,
+        0
+       ]
+      }
+     ],
+     "lens": [
+      30,
+      38
+     ]
+    },
+    {
+     "id": "night",
+     "title": "The valley at night",
+     "dur": 12,
+     "time": 0.86,
+     "blur": 0.0,
+     "settle": 6,
+     "orbit": {
+      "c": [
+       200,
+       40
+      ],
+      "r": [
+       420,
+       380
+      ],
+      "h": [
+       120,
+       95
+      ],
+      "a": [
+       -120,
+       -70
+      ],
+      "look": {
+       "r": 0,
+       "h": 0
+      }
+     },
+     "lens": 35
+    }
+   ]
+  }
+ },
+ "films": {
+  "kathmandu": {
+   "name": "Kathmandu",
+   "local": "काठमाडौं",
+   "tagline": "The living valley · Nepal",
+   "clips": [
+    [
+     "valley",
+     "opening",
+     8
+    ],
+    [
+     "kathmandu-durbar",
+     "aerial",
+     7
+    ],
+    [
+     "kathmandu-durbar",
+     "majudega",
+     5
+    ],
+    [
+     "kathmandu-durbar",
+     "window",
+     4
+    ],
+    [
+     "swayambhunath",
+     "eyes",
+     6
+    ],
+    [
+     "boudhanath",
+     "eyes",
+     6
+    ],
+    [
+     "boudhanath",
+     "kora",
+     5
+    ],
+    [
+     "pashupatinath",
+     "roofs",
+     6
+    ],
+    [
+     "pashupatinath",
+     "aarati",
+     5
+    ],
+    [
+     "patan-durbar",
+     "temples",
+     6
+    ],
+    [
+     "bhaktapur",
+     "nyatapola",
+     6
+    ],
+    [
+     "bhaktapur",
+     "pottery",
+     4
+    ],
+    [
+     "changunarayan",
+     "garuda",
+     5
+    ],
+    [
+     "thimi",
+     "sindoor",
+     6
+    ],
+    [
+     "kirtipur",
+     "chilancho",
+     6
+    ],
+    [
+     "kathmandu-durbar",
+     "kasthamandap",
+     5
+    ],
+    [
+     "valley",
+     "night",
+     8
+    ]
+   ]
+  },
+  "kathmandu-city": {
+   "name": "Kathmandu Durbar Square",
+   "local": "हनुमानढोका दरबार क्षेत्र",
+   "tagline": "Basantapur · Hanuman Dhoka",
+   "clips": [
+    [
+     "kathmandu-durbar",
+     "aerial",
+     8
+    ],
+    [
+     "kathmandu-durbar",
+     "majudega",
+     6
+    ],
+    [
+     "kathmandu-durbar",
+     "window",
+     5
+    ],
+    [
+     "kathmandu-durbar",
+     "basantapur",
+     6
+    ],
+    [
+     "kathmandu-durbar",
+     "taleju",
+     7
+    ],
+    [
+     "kathmandu-durbar",
+     "kasthamandap",
+     7
+    ]
    ]
   }
  }
