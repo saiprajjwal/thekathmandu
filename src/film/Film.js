@@ -130,6 +130,7 @@ export class Film {
     this.fps = +(this.qp.get('fps') || 30);
     this.ss = +(this.qp.get('ss') || 1.5);
     this.titles = this.qp.get('titles') !== '0';
+    this.slow = +(this.qp.get('slow') || 1);   // longer, slower shots (room to talk over them)
     addEventListener('keydown', (e) => { if (e.key === 'h') this.ui.hidden = !this.ui.hidden; });
     if (this.qp.has('clean')) this.ui.hidden = true;
     window.__film = this; window.__THREE = THREE;
@@ -177,7 +178,8 @@ export class Film {
     let html = `<h3>Film studio</h3><div class="muted">Pick shots and formats, then Render. Each film downloads as an MP4. Keep this tab in front while it renders.</div>
       <label><input type="checkbox" id="fa916" checked> Reels 9:16 (1080×1920)</label><label><input type="checkbox" id="fa169" checked> YouTube 16:9 (1920×1080)</label><br>
       <label><input type="checkbox" id="freel"> join each place's shots into one film</label><label><input type="checkbox" id="ftitles" ${this.titles ? 'checked' : ''}> titles</label>
-      <label>fps <select id="ffps"><option>30</option><option>60</option></select></label>`;
+      <label>fps <select id="ffps"><option>30</option><option>60</option></select></label>
+      <label>length <select id="fslow"><option value="1">normal</option><option value="1.5">long ×1.5</option><option value="2">extra long ×2</option></select></label>`;
     for (const [id, p] of Object.entries(P)) {
       html += `<div class="place"><label><input type="checkbox" class="fplace" data-p="${id}"> ${p.name}</label></div>`;
       for (const s of p.shots) html += `<label class="muted"><input type="checkbox" class="fshot" data-p="${id}" data-s="${s.id}"> ${s.title || s.id} (${s.dur}s)</label>`;
@@ -193,7 +195,7 @@ export class Film {
     qa('.fplace').forEach((c) => c.onchange = () => qa(`.fshot[data-p="${c.dataset.p}"]`).forEach((x) => { x.checked = c.checked; }));
     q('#fall').onclick = () => qa('.fplace,.fshot,.ffilm').forEach((x) => { x.checked = true; });
     q('#fgo').onclick = async () => {
-      this.fps = +q('#ffps').value; this.titles = q('#ftitles').checked;
+      this.fps = +q('#ffps').value; this.titles = q('#ftitles').checked; this.slow = +q('#fslow').value;
       const aspects = [q('#fa916').checked && '9:16', q('#fa169').checked && '16:9'].filter(Boolean);
       const sel = qa('.fshot:checked').map((x) => [x.dataset.p, x.dataset.s]);
       const jobs = [];
@@ -404,13 +406,14 @@ export class Film {
         c.globalAlpha = a * 0.8; c.font = `${Math.round(34 * s)}px 'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif`; c.fillText(Q.local || '', x, y + 46 * s);
       }
     }
-    if (last) {    // end card
+    if (last) {    // end card (data/film.json "endcard"; the line under it only when one is set)
+      const E = this.data.endcard || { title: 'Explore Kathmandu in 3D' };
       const a = alpha(end - 3.2, end + 1);
-      if (a > 0) {
+      if (a > 0 && E.title) {
         c.globalAlpha = a; c.fillStyle = '#fff'; c.textAlign = 'center';
         const y = vertical ? h * 0.62 : h * 0.72;
-        this.fit(c, 'Explore Kathmandu in 3D', '600 {}px Georgia, serif', 58 * s, w * 0.86); c.fillText('Explore Kathmandu in 3D', w / 2, y);
-        c.font = `${Math.round(36 * s)}px system-ui, sans-serif`; c.fillStyle = '#f0c46a'; c.fillText('thekathmandu.vercel.app', w / 2, y + 60 * s);
+        this.fit(c, E.title, '600 {}px Georgia, serif', 58 * s, w * 0.86); c.fillText(E.title, w / 2, y);
+        if (E.sub) { c.font = `${Math.round(36 * s)}px system-ui, sans-serif`; c.fillStyle = '#f0c46a'; c.fillText(E.sub, w / 2, y + 60 * s); }
       }
     }
     c.restore();
@@ -462,7 +465,7 @@ export class Film {
       this.setScene(shot);
       this.say(`Rendering ${label} · <b>${this.data.places[place].name}</b> · ${shot.title || shot.id} · ${aspect} · clip ${si + 1}/${clips.length}<br><span class="muted">getting the place ready…</span>`);
       await this.ready(shot);
-      const frames = Math.round(shot.dur * this.fps);
+      const frames = Math.round(shot.dur * this.slow * this.fps);
       for (let i = 0; i < frames; i++) {
         if (err) throw err;
         const u = i / (frames - 1), t = shot.cut ? lerp(shot.cut[0], shot.cut[1], u) : u;
