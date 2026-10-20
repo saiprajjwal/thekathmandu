@@ -272,3 +272,8 @@ All ten landmarks now have a detailed zone, and all three tours are live.
   (1.70 m, was 2.6 m); nobody is drawn within ~4 m of the camera.
 - **Light.** Sun shadow map hugs the camera (≈14 units across at street level, ~8 cm texels) with texel-scaled normal
   bias; a little more sky fill; valley haze raised to a believable ~15% at 5 km.
+- **Shiva-Parvati window** (`ktm_shivaparvati.py`, `build_figures.py`): the primitive figures (sphere heads, box
+  bodies, twice life size in a 4.8 m window) replaced by life-size MakeHuman figures of Shiva (saffron, topknot) and
+  Parvati (red), posed leaning on the rail, in a 1.8 m carved timber window; the house gets the PBR brick and timber.
+- **Broken temple check:** a scan of every temple for roofs detached from their tiers found only Maju Dega (its three
+  roofs had been replaced by a generic set floating half a storey high); fixed by the rebuild above.
