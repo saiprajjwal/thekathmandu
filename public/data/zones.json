@@ -15,7 +15,7 @@
   {
    "id": "kathmandu-core",
    "name": "Kathmandu Core",
-   "subtitle": "Basantapur · New Road · Asan · Indra Chowk",
+   "subtitle": "Basantapur \u00b7 New Road \u00b7 Asan \u00b7 Indra Chowk",
    "bbox_geo": [
     27.694,
     85.3,
@@ -29,12 +29,12 @@
     73.43
    ],
    "url": "assets/valley/kathmandu-core.glb",
-   "bytes": 2378448
+   "bytes": 3824044
   },
   {
    "id": "thamel",
    "name": "Thamel",
-   "subtitle": "Thamel · Narayanhiti · Lazimpat edge",
+   "subtitle": "Thamel \u00b7 Narayanhiti \u00b7 Lazimpat edge",
    "bbox_geo": [
     27.712,
     85.3,
@@ -48,7 +48,7 @@
     202.81
    ],
    "url": "assets/valley/thamel.glb",
-   "bytes": 1907124
+   "bytes": 523528
   },
   {
    "id": "swayambhu",
@@ -73,7 +73,7 @@
   {
    "id": "patan",
    "name": "Patan",
-   "subtitle": "Lalitpur · Patan Durbar Square",
+   "subtitle": "Lalitpur \u00b7 Patan Durbar Square",
    "bbox_geo": [
     27.66,
     85.312,
@@ -87,12 +87,12 @@
     -185.34
    ],
    "url": "assets/valley/patan.glb",
-   "bytes": 676000
+   "bytes": 1301720
   },
   {
    "id": "pashupatinath",
    "name": "Pashupatinath",
-   "subtitle": "Bagmati ghats · Gaushala",
+   "subtitle": "Bagmati ghats \u00b7 Gaushala",
    "bbox_geo": [
     27.7,
     85.338,
@@ -106,7 +106,7 @@
     128.88
    ],
    "url": "assets/valley/pashupatinath.glb",
-   "bytes": 1998652,
+   "bytes": 2152856,
    "relief": "data/relief-pashupatinath.json"
   },
   {
@@ -131,7 +131,7 @@
   {
    "id": "bhaktapur",
    "name": "Bhaktapur",
-   "subtitle": "Durbar Square · Taumadhi · Nyatapola",
+   "subtitle": "Durbar Square \u00b7 Taumadhi \u00b7 Nyatapola",
    "bbox_geo": [
     27.664,
     85.418,
@@ -145,7 +145,7 @@
     -222.3
    ],
    "url": "assets/valley/bhaktapur.glb",
-   "bytes": 701100
+   "bytes": 1380256
   },
   {
    "id": "budhanilkantha",
@@ -170,7 +170,7 @@
   {
    "id": "gokarna",
    "name": "Gokarna",
-   "subtitle": "Gokarna Mahadev · Bagmati",
+   "subtitle": "Gokarna Mahadev \u00b7 Bagmati",
    "bbox_geo": [
     27.732,
     85.382,
@@ -184,7 +184,7 @@
     369.16
    ],
    "url": "assets/valley/gokarna.glb",
-   "bytes": 120640
+   "bytes": 252920
   },
   {
    "id": "dakshinkali",
@@ -223,7 +223,7 @@
     165.85
    ],
    "url": "assets/valley/changunarayan.glb",
-   "bytes": 2022516,
+   "bytes": 2168080,
    "relief": "data/relief-changunarayan.json"
   },
   {
@@ -243,7 +243,7 @@
     -180.7
    ],
    "url": "assets/valley/kirtipur.glb",
-   "bytes": 581036,
+   "bytes": 796580,
    "relief": "data/relief-kirtipur.json"
   },
   {
@@ -263,7 +263,7 @@
     -162.23
    ],
    "url": "assets/valley/thimi.glb",
-   "bytes": 214748
+   "bytes": 312504
   }
  ]
 }
