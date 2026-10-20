@@ -8,6 +8,7 @@ export class UI {
   constructor(app) {
     this.app = app;
     this.panel = $('#panel'); this.card = $('#card');
+    fetch('data/visit.json').then((r) => r.json()).then((v) => { this.visit = v; }).catch(() => {});
     document.querySelectorAll('[data-panel]').forEach((b) => b.addEventListener('click', () => this.togglePanel(b.dataset.panel)));
     document.querySelectorAll('[data-action="overview"]').forEach((b) => b.addEventListener('click', () => { this.closeAll(); app.overview(); }));
     $('#sound').addEventListener('click', () => app.audio.setEnabled(!store.get('sound')));
@@ -146,6 +147,22 @@ export class UI {
     p.querySelector('[data-reset]')?.addEventListener('click', () => { a.discovery.reset(); this.render('discover'); });
   }
 
+  /** practical visitor information: tickets, hours, best time, how long, tips (data/visit.json) */
+  visitHTML(id) {
+    const V = this.visit?.sites?.[id];
+    if (!V) return '';
+    return `<details class="visit" open><summary>Plan your visit</summary>
+      <table class="tickets">${V.tickets.map(([who, p]) => `<tr><td>${esc(who)}</td><td>${esc(p)}</td></tr>`).join('')}</table>
+      <dl>
+        <dt>Hours</dt><dd>${esc(V.hours)}</dd>
+        <dt>Best time</dt><dd>${esc(V.best)}</dd>
+        <dt>Allow</dt><dd>${esc(V.time)}</dd>
+      </dl>
+      ${V.tips?.length ? `<ul class="tips">${V.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+      <p class="meta">Prices checked ${esc(this.visit.checked)}; they change, so confirm at the ticket counter. Sources: ${V.sources.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>`).join(' · ')}</p>
+    </details>`;
+  }
+
   showCard(sel) {
     if (!sel) { this.card.hidden = true; return; }
     const a = this.app;
@@ -157,6 +174,7 @@ export class UI {
         ${l.image ? `<img src="${esc(l.image)}" alt="" style="width:100%;border-radius:14px;margin-bottom:16px" />` : ''}
         <p class="summary">${esc(l.summary)}</p>
         <ul>${l.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
+        ${this.visitHTML(l.id)}
         <p class="meta">Sources: ${l.sources.map((s) => `<a href="${esc(s)}" target="_blank" rel="noopener">${esc(host(s))}</a>`).join(' · ')}${l.verified ? '' : ' · <span title="Awaiting human review">pending review</span>'}</p>`;
     } else if (sel.type === 'discovery') {
       const d = a.discovery.points.find((q) => q.id === sel.id);

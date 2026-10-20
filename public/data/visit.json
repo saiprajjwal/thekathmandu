@@ -1,0 +1,126 @@
+{
+ "about": "Practical visitor information for each landmark card. Ticket prices are in Nepali rupees (NPR) as last published by the site or in the news; they change, so the card says when they were checked and asks visitors to confirm at the counter.",
+ "checked": "October 2026",
+ "sites": {
+  "kathmandu-durbar": {
+   "tickets": [["Foreigners", "NPR 1,000"], ["SAARC nationals", "NPR 500"], ["Nepalis, children under 10", "free"]],
+   "hours": "Ticket counters about 9:00–17:00; the square itself is always open. The ticket includes the Hanuman Dhoka palace museum (closes around 17:00).",
+   "best": "Early morning, when the porters, pigeons and flower sellers fill Basantapur; Indra Jatra (September) for the chariots and the Kumari.",
+   "time": "2–3 hours",
+   "tips": ["Photographing the Kumari, the living goddess, is not allowed.", "A 15–20 minute walk from Thamel through Asan and Indra Chowk."],
+   "sources": ["https://english.onlinekhabar.com/hanumandhoka-durbar-square-collects-rs-194-million-in-revenue.html", "https://www.amazingkathmandu.com/nepal-entrance-fees/"]
+  },
+  "swayambhunath": {
+   "tickets": [["Foreigners", "NPR 200"], ["SAARC nationals", "NPR 50"], ["Nepalis, children under 10", "free"]],
+   "hours": "About 5:00–20:00.",
+   "best": "Early morning, with pilgrims on the kora, or late afternoon for the view over the city.",
+   "time": "1–2 hours",
+   "tips": ["Walk round the stupa clockwise.", "Mind the monkeys: they snatch food, bottles and sunglasses.", "The eastern stairway has 365 steps; there is also a road to the western entrance.", "About 3 km west of Thamel."],
+   "sources": ["https://www.amazingkathmandu.com/swayambhunath-temple-entrance-fee-guide/", "https://www.thelongestwayhome.com/travel-guides/nepal/swayambhunath-monkey-temple.html", "https://www.amazingkathmandu.com/nepal-entrance-fees/"]
+  },
+  "boudhanath": {
+   "tickets": [["Foreigners", "NPR 400"], ["SAARC nationals", "NPR 100"], ["Nepalis, children under 10", "free"]],
+   "hours": "About 5:30–20:00 (tickets are checked during the day).",
+   "best": "Dusk, when the kora is busiest and the butter lamps are lit; full-moon days and Losar (Tibetan new year, February or March).",
+   "time": "1–2 hours",
+   "tips": ["Walk the kora clockwise and turn the prayer wheels with your right hand.", "The rooftop cafés round the square look straight at the eyes.", "About 6 km east of Thamel, 20–30 minutes by taxi."],
+   "sources": ["https://www.bhaktapur.com/entry-fees-of-the-heritage-sites-in-nepal/", "https://www.amazingkathmandu.com/nepal-entrance-fees/"]
+  },
+  "pashupatinath": {
+   "tickets": [["Foreign visitors", "NPR 1,000"], ["Nepalis", "free"]],
+   "hours": "The temple area about 4:00–21:00.",
+   "best": "The evening aarati on the Bagmati, around sunset; Maha Shivaratri (February or March) brings sadhus and pilgrims from across South Asia.",
+   "time": "About 2 hours",
+   "tips": ["Only Hindus may enter the main temple; others look on from the east bank and the terraces of shrines.", "Cremations take place on the ghats: keep a respectful distance and do not photograph mourners.", "About 5 km east of Thamel."],
+   "sources": ["https://www.bhaktapur.com/entry-fees-of-the-heritage-sites-in-nepal/", "https://www.amazingkathmandu.com/nepal-entrance-fees/"]
+  },
+  "patan-durbar": {
+   "tickets": [["Foreigners", "NPR 1,000"], ["SAARC nationals", "NPR 250"], ["Nepalis", "Patan Museum only"]],
+   "hours": "Tickets from 9:00; the counter closes between 17:00 and 19:00. The ticket includes the Patan Museum (closes around 17:00).",
+   "best": "Morning; Krishna Janmashtami (August or September) at the Krishna Mandir.",
+   "time": "2–3 hours with the museum",
+   "tips": ["The Patan Museum in Keshav Narayan Chowk is one of the best in South Asia.", "The metalworkers' and woodcarvers' workshops are in the lanes behind the square.", "About 5 km south of Thamel."],
+   "sources": ["https://www.bhaktapur.com/entry-fees-of-the-heritage-sites-in-nepal/", "https://www.amazingkathmandu.com/nepal-entrance-fees/"]
+  },
+  "bhaktapur-durbar": {
+   "tickets": [["Foreigners", "USD 15 or NPR 2,000"], ["SAARC nationals", "NPR 500"], ["Nepalis, children under 10", "free"]],
+   "hours": "Ticket counters about 7:00–19:00. One ticket covers the old town: Durbar Square, Taumadhi, Tachupal and Pottery Square.",
+   "best": "A whole day, staying for the evening light on Taumadhi; Bisket Jatra at the Nepali new year (April).",
+   "time": "Half a day or more",
+   "tips": ["Try juju dhau, Bhaktapur's 'king of curds'.", "About 13 km east of Kathmandu, 45–60 minutes by taxi or bus."],
+   "sources": ["https://thetourismtimes.com/news/travel-leisure/bhaktapur-municipality-increases-entry-fee-for-non-saarc-tourists", "https://www.bhaktapur.com/entry-fees-of-the-heritage-sites-in-nepal/"]
+  },
+  "nyatapola": {
+   "tickets": [["Bhaktapur ticket", "included"]],
+   "hours": "Taumadhi Square is always open.",
+   "best": "Late afternoon, from the café terraces round the square.",
+   "time": "30 minutes",
+   "tips": ["Climb the stairway past the five pairs of guardians: the wrestlers Jayamal and Phattu, elephants, lions, griffins and the goddesses Baghini and Singhini.", "The shrine at the top is for the priests; visitors stay on the plinth."],
+   "sources": ["https://www.bhaktapur.com/entry-fees-of-the-heritage-sites-in-nepal/"]
+  },
+  "budhanilkantha": {
+   "tickets": [["Entry", "no fee at present"]],
+   "hours": "From early morning; the morning puja is the time to come.",
+   "best": "Early morning; Haribodhini Ekadashi (October or November) draws huge crowds.",
+   "time": "1 hour",
+   "tips": ["Non-Hindus usually look on from outside the enclosure round the sleeping Vishnu; rules are applied differently from day to day.", "Dress modestly and do not photograph the image.", "About 8 km north of Kathmandu, 30–40 minutes by taxi."],
+   "sources": ["https://www.thelongestwayhome.com/travel-guides/nepal/kathmandu/budhanilkantha.html"]
+  },
+  "gokarna": {
+   "tickets": [["Entry", "confirm locally"]],
+   "hours": "Daytime.",
+   "best": "Gokarna Aunsi (the new moon of Bhadra, August or September), when sons honour their fathers at the river.",
+   "time": "1 hour",
+   "tips": ["The courtyard is full of old stone images of the gods; the temple stands on the Bagmati at the edge of the Gokarna forest.", "About 10 km north-east of Thamel."],
+   "sources": ["https://en.wikipedia.org/wiki/Gokarneshwar_Mahadev_Temple"]
+  },
+  "dakshinkali": {
+   "tickets": [["Entry", "free"]],
+   "hours": "About 5:00–12:00 for worship.",
+   "best": "Tuesday or Saturday morning (6–9) for the offerings; any other day is quiet.",
+   "time": "1–2 hours, more with Pharping",
+   "tips": ["Animal sacrifices are offered on Tuesdays and Saturdays; do not photograph the rituals without consent.", "Take off your shoes at the shrine and dress modestly.", "About 22 km south-west of Kathmandu, 45–60 minutes; combine it with the monasteries of Pharping."],
+   "sources": ["https://kathmandu.im/attractions/dakshinkali-temple"]
+  },
+  "changunarayan": {
+   "tickets": [["Foreigners", "NPR 400"], ["SAARC nationals", "NPR 300"], ["Nepalis", "free"]],
+   "hours": "Ticketed visits about 9:00–17:00.",
+   "best": "Morning, then walk down to Bhaktapur (about 2 hours) or on to Nagarkot.",
+   "time": "1–2 hours",
+   "tips": ["The oldest temple in the valley: its stone inscription dates from 464 CE.", "The stone Garuda kneeling before the door and the Vishnu sculptures in the courtyard are 5th–9th century.", "About 22 km east of Kathmandu, 6 km north of Bhaktapur."],
+   "sources": ["https://english.onlinekhabar.com/changunarayan-temple-welcomes-more-than-31000-tourists.html"]
+  },
+  "kirtipur": {
+   "tickets": [["Entry", "no ticket for the old town (confirm locally)"]],
+   "hours": "Always open.",
+   "best": "Late afternoon: the sunset over the valley from the Chilancho stupa and Bagh Bhairab.",
+   "time": "2–3 hours",
+   "tips": ["Newar food in the old town is a highlight.", "About 5 km south-west of Kathmandu, beyond Tribhuvan University."],
+   "sources": ["https://en.wikipedia.org/wiki/Kirtipur"]
+  },
+  "thimi": {
+   "tickets": [["Entry", "no ticket"]],
+   "hours": "Always open.",
+   "best": "Sindoor Jatra, the day after the Nepali new year (April), when the town turns red with vermilion; any morning to see the potters at work.",
+   "time": "1–2 hours",
+   "tips": ["Thimi's potters make the pots, masks and figures sold all over the valley.", "Between Kathmandu and Bhaktapur, about 10 km east."],
+   "sources": ["https://en.wikipedia.org/wiki/Madhyapur_Thimi"]
+  },
+  "dattatreya-square": {
+   "tickets": [["Bhaktapur ticket", "included"]],
+   "hours": "Always open; the museums about 10:00–17:00.",
+   "best": "Morning, before the day visitors.",
+   "time": "1 hour",
+   "tips": ["See the Peacock Window in the lane beside the Pujari Math.", "The woodcarving and brass and bronze museums are in the old maths on the square."],
+   "sources": ["https://www.bhaktapur.com/entry-fees-of-the-heritage-sites-in-nepal/"]
+  },
+  "pottery-square": {
+   "tickets": [["Bhaktapur ticket", "included"]],
+   "hours": "Workshops in daylight.",
+   "best": "Morning, when the potters are at their wheels and the pots are set out to dry.",
+   "time": "30–60 minutes",
+   "tips": ["Some workshops let visitors try the wheel for a small fee.", "Walk carefully: the square is covered in drying pots."],
+   "sources": ["https://www.bhaktapur.com/entry-fees-of-the-heritage-sites-in-nepal/"]
+  }
+ }
+}

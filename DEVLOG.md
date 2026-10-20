@@ -243,3 +243,6 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 
 ### The Himalaya
 - `pipeline/build_himalaya.py` + `src/world/Himalaya.js`: the range north and east of the valley from real elevation data (AWS terrain tiles, fetched on the Mac): Ganesh Himal, Langtang Lirung, the Jugal range with Dorje Lakpa, Gauri Shankar and the Rolwaling, Everest far to the east, and the green hills between; a 646×251 grid (440 m), true heights with the earth's curvature and refraction, so from the valley floor the peaks stand just over Shivapuri as they do in life. Snow from height and slope with a ragged snow line, rock, alpine meadow and forest below, haze that thins with altitude and leans to the sky's blue on clear days. Film shots: "The Himalaya at sunrise" (rising over Shivapuri) and "Ganesh Himal over the city" (telephoto), in the intro and Kathmandu films.
+
+### Plan your visit
+- `public/data/visit.json` + landmark cards: for all 15 landmarks, tickets (foreigners, SAARC, Nepalis), hours, best time and festivals, how long to allow, etiquette and getting there, with the date the prices were checked and their sources (news reports and visitor guides, October 2026).
