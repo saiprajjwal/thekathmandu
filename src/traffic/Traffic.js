@@ -160,7 +160,7 @@ export class Traffic {
       v.lane.sample(THREE.MathUtils.clamp(v.s, 0, v.lane.len), this.pos, this.dir);
       if (v.dir < 0) this.dir.negate();
       this.side.crossVectors(this.dir, this.up);
-      const off = v.lane.oneway ? 0 : 0.12 + v.lane.w * 0.07;
+      const off = v.lane.oneway ? 0 : (v.lane.off ?? 0.12 + v.lane.w * 0.07);
       this.pos.addScaledVector(this.side, off);
       this.q.setFromAxisAngle(this.up, Math.atan2(-this.dir.z, this.dir.x));
       this.m.compose(this.pos, this.q, this.s);

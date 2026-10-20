@@ -9,7 +9,8 @@ import { Traffic } from '../traffic/Traffic.js';
 //  - walkers: road-layer lanes and streets near the focus are handed to the crowd as walks (sides of the road),
 //    so its usual re-seeding brings people onto them.
 
-const LANE_W = [3, 2.5, 2, 1.2];          // by road class: trunk/primary, secondary, tertiary, residential
+const LANE_W = [5, 3.5, 2, 0.8];          // by road class: trunk/primary, secondary, tertiary, residential (also how busy)
+const ROAD_W = [0.9, 0.7, 0.5, 0.3];      // the road layer's ribbon widths
 const WALK_CLASSES = new Set([1, 2, 3]);
 
 class RoadTraffic extends Traffic {
@@ -21,7 +22,7 @@ class RoadTraffic extends Traffic {
   }
   setLanes(lanes) {
     this.lanes = [];
-    for (const l of lanes) this.addLane(l.pts, l.w, false);
+    for (const l of lanes) { const lane = this.addLane(l.pts, l.w, false); if (lane) lane.off = l.off; }
     if (!this.lanes.length) {
       for (const m of this.meshes) { this.group.remove(m); m.dispose(); }
       this.meshes = []; this.vehicles = []; this.headGeo.setDrawRange(0, 0);
@@ -95,8 +96,9 @@ export class RoadLife {
     const rects = this.streamer.loadedRects();
     const roads = this.near(focus, this.radius).filter((r) => !this.inZone(r, rects));
     // vehicles: the big roads always, lanes only close in
-    const lanes = roads.filter((r) => r.c <= 2 || Math.hypot(r.mx - focus.x, r.mz - focus.z) < this.radius * 0.45)
-      .map((r) => ({ pts: this.lift(r.pts, 0.035), w: LANE_W[r.c] }));
+    const d = (r) => Math.hypot(r.mx - focus.x, r.mz - focus.z);
+    const lanes = roads.filter((r) => (r.c <= 1 && d(r) < this.radius * 0.6) || (r.c === 2 && d(r) < this.radius * 0.4) || d(r) < this.radius * 0.25)
+      .map((r) => ({ pts: this.lift(r.pts, 0.035), w: LANE_W[r.c], off: ROAD_W[r.c] * 0.24 }));
     this.cars.max = lanes.length ? this.max : 0;
     this.cars.setLanes(lanes);
     // walkers: hand the crowd the streets and lanes it has not been given yet
@@ -115,7 +117,7 @@ export class RoadLife {
     if (!this.ready && !this.init()) return;
     this.timer -= dt;
     const moved = Math.hypot(focus.x - this.at.x, focus.z - this.at.z);
-    if (this.timer <= 0 && moved > this.radius * 0.35) { this.timer = 1.5; this.relay(focus); }
+    if (this.timer <= 0 && moved > this.radius * 0.2) { this.timer = 1.5; this.relay(focus); }
     // high above the valley the cars are specks: let them rest
     this.cars.group.visible = altitude < 260;
     if (this.cars.group.visible) this.cars.update(dt);
