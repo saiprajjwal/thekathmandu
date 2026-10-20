@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RealPeople, NEAR2 } from './RealPeople.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { blenderToThree, geoToThree } from '../core/coords.js';
 import { WalkMasks } from './WalkMask.js';
@@ -15,7 +16,7 @@ import { WalkMasks } from './WalkMask.js';
 // - The crowd is a pool that follows the camera: people far from the view are quietly re-seeded on
 //   paths near it, so density stays high wherever the visitor goes.
 
-const S = 0.215; // figure height in world units (matches the stylised scale of the city)
+const S = 0.142; // figure height in world units: 1.70 m, true scale (was 2.6 m, stylised)
 const HIP = 0.47 * S, SHOULDER = 0.775 * S, KNEE_H = 0.27 * S, ELBOW_H = 0.585 * S;
 const SKIN = ['#8d5a3b', '#9c6a46', '#a8754f', '#b5835c', '#c4946b', '#7d4f33', '#b07850'];
 const HAIR = [0.04, 0.035, 0.03];
@@ -320,6 +321,7 @@ export class Pedestrians {
     this.up = new THREE.Vector3(0, 1, 0); this.one = new THREE.Vector3(1, 1, 1);
     this.focus = new THREE.Vector3(); this.reseedTimer = 0;
     this.stupas = STUPAS.map(([la, lo]) => geoToThree(la, lo));
+    this.real = new RealPeople(scene); // the nearest people as rigged, realistic characters
     this.masks = new WalkMasks();   // open ground per zone, so nobody walks into a wall
     this.masks.onLoad(() => {        // people already standing where a mask now says it's taken step out
       for (const per of this.people) if (per.linger && per.sq && this.masks.blocked(per.pos.x, per.pos.z)) {
@@ -360,7 +362,7 @@ export class Pedestrians {
     }
   }
 
-  setQuality(p) { if (p.pedestrians !== this.max || !this.people.length) { this.max = p.pedestrians; this.rebuild(); } }
+  setQuality(p) { this.real.setQuality(p); if (p.pedestrians !== this.max || !this.people.length) { this.max = p.pedestrians; this.rebuild(); } }
   setDensity(d) { this.density = d; }
   setFocus(v) { this.focus.copy(v); }
 
@@ -464,6 +466,7 @@ export class Pedestrians {
 
   rebuild() {
     if (!this.walks.length) return;
+    for (const per of this.people) if (per.real) this.real.release(per);
     for (const mesh of this.meshes.values()) { this.scene.remove(mesh); mesh.dispose(); }
     this.meshes.clear();
     const n = this.max;
@@ -541,6 +544,7 @@ export class Pedestrians {
     if (!this.people.length) return;
     dt = Math.min(dt, 0.1);
     const n = this.people.length, active = Math.round(n * this.density);
+    if (camera) this.real.assign(this.people, active, camera.position);
     // re-seed a few people that drifted far from the view onto paths near it
     this.reseedTimer -= dt;
     if (this.reseedTimer <= 0 && camera) {
@@ -610,6 +614,12 @@ export class Pedestrians {
       if (per.yaw === undefined) per.yaw = target;
       let df = target - per.yaw; df = Math.atan2(Math.sin(df), Math.cos(df));
       per.yaw += df * Math.min(1, dt * 4);
+      if (camera && per.d2 < NEAR2 && camera.position.y - per.show.y < 1.5) { this.m.makeScale(0, 0, 0); mesh.setMatrixAt(per.idx, this.m); continue; }
+      if (per.real) {
+        this.real.pose(per, per.show, per.yaw, per.gait, per.speed, dt);
+        this.m.makeScale(0, 0, 0); mesh.setMatrixAt(per.idx, this.m);
+        continue;
+      }
       this.q.setFromAxisAngle(this.up, per.yaw);
       this.m.compose(per.show, this.q, this.one);
       mesh.setMatrixAt(per.idx, this.m);
