@@ -68,8 +68,8 @@ float vn2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
         .replace('vec4 diffuseColor = vec4( diffuse, opacity );', `
   float up = clamp(vWN.y, 0.0, 1.0);
   float n = (vn2(vWP.xz / 14.0) * 0.65 + vn2(vWP.xz / 4.0) * 0.35) * 320.0 - 160.0;   // a ragged snow line
-  float snow = smoothstep(4650.0, 5300.0, vElev + n) * smoothstep(0.32, 0.62, up);
-  snow = max(snow, smoothstep(6000.0, 6600.0, vElev) * 0.85);       // the high faces hold snow even when steep
+  float snow = smoothstep(4600.0, 5200.0, vElev + n) * smoothstep(0.12, 0.42, up);
+  snow = max(snow, smoothstep(5500.0, 6300.0, vElev) * 0.9);        // the high faces hold snow and ice even when steep
   float meadow = smoothstep(3300.0, 4100.0, vElev + n * 0.6);
   vec3 forest = vec3(0.10, 0.16, 0.09), alpine = vec3(0.30, 0.27, 0.19), rock = vec3(0.27, 0.26, 0.26), ice = vec3(1.0, 1.0, 1.0);
   vec3 base = mix(forest, alpine, meadow);
