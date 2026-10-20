@@ -252,3 +252,28 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 
 ### Search and minimap
 - `src/ui/MapSearch.js`: search ("/" or the magnifier) over the landmarks, detailed areas, coming festivals and found discoveries, in English or Nepali, keyboard friendly; picking a festival switches it on in 3D where it is built and flies to its place. Minimap (on by default on desktop, "Map" button on phones, "M" to toggle): the valley's real built-up area, the detailed areas, the landmarks, the camera and its view; tap to fly there.
+
+## Realism pass — proof at Maju Dega (preview branch `realism-proof`, not live)
+
+- **Hero assets.** Landmarks tagged `hero=<id>` in Blender skip the merged zone export and ship as their own GLB
+  (`pipeline/blender_export.py ... hero majudega`) with real UVs and PBR textures; `WorldStreamer` loads them with their
+  zone (`zones.json → heroes`). First hero: Maju Dega, Narayan Mandir, Trailokya Mohan and the Basantapur paving (2.5 MB).
+- **Materials.** Poly Haven CC0 scans (brick, herringbone paving, clay tile, weathered and carved timber, lime plaster),
+  AO baked into colour, each map normalised to a typical real colour; face-aligned UVs at real-world scale
+  (`pipeline/realism/ktm_pbr.py`). `optimize.mjs` keeps UVs for textured materials and re-encodes textures as WebP
+  (1024 colour / 512 normal+roughness; `--tex 512` for crowds; `--merge` joins hero draws).
+- **Maju Dega rebuilt** (`ktm_majudega.py`): nine-stage brick plinth with the east stair; three tiered roofs with
+  tiled slopes, timber fascia and soffit, exposed rafters and tiled hips (the old slab roofs floated half a storey high
+  and 30 m wide). Sphere lions and white eave bulbs retired to KTM_ReplacedGeneric; OSM street ribbons removed from the
+  square so the paving shows.
+- **People.** `build_people.py` makes 8 rigged MakeHuman/MPFB characters (CC0 skins, hair, everyday clothes; game-engine
+  rig; keyed walk and idle; ~15k tris each; 3.5 MB). `RealPeople` draws the nearest ≤32 crowd members (≤20 on mid
+  profiles, none on low) as skinned characters within ~110 m and hands them back beyond; crowd figures now true scale
+  (1.70 m, was 2.6 m); nobody is drawn within ~4 m of the camera.
+- **Light.** Sun shadow map hugs the camera (≈14 units across at street level, ~8 cm texels) with texel-scaled normal
+  bias; a little more sky fill; valley haze raised to a believable ~15% at 5 km.
+- **Shiva-Parvati window** (`ktm_shivaparvati.py`, `build_figures.py`): the primitive figures (sphere heads, box
+  bodies, twice life size in a 4.8 m window) replaced by life-size MakeHuman figures of Shiva (saffron, topknot) and
+  Parvati (red), posed leaning on the rail, in a 1.8 m carved timber window; the house gets the PBR brick and timber.
+- **Broken temple check:** a scan of every temple for roofs detached from their tiers found only Maju Dega (its three
+  roofs had been replaced by a generic set floating half a storey high); fixed by the rebuild above.

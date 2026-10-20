@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { loadGLB, loadJSON } from '../core/assets.js';
 import { blenderRectToThree, geoToThree } from '../core/coords.js';
-import { prepareZoneMaterials } from './CityMaterials.js';
+import { prepareZoneMaterials, prepareHeroMaterials } from './CityMaterials.js';
 import { store } from '../core/Store.js';
 
 // Streams geographic zones in and out around the camera focus.
@@ -11,6 +11,8 @@ export class WorldStreamer {
   constructor(scene, manifest) {
     this.scene = scene;
     this.zones = manifest.zones.map((z) => ({ ...z, rect: blenderRectToThree(z.bbox_blender), state: 'idle', root: null }));
+    // realism pass: hand-finished landmarks with PBR textures that ship apart from their zone and load with it
+    this.heroes = manifest.heroes || [];
     this.group = new THREE.Group(); this.group.name = 'zones'; scene.add(this.group);
     this.loadRadius = 320; this.unloadRadius = 460;
     this.prev = null; this.vel = new THREE.Vector3(); this.pred = new THREE.Vector3();
@@ -71,10 +73,23 @@ export class WorldStreamer {
       this.group.add(z.root);
       z.state = 'loaded';
       store.emit('zone:loaded', z);
+      for (const h of this.heroes) if (h.zone === z.id) this.loadHero(z, h);
     } catch (e) {
       console.warn('zone load failed', z.id, e);
       z.state = 'idle';
     }
+  }
+
+  async loadHero(z, h) {
+    try {
+      const root = z.root;
+      const gltf = await loadGLB(h.url + (h.bytes ? `?v=${h.bytes}` : ''));
+      if (z.root !== root) return; // the zone went away while this was loading
+      gltf.scene.name = 'hero:' + h.id;
+      prepareHeroMaterials(gltf.scene);
+      root.add(gltf.scene);
+      store.emit('hero:loaded', { zone: z, hero: h, root: gltf.scene });
+    } catch (e) { console.warn('hero load failed', h.id, e); }
   }
 
   unload(z) {
@@ -83,7 +98,10 @@ export class WorldStreamer {
     z.root.traverse((o) => {
       if (o.isMesh) {
         o.geometry.dispose();
-        for (const m of [].concat(o.material)) m.dispose();
+        for (const m of [].concat(o.material)) {
+          for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap']) m[k]?.dispose();
+          m.dispose();
+        }
       }
     });
     z.root = null; z.state = 'idle';

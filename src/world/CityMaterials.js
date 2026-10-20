@@ -425,3 +425,32 @@ export function prepareZoneMaterials(root) {
   });
   for (const o of drop) { o.parent.remove(o); o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); }
 }
+
+/**
+ * Hero assets of the realism pass (pipeline job "hero"): photo-scanned PBR materials with real UVs, kept as
+ * exported. They only get shadows, the environment light and the night glow of windows and lamps.
+ */
+export function prepareHeroMaterials(root) {
+  const seen = new WeakSet();
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.userData.category = 'landmarks';
+    o.userData.hero = true;
+    o.castShadow = true; o.receiveShadow = true;
+    for (const m of [].concat(o.material)) {
+      if (seen.has(m)) continue;
+      seen.add(m);
+      const n = m.name || '';
+      m.envMapIntensity = 1.0;
+      if (m.transparent && !/Glass/.test(n)) {
+        // MakeHuman figures export every material as alpha BLEND: draw opaque, cut out hair and lashes
+        m.transparent = false; m.depthWrite = true;
+        m.alphaTest = /hair|braid|bun|brow|lash/i.test(n) ? 0.4 : 0;
+        if (m.alphaTest) m.side = THREE.DoubleSide;
+      }
+      if (/Lamp_Glow|Glow/.test(n)) patchNightGlow(m, 4);
+      else if (/Glass_Window/.test(n)) patchNightGlow(m, 1.5);
+      if (m.map) m.map.anisotropy = 8;
+    }
+  });
+}
