@@ -26,15 +26,15 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: 0.045 }, uVignette: { value: 0.32 }, uFade: { value: 0 }, uWarm: { value: 0.04 }, uRes: { value: new THREE.Vector2(1, 1) } },
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: 0.045 }, uVignette: { value: 0.32 }, uFade: { value: 0 }, uWarm: { value: 0.04 }, uExposure: { value: 1 }, uRes: { value: new THREE.Vector2(1, 1) } },
   vertexShader: /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: /* glsl */`
-    uniform sampler2D tDiffuse; uniform float uTime, uGrain, uVignette, uFade, uWarm; uniform vec2 uRes; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform float uTime, uGrain, uVignette, uFade, uWarm, uExposure; uniform vec2 uRes; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + uTime * 37.0) * 43758.5453); }
     void main(){
       vec4 c = texture2D(tDiffuse, vUv);
       // gentle filmic grade: lifted blacks, warm highlights, a touch of contrast
-      vec3 col = c.rgb;
+      vec3 col = c.rgb * uExposure;
       float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
       col = mix(col, col * vec3(1.0 + uWarm, 1.0 + uWarm * 0.35, 1.0 - uWarm), smoothstep(0.35, 0.9, l));
       col = mix(col, col * vec3(0.96, 1.0, 1.05), 1.0 - smoothstep(0.0, 0.35, l));
@@ -132,7 +132,7 @@ export class Film {
     this.titles = this.qp.get('titles') !== '0';
     addEventListener('keydown', (e) => { if (e.key === 'h') this.ui.hidden = !this.ui.hidden; });
     if (this.qp.has('clean')) this.ui.hidden = true;
-    window.__film = this;
+    window.__film = this; window.__THREE = THREE;
   }
 
   // ---------------------------------------------------------------- setup
@@ -236,7 +236,17 @@ export class Film {
     const xy = Array.isArray(p) ? p : [c[0] + Math.cos(THREE.MathUtils.degToRad(p.a || 0)) * (p.r || 0), c[1] + Math.sin(THREE.MathUtils.degToRad(p.a || 0)) * (p.r || 0), p.h];
     const v = blenderToThree(xy[0], xy[1], 0);
     if (!Array.isArray(p) && p.z !== undefined) { v.y = p.z; return v; }   // {z}: an absolute height (hilltops, roofs)
-    v.y = this.app.terrain.heightAt(v.x, v.z) + (xy[2] ?? p.h ?? 0); return v;
+    v.y = this.groundAt(v.x, v.z) + (xy[2] ?? p.h ?? 0); return v;
+  }
+
+  /** the walkable surface at x, z: the streamed zone's paving, plinths and steps where there are any, else the
+   *  terrain (a point meant for open ground that lands on a roof shows up at once in the frame) */
+  groundAt(x, z) {
+    const tg = this.app.terrain.heightAt(x, z);
+    this._ray ||= new THREE.Raycaster();
+    this._ray.set(new THREE.Vector3(x, tg + 60, z), new THREE.Vector3(0, -1, 0)); this._ray.far = 64;
+    const hit = this._ray.intersectObject(this.app.streamer.group, true).find((h) => h.object.visible && h.object.isMesh && !h.object.isInstancedMesh && !h.object.isSkinnedMesh && !h.object.material?.transparent);
+    return hit ? Math.max(tg, hit.point.y) : tg;
   }
 
   evalShot(shot, t) {
@@ -278,6 +288,7 @@ export class Film {
     camera.fov = THREE.MathUtils.radToDeg(this.h <= this.w ? fovShort : 2 * Math.atan(Math.tan(fovShort / 2) * long / short));
     camera.updateProjectionMatrix();
     rig.controls.target.copy(look);
+    this.grade.uniforms.uExposure.value = shot.exposure ?? 1;
     // focus on the look point (or a set distance); blur grows the closer the subject
     const fd = shot.focus ?? cam.distanceTo(look);
     const blur = shot.blur ?? 0.5;
@@ -318,6 +329,7 @@ export class Film {
       if (performance.now() - t0 > 90000) break;
       await sleep(30);
     }
+    shot._cam = null; shot._look = null;   // the paths again, now on the zone's real ground
     // let the life settle: people find their places, pigeons land, lamps and fires catch
     const settle = Math.round((shot.settle ?? 6) * this.fps);
     for (let i = 0; i < settle; i++) { this.applyCamera(shot, 0); frame(1 / this.fps); if (i % 10 === 0) await sleep(0); }
