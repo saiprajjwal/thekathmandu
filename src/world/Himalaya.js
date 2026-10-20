@@ -61,22 +61,24 @@ export class Himalaya {
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
 uniform vec3 uHaze; uniform float uK; varying float vElev; varying vec3 vWP; varying vec3 vWN;
-float hh2(vec2 p){ return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.55); }`)
+float hh2(vec2 p){ return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.55); }
+float vn2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hh2(i), hh2(i + vec2(1, 0)), f.x), mix(hh2(i + vec2(0, 1)), hh2(i + vec2(1, 1)), f.x), f.y); }`)
         .replace('vec4 diffuseColor = vec4( diffuse, opacity );', `
   float up = clamp(vWN.y, 0.0, 1.0);
-  float n = hh2(floor(vWP.xz / 9.0)) * 260.0 - 130.0;              // a ragged snow line
+  float n = (vn2(vWP.xz / 14.0) * 0.65 + vn2(vWP.xz / 4.0) * 0.35) * 320.0 - 160.0;   // a ragged snow line
   float snow = smoothstep(4650.0, 5300.0, vElev + n) * smoothstep(0.32, 0.62, up);
   snow = max(snow, smoothstep(6000.0, 6600.0, vElev) * 0.85);       // the high faces hold snow even when steep
   float meadow = smoothstep(3300.0, 4100.0, vElev + n * 0.6);
-  vec3 forest = vec3(0.10, 0.16, 0.09), alpine = vec3(0.30, 0.27, 0.19), rock = vec3(0.30, 0.29, 0.29), ice = vec3(0.93, 0.95, 1.0);
+  vec3 forest = vec3(0.10, 0.16, 0.09), alpine = vec3(0.30, 0.27, 0.19), rock = vec3(0.27, 0.26, 0.26), ice = vec3(1.0, 1.0, 1.0);
   vec3 base = mix(forest, alpine, meadow);
   base = mix(base, rock, smoothstep(4200.0, 4900.0, vElev) * (1.0 - snow));
   base = mix(base, ice, snow);
   vec4 diffuseColor = vec4( base, opacity );`)
         .replace('#include <dithering_fragment>', `#include <dithering_fragment>
   float dist = length(vWP - cameraPosition);
-  float thin = exp(-max(vWP.y, 0.0) / 380.0);                        // thin air over the summits
-  float haze = 1.0 - exp(-dist * uK * (0.35 + 0.65 * thin));
+  float thin = exp(-max(vWP.y, 0.0) / 300.0);                        // thin air over the summits
+  float haze = 1.0 - exp(-dist * uK * (0.25 + 0.75 * thin));
   gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, clamp(haze, 0.0, 0.92));`);
     };
     this.mesh = new THREE.Mesh(g, mat);
