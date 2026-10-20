@@ -371,7 +371,7 @@ export class Film {
   async encoderFor(w, h) {
     const cands = ['avc1.640034', 'avc1.640033', 'avc1.640032', 'avc1.64002A', 'avc1.4D0034', 'avc1.42E034'];
     for (const codec of cands) {
-      const cfg = { codec, width: w, height: h, bitrate: (w * h > 2e6 ? 24e6 : 16e6) * (this.fps / 30), framerate: this.fps, latencyMode: 'quality', avc: { format: 'avc' } };
+      const cfg = { codec, width: w, height: h, bitrate: 14e6 * (this.fps / 30), framerate: this.fps, latencyMode: 'quality', avc: { format: 'avc' } };
       try { const s = await VideoEncoder.isConfigSupported(cfg); if (s.supported) return cfg; } catch (_) {}
     }
     throw new Error('this browser cannot encode H.264 video (use Chrome or Edge)');
