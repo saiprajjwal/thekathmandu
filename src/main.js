@@ -37,6 +37,7 @@ import { SindoorJatra } from './festivals/SindoorJatra.js';
 import { Shivaratri } from './festivals/Shivaratri.js';
 import { PashupatiLife } from './life/PashupatiLife.js';
 import { SitesLife } from './life/SitesLife.js';
+import { RoadLife } from './life/RoadLife.js';
 import { IndraJatra } from './festivals/IndraJatra.js';
 import { Tihar } from './festivals/Tihar.js';
 import { UI } from './ui/UI.js';
@@ -108,6 +109,7 @@ async function boot() {
   const sindoor = new SindoorJatra({ scene, terrain, pedestrians, streamer, audio, rig });
   const pashupati = new PashupatiLife({ scene, terrain, streamer, pedestrians, audio });
   const sitesLife = new SitesLife({ scene, terrain, streamer, pedestrians });
+  const roadLife = new RoadLife({ scene, terrain, traffic, pedestrians, streamer, roadLod });
   const shivaratri = new Shivaratri({ scene, terrain, pedestrians, pashupati, rig, audio });
   const indra = new IndraJatra({ scene, terrain, pedestrians, streamer, audio });
   const tihar = new Tihar({ scene, terrain, pedestrians, cityLod, landmarks, discovery, audio });
@@ -146,7 +148,7 @@ async function boot() {
     composer.setPixelRatio(Math.min(devicePixelRatio, p.pixelRatio));
     bloom.enabled = p.bloom; ao.enabled = !!p.ao;
     if (film.active && film.w) film.frameCanvas(film.aspect);
-    env.setQuality(p); streamer.setQuality(p); cityLod.setQuality(p); roadLod.setQuality(p); traffic.setQuality(p); pedestrians.setQuality(p); pigeons.setQuality(p); clouds.setQuality(p); weather.setQuality(p); dashain.setQuality(p); tihar.setQuality(p); indra.setQuality(p); holi.setQuality(p); sindoor.setQuality(p);
+    env.setQuality(p); streamer.setQuality(p); cityLod.setQuality(p); roadLod.setQuality(p); traffic.setQuality(p); pedestrians.setQuality(p); pigeons.setQuality(p); clouds.setQuality(p); weather.setQuality(p); dashain.setQuality(p); tihar.setQuality(p); indra.setQuality(p); holi.setQuality(p); sindoor.setQuality(p); roadLife.setQuality(p);
   };
   store.on('quality', applyQuality);
 
@@ -286,6 +288,8 @@ async function boot() {
     const dens = THREE.MathUtils.lerp(1, 0.4, e.night) * (1 - 0.25 * wl);
     traffic.setDensity(dens); pedestrians.setDensity(THREE.MathUtils.lerp(1, 0.35, e.night) * (1 - 0.55 * wl));
     traffic.update(dt);
+    roadLife.setDensity(dens);
+    try { roadLife.update(dt, focus, altitude); } catch (err) { if (!loop.warnedRL) { loop.warnedRL = 1; console.error('roads', err); } }
     pedestrians.setFocus(focus);
     pedestrians.update(dt, elapsed, camera);
     cityLod.update(camera, rig.controls.target);
@@ -333,7 +337,7 @@ async function boot() {
     setInterval(() => { const i = renderer.info; el.textContent = `${frames} fps · ${i.render.calls} calls · ${(i.render.triangles / 1e3).toFixed(0)}k tris · ${store.get('quality')}`; frames = 0; }, 1000);
   }
   app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather; app.dashain = dashain; app.tihar = tihar; app.indra = indra; app.pashupati = pashupati; app.holi = holi; app.sindoor = sindoor; app.shivaratri = shivaratri; app.sitesLife = sitesLife; app.staticPeople = staticPeople;
-  window.__ek = app; app.THREE_V = THREE.Vector3; app.cityLod = cityLod; app.himalaya = himalaya; // handy for debugging in the console
+  window.__ek = app; app.THREE_V = THREE.Vector3; app.cityLod = cityLod; app.himalaya = himalaya; app.roadLife = roadLife; // handy for debugging in the console
 }
 
 boot().catch((e) => {
