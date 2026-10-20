@@ -212,3 +212,18 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .card .visit dd { margin: 0; color: var(--ink-2); }
 .card .visit .tips li { font-size: 13px; padding: 7px 0 7px 22px; }
 .card .visit .meta { margin: 8px 0 0; }
+
+/* what's on: the festival calendar */
+.panel .fest { display: grid; grid-template-columns: 52px 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.panel .fest.on .fdate { background: var(--accent); color: #1a1208; }
+.panel .fdate { text-align: center; border: 1px solid var(--line); border-radius: 12px; padding: 6px 0 7px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); height: fit-content; }
+.panel .fdate span { display: block; font-family: var(--serif); font-size: 24px; letter-spacing: 0; line-height: 1.1; color: var(--ink); }
+.panel .fest.on .fdate span { color: #1a1208; }
+.panel .fest .t { font-size: 15px; color: var(--ink); }
+.panel .fest .loc { font-family: var(--serif); color: var(--accent); margin-left: 6px; font-size: 14px; }
+.panel .fest .when { margin-left: 8px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); border: 1px solid rgba(231,166,74,0.4); border-radius: 20px; padding: 2px 8px; vertical-align: 2px; }
+.panel .fest .s { font-size: 12px; color: var(--ink-3); line-height: 1.5; margin-top: 2px; }
+.panel .fest p { font-size: 13px; line-height: 1.6; color: var(--ink-2); margin: 6px 0 8px; }
+.panel .fest .facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.panel .fest .facts button { font-size: 12px; padding: 7px 12px; border-radius: 20px; background: var(--accent); color: #1a1208; border: 0; cursor: pointer; }
+.panel .fest .facts button.ghost { background: transparent; color: var(--ink-2); border: 1px solid var(--line); }
