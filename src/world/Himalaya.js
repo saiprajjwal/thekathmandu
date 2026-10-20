@@ -43,7 +43,7 @@ export class Himalaya {
     for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
       if (inHole(i, j) && inHole(i + 1, j) && inHole(i, j + 1) && inHole(i + 1, j + 1)) continue;
       const a = j * nx + i, b = a + 1, c = a + nx, e = c + 1;
-      idx.push(a, c, b, b, c, e);
+      idx.push(a, b, c, b, e, c);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
