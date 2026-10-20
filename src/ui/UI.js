@@ -8,6 +8,7 @@ export class UI {
   constructor(app) {
     this.app = app;
     this.panel = $('#panel'); this.card = $('#card');
+    fetch('data/festivals.json').then((r) => r.json()).then((f) => { this.fest = f; if (store.get('panel') === 'experiences') this.render('experiences'); }).catch(() => {});
     fetch('data/visit.json').then((r) => r.json()).then((v) => { this.visit = v; if (this.sel?.type === 'landmark' && !this.card.hidden) this.showCard(this.sel); }).catch(() => {});
     document.querySelectorAll('[data-panel]').forEach((b) => b.addEventListener('click', () => this.togglePanel(b.dataset.panel)));
     document.querySelectorAll('[data-action="overview"]').forEach((b) => b.addEventListener('click', () => { this.closeAll(); app.overview(); }));
@@ -111,6 +112,7 @@ export class UI {
           <span class="tag ${d.status === 'live' ? 'live' : ''}">${act[d.layer] === d.id ? 'On' : d.status === 'live' ? 'Live' : d.status === 'preview' ? 'Preview' : 'Soon'}</span></button>`;
       html += `<p class="eyebrow">Transform the valley</p><h2>Experiences</h2>
         <p class="lede">Change the light, the weather and the season without leaving the city. Layers combine, so Night can join a festival or the monsoon.</p>
+        ${this.calendarHTML()}
         <h3>Light</h3>${a.experiences.list('time').map(row).join('')}
         <h3>Weather</h3>${a.experiences.list('weather').map(row).join('')}
         <h3>Festivals</h3>${a.experiences.list('festival').map(row).join('')}
@@ -120,7 +122,7 @@ export class UI {
         ${a.tours.list.map((t) => `<button class="item" data-tour="${t.id}"><span class="ic">▶</span><span><div class="t">${esc(t.name)}</div><div class="s">${esc(t.description)}</div></span><span class="tag ${t.status === 'live' ? 'live' : ''}">${t.status === 'live' ? `${t.stops.length} stops` : 'Preview'}</span></button>`).join('')}
         <p class="small">Preview tours fly over areas whose detailed 3D models are still being prepared.</p>`;
     } else if (id === 'landmarks') {
-      html += `<p class="eyebrow">Ten places</p><h2>Landmarks</h2><p class="lede">Fly to the temples, stupas and royal squares of the valley.</p>
+      html += `<p class="eyebrow">Fifteen places</p><h2>Landmarks</h2><p class="lede">Fly to the temples, stupas and royal squares of the valley.</p>
         ${a.landmarks.list.map((l) => `<button class="item" data-lm="${l.id}"><span class="ic">◈</span><span><div class="t">${esc(l.name)}</div><div class="s">${esc(l.subtitle)}</div></span><span class="tag ${a.landmarks.isDetailed(l) ? 'live' : ''}">${a.landmarks.isApprox(l) ? 'Model' : a.landmarks.isDetailed(l) ? 'Detailed' : 'Overview'}</span></button>`).join('')}`;
     } else if (id === 'discover') {
       const d = a.discovery, n = d.count;
@@ -132,7 +134,7 @@ export class UI {
     } else if (id === 'about') {
       html += `<p class="eyebrow">About</p><h2>The Living Valley</h2>
         <p class="lede">An interactive portrait of the Kathmandu Valley, built in Blender from real map data — OpenStreetMap building footprints and streets, with landmarks placed from surveyed coordinates — and brought to the browser with Three.js.</p>
-        <h3>What you can see now</h3><p class="small">The first detailed area: Basantapur, Kathmandu Durbar Square, New Road, Indra Chowk and Asan, set in the full valley terrain. More areas stream in as they are prepared.</p>
+        <h3>What you can see now</h3><p class="small">The whole valley floor with its real streets and houses, thirteen detailed areas from Kathmandu Durbar Square to Bhaktapur, Kirtipur and Dakshinkali, and the Himalaya on the northern horizon. More detail arrives as each place is studied.</p>
         <h3>Facts &amp; sources</h3><p class="small">Every landmark and discovery card lists its sources. Content is kept in editable data files and is being reviewed; if you spot a mistake, please tell us.</p>
         <h3>Credits</h3><p class="small">Map data © OpenStreetMap contributors (ODbL). 3D world and code: The Kathmandu project.</p>`;
     }
@@ -140,11 +142,44 @@ export class UI {
     p.querySelector('.close').onclick = () => this.closePanel();
     p.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => a.quality.choose(b.dataset.q));
     p.querySelectorAll('[data-exp]').forEach((b) => b.onclick = () => a.experiences.activate(b.dataset.exp));
+    p.querySelectorAll('[data-flm]').forEach((b) => b.onclick = () => {
+      const exp = b.dataset.fexp;
+      if (exp && a.experiences.active[a.experiences.get(exp)?.layer] !== exp) a.experiences.activate(exp);
+      this.closePanel(); a.landmarks.select(b.dataset.flm);
+    });
+    p.querySelector('[data-calall]')?.addEventListener('click', () => { this.calAll = !this.calAll; this.render('experiences'); });
     p.querySelectorAll('[data-tour]').forEach((b) => b.onclick = () => a.tours.start(b.dataset.tour));
     p.querySelectorAll('[data-lm]').forEach((b) => b.onclick = () => { this.closePanel(); a.landmarks.select(b.dataset.lm); });
     p.querySelectorAll('[data-disc]').forEach((b) => b.onclick = () => { if (a.discovery.found.has(b.dataset.disc)) { this.closePanel(); a.discovery.open(b.dataset.disc, true); } });
     p.querySelectorAll('[data-zone]').forEach((b) => b.onclick = () => { const z = a.streamer.zones.find((q) => q.id === b.dataset.zone); if (z?.url) { this.closePanel(); a.flyToZone(z); } });
     p.querySelector('[data-reset]')?.addEventListener('click', () => { a.discovery.reset(); this.render('discover'); });
+  }
+
+  /** what is on in the valley: festivals now and coming up (data/festivals.json), each a way into the place */
+  calendarHTML() {
+    const F = this.fest?.festivals; if (!F) return '';
+    const day = (d) => new Date(d + 'T12:00:00');
+    const today = new Date(); today.setHours(12, 0, 0, 0);
+    const fmt = (d, o = { day: 'numeric', month: 'short' }) => day(d).toLocaleDateString('en-GB', o);
+    const range = (f) => (f.start === f.end ? fmt(f.start, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : `${fmt(f.start)} – ${fmt(f.end, { day: 'numeric', month: 'short', year: 'numeric' })}`);
+    const up = F.filter((f) => day(f.end) >= today).sort((a, b) => day(a.start) - day(b.start));
+    const all = this.calAll ? up : up.slice(0, 6);
+    const row = (f) => {
+      const on = day(f.start) <= today && day(f.end) >= today;
+      const days = Math.round((day(f.start) - today) / 864e5);
+      const when = on ? 'On now' : days === 1 ? 'Tomorrow' : days < 31 ? `In ${days} days` : '';
+      return `<div class="fest ${on ? 'on' : ''}">
+        <div class="fdate"><span>${day(f.start).toLocaleDateString('en-GB', { day: 'numeric' })}</span>${day(f.start).toLocaleDateString('en-GB', { month: 'short' })}</div>
+        <div class="fbody"><div class="t">${esc(f.name)} <span class="loc">${esc(f.local || '')}</span>${when ? `<span class="when">${when}</span>` : ''}</div>
+          <div class="s">${range(f)}${f.approx ? ' · date approximate' : ''} · ${esc(f.where)}</div>
+          ${f.peak ? `<div class="s">Main day ${fmt(f.peak)}: ${esc(f.peakName)}</div>` : ''}
+          <p>${esc(f.text)}</p>
+          <div class="facts">${f.exp && this.app.experiences.get(f.exp) ? `<button data-fexp="${f.exp}" data-flm="${f.landmark}">Experience it in 3D</button>` : ''}${f.landmark ? `<button data-flm="${f.landmark}" class="ghost">Go to ${esc(this.app.landmarks.get(f.landmark)?.name || 'the place')}</button>` : ''}</div>
+        </div></div>`;
+    };
+    return `<h3>What's on in the valley</h3>${all.map(row).join('')}
+      ${up.length > 6 ? `<button class="link" data-calall>${this.calAll ? 'Show fewer' : `Show the whole year (${up.length})`}</button>` : ''}
+      <p class="small">Festival days follow the Nepali lunar calendar; check the exact dates nearer the time. Sources: ${this.fest.sources.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>`).join(' · ')}</p>`;
   }
 
   /** practical visitor information: tickets, hours, best time, how long, tips (data/visit.json) */

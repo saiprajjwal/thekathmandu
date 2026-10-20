@@ -246,3 +246,6 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 
 ### Plan your visit
 - `public/data/visit.json` + landmark cards: for all 15 landmarks, tickets (foreigners, SAARC, Nepalis), hours, best time and festivals, how long to allow, etiquette and getting there, with the date the prices were checked and their sources (news reports and visitor guides, October 2026).
+
+### What's on in the valley
+- `public/data/festivals.json` + the Experiences panel: the festival calendar from today through 2027 (Dashain, Tihar, Chhath, Haribodhini Ekadashi, Yomari Punhi, Losars, Maha Shivaratri, Holi, Ghode Jatra, Bisket Jatra, Sindoor Jatra, Buddha Jayanti, Janai Purnima, Gai Jatra, Janmashtami, Gokarna Aunsi, Teej, Indra Jatra), with "On now" and "In N days", the main day, where it happens, and buttons to switch the festival on in 3D (where one is built) and fly to its place. Dates from Hamro Patro and CalendarLabs; lunar dates worked out by hand are marked approximate.

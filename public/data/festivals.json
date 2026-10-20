@@ -1,0 +1,266 @@
+{
+ "about": "The festival calendar in the Experiences panel. Dates follow the Nepali lunar calendar (Hamro Patro's 2083 BS holiday list, CalendarLabs for 2027); 'approx' marks dates worked out from the lunar month that should be confirmed nearer the time.",
+ "sources": [
+  "https://www.hamropatro.com/en/nepali-public-holidays",
+  "https://www.calendarlabs.com/holidays/nepal/2027",
+  "https://en.wikipedia.org/wiki/Bisket_Jatra"
+ ],
+ "festivals": [
+  {
+   "id": "dashain-2026",
+   "name": "Dashain",
+   "local": "दशैं",
+   "start": "2026-10-11",
+   "end": "2026-10-25",
+   "peak": "2026-10-21",
+   "peakName": "Vijaya Dashami, the day of tika",
+   "where": "Everywhere; kites fill the sky",
+   "landmark": "kathmandu-durbar",
+   "exp": "dashain",
+   "text": "The great autumn festival of the goddess Durga: families gather, elders give red tika and jamara, children fly kites and swing on bamboo pings."
+  },
+  {
+   "id": "tihar-2026",
+   "name": "Tihar",
+   "local": "तिहार",
+   "start": "2026-11-06",
+   "end": "2026-11-11",
+   "peak": "2026-11-08",
+   "peakName": "Laxmi Puja, the night of lights",
+   "where": "Every house and lane",
+   "landmark": "kathmandu-durbar",
+   "exp": "tihar",
+   "text": "Five days honouring crows, dogs, cows and Laxmi, goddess of wealth: oil lamps on every sill, rangoli at the doors, marigold garlands, and Bhai Tika for brothers and sisters (11 November)."
+  },
+  {
+   "id": "chhath-2026",
+   "name": "Chhath",
+   "local": "छठ",
+   "start": "2026-11-15",
+   "end": "2026-11-15",
+   "where": "The Bagmati at Gauri Ghat and Kamalpokhari",
+   "landmark": "pashupatinath",
+   "text": "Offerings to the setting and rising sun, standing in the water."
+  },
+  {
+   "id": "haribodhini-2026",
+   "name": "Haribodhini Ekadashi",
+   "local": "हरिबोधिनी एकादशी",
+   "start": "2026-11-20",
+   "end": "2026-11-20",
+   "approx": true,
+   "where": "Budhanilkantha",
+   "landmark": "budhanilkantha",
+   "text": "Vishnu wakes from his four-month sleep; tens of thousands come to the sleeping Vishnu of Budhanilkantha."
+  },
+  {
+   "id": "yomari-2026",
+   "name": "Yomari Punhi",
+   "local": "योमरी पुन्हि",
+   "start": "2026-12-24",
+   "end": "2026-12-24",
+   "where": "Newar towns",
+   "landmark": "kirtipur",
+   "text": "The Newar harvest full moon: steamed yomari dumplings filled with chaku and sesame."
+  },
+  {
+   "id": "tamu-losar-2026",
+   "name": "Tamu Losar",
+   "local": "तमु ल्होसार",
+   "start": "2026-12-30",
+   "end": "2026-12-30",
+   "where": "Tundikhel, Kathmandu",
+   "landmark": "kathmandu-durbar",
+   "text": "The Gurung new year, with dances and gatherings."
+  },
+  {
+   "id": "maghe-2027",
+   "name": "Maghe Sankranti",
+   "local": "माघे संक्रान्ति",
+   "start": "2027-01-15",
+   "end": "2027-01-15",
+   "where": "Rivers and confluences",
+   "landmark": "pashupatinath",
+   "text": "Midwinter: holy baths, and sesame, ghee and molasses sweets."
+  },
+  {
+   "id": "sonam-losar-2027",
+   "name": "Sonam Losar",
+   "local": "सोनाम ल्होसार",
+   "start": "2027-02-07",
+   "end": "2027-02-07",
+   "where": "Boudhanath",
+   "landmark": "boudhanath",
+   "text": "The Tamang new year."
+  },
+  {
+   "id": "shivaratri-2027",
+   "name": "Maha Shivaratri",
+   "local": "महाशिवरात्रि",
+   "start": "2027-03-06",
+   "end": "2027-03-06",
+   "where": "Pashupatinath",
+   "landmark": "pashupatinath",
+   "exp": "shivaratri",
+   "text": "The night of Shiva: sadhus from all over South Asia, fires burning all night, and hundreds of thousands of pilgrims at Pashupati."
+  },
+  {
+   "id": "gyalpo-losar-2027",
+   "name": "Gyalpo Losar",
+   "local": "ग्याल्पो ल्होसार",
+   "start": "2027-03-09",
+   "end": "2027-03-09",
+   "where": "Boudhanath",
+   "landmark": "boudhanath",
+   "text": "The Tibetan and Sherpa new year: new prayer flags on the great stupa and crowds on the kora."
+  },
+  {
+   "id": "holi-2027",
+   "name": "Holi",
+   "local": "होली",
+   "start": "2027-03-21",
+   "end": "2027-03-21",
+   "where": "Basantapur and every street",
+   "landmark": "kathmandu-durbar",
+   "exp": "holi",
+   "text": "Fagu Purnima, the festival of colours: powder and water everywhere, round the chir pole in Basantapur."
+  },
+  {
+   "id": "ghode-2027",
+   "name": "Ghode Jatra",
+   "local": "घोडे जात्रा",
+   "start": "2027-04-06",
+   "end": "2027-04-06",
+   "where": "Tundikhel, Kathmandu",
+   "landmark": "kathmandu-durbar",
+   "text": "The horse festival: horse races and displays on the Tundikhel."
+  },
+  {
+   "id": "bisket-2027",
+   "name": "Bisket Jatra",
+   "local": "बिस्का जात्रा",
+   "start": "2027-04-10",
+   "end": "2027-04-18",
+   "peak": "2027-04-14",
+   "peakName": "the Nepali new year, the lingo pole falls",
+   "approx": true,
+   "where": "Bhaktapur",
+   "landmark": "bhaktapur-durbar",
+   "text": "Bhaktapur's new-year festival: Bhairav's chariot tugged through Taumadhi and the great lingo pole raised and pulled down."
+  },
+  {
+   "id": "sindoor-2027",
+   "name": "Sindoor Jatra",
+   "local": "सिन्दूर जात्रा",
+   "start": "2027-04-15",
+   "end": "2027-04-15",
+   "approx": true,
+   "where": "Madhyapur Thimi",
+   "landmark": "thimi",
+   "exp": "sindoor-jatra",
+   "text": "The day after the new year: khats of the gods carried and spun round Balkumari, and the whole town red with vermilion."
+  },
+  {
+   "id": "buddha-2027",
+   "name": "Buddha Jayanti",
+   "local": "बुद्ध जयन्ती",
+   "start": "2027-05-20",
+   "end": "2027-05-20",
+   "where": "Swayambhu and Boudha",
+   "landmark": "swayambhunath",
+   "text": "The Buddha's birth, enlightenment and death: butter lamps at the stupas."
+  },
+  {
+   "id": "janai-2027",
+   "name": "Janai Purnima",
+   "local": "जनै पूर्णिमा",
+   "start": "2027-08-17",
+   "end": "2027-08-17",
+   "approx": true,
+   "where": "Kumbheshwar, Patan",
+   "landmark": "patan-durbar",
+   "text": "The sacred thread is renewed and rakhi tied; pilgrims at the Kumbheshwar pond."
+  },
+  {
+   "id": "gaijatra-2027",
+   "name": "Gai Jatra",
+   "local": "गाईजात्रा",
+   "start": "2027-08-18",
+   "end": "2027-08-18",
+   "where": "Kathmandu, Patan, Bhaktapur",
+   "landmark": "kathmandu-durbar",
+   "text": "Families who lost someone in the year parade cows and children dressed as cows; satire and comedy follow."
+  },
+  {
+   "id": "janmashtami-2027",
+   "name": "Krishna Janmashtami",
+   "local": "कृष्ण जन्माष्टमी",
+   "start": "2027-08-25",
+   "end": "2027-08-25",
+   "where": "Krishna Mandir, Patan",
+   "landmark": "patan-durbar",
+   "text": "Krishna's birthday: the Krishna Mandir in Patan lit and sung through the night."
+  },
+  {
+   "id": "kushe-2027",
+   "name": "Gokarna Aunsi",
+   "local": "गोकर्ण औंसी",
+   "start": "2027-09-01",
+   "end": "2027-09-01",
+   "approx": true,
+   "where": "Gokarneshwar",
+   "landmark": "gokarna",
+   "text": "Father's day: offerings for fathers living and departed at Gokarna on the Bagmati."
+  },
+  {
+   "id": "teej-2027",
+   "name": "Teej",
+   "local": "तीज",
+   "start": "2027-09-03",
+   "end": "2027-09-03",
+   "where": "Pashupatinath",
+   "landmark": "pashupatinath",
+   "text": "Women in red sing, dance and fast for Shiva at Pashupati."
+  },
+  {
+   "id": "indra-2027",
+   "name": "Indra Jatra",
+   "local": "इन्द्र जात्रा",
+   "start": "2027-09-12",
+   "end": "2027-09-19",
+   "approx": true,
+   "where": "Kathmandu Durbar Square",
+   "landmark": "kathmandu-durbar",
+   "exp": "indra-jatra",
+   "text": "Eight days round the yosin pole in Basantapur: the Kumari's chariot, Lakhey masked dancers, and Akash Bhairav's face unveiled.",
+   "peak": "2027-09-14",
+   "peakName": "Kumari Jatra, the living goddess's chariot"
+  },
+  {
+   "id": "dashain-2027",
+   "name": "Dashain",
+   "local": "दशैं",
+   "start": "2027-09-30",
+   "end": "2027-10-14",
+   "peak": "2027-10-10",
+   "peakName": "Vijaya Dashami",
+   "where": "Everywhere",
+   "landmark": "kathmandu-durbar",
+   "exp": "dashain",
+   "text": "The great autumn festival returns."
+  },
+  {
+   "id": "tihar-2027",
+   "name": "Tihar",
+   "local": "तिहार",
+   "start": "2027-10-27",
+   "end": "2027-10-31",
+   "peak": "2027-10-29",
+   "peakName": "Laxmi Puja",
+   "where": "Every house and lane",
+   "landmark": "kathmandu-durbar",
+   "exp": "tihar",
+   "text": "Lights, marigolds and Bhai Tika (31 October)."
+  }
+ ]
+}
