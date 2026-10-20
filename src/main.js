@@ -31,6 +31,7 @@ import { Dashain } from './festivals/Dashain.js';
 import { StaticPeople } from './life/StaticPeople.js';
 import { setupTouchControls } from './ui/Joystick.js';
 import { RoadLOD } from './world/RoadLOD.js';
+import { Himalaya } from './world/Himalaya.js';
 import { Holi } from './festivals/Holi.js';
 import { SindoorJatra } from './festivals/SindoorJatra.js';
 import { Shivaratri } from './festivals/Shivaratri.js';
@@ -74,6 +75,7 @@ async function boot() {
   setProgress(0.11, 'Laying out the city…');
   const cityLod = await new CityLOD(scene, terrain).load();
   const roadLod = new RoadLOD(scene, terrain, cityLod.hide, cityLod.hideCount); roadLod.load();
+  const himalaya = new Himalaya(scene);
   const streamer = new WorldStreamer(scene, manifest);
   streamer.terrain = terrain;
   const rig = new CameraRig(camera, canvas, terrain);
@@ -274,6 +276,7 @@ async function boot() {
     if (zone !== lastZone) { lastZone = zone; store.emit('zone:current', zone && zone.url ? zone : { name: 'Kathmandu Valley' }); }
 
     weather.update(dt, focus, altitude, e.night);
+    himalaya.update(scene.fog.color, weather.level);
     // festival / life layers must never stop the render loop
     for (const [name, fn] of [['dashain', () => dashain.update(dt, elapsed, focus)], ['indra', () => indra.update(dt, elapsed, focus)],
       ['pashupati', () => pashupati.update(dt, elapsed, focus, store.get('time'))], ['shivaratri', () => shivaratri.update(dt, elapsed, focus)], ['sites', () => sitesLife.update(dt, elapsed, focus)], ['tihar', () => tihar.update(dt, elapsed, focus)], ['holi', () => holi.update(dt, elapsed, focus)], ['sindoor', () => sindoor.update(dt, elapsed, focus)]]) {
@@ -330,7 +333,7 @@ async function boot() {
     setInterval(() => { const i = renderer.info; el.textContent = `${frames} fps · ${i.render.calls} calls · ${(i.render.triangles / 1e3).toFixed(0)}k tris · ${store.get('quality')}`; frames = 0; }, 1000);
   }
   app.traffic = traffic; app.pedestrians = pedestrians; app.weather = weather; app.dashain = dashain; app.tihar = tihar; app.indra = indra; app.pashupati = pashupati; app.holi = holi; app.sindoor = sindoor; app.shivaratri = shivaratri; app.sitesLife = sitesLife; app.staticPeople = staticPeople;
-  window.__ek = app; app.THREE_V = THREE.Vector3; app.cityLod = cityLod; // handy for debugging in the console
+  window.__ek = app; app.THREE_V = THREE.Vector3; app.cityLod = cityLod; app.himalaya = himalaya; // handy for debugging in the console
 }
 
 boot().catch((e) => {

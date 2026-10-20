@@ -223,7 +223,7 @@ export class Film {
     renderer.setSize(W, H, false); composer.setSize(W, H);
     const k = Math.min(innerWidth / w, innerHeight / h);
     Object.assign(renderer.domElement.style, { width: `${w * k}px`, height: `${h * k}px` });
-    camera.aspect = w / h; camera.near = 0.05; camera.far = 4000; camera.updateProjectionMatrix();
+    camera.aspect = w / h; camera.near = 0.05; camera.far = 20000; camera.updateProjectionMatrix();
     this.grade.uniforms.uRes.value.set(W, H);
     this.out = Object.assign(this.out || document.createElement('canvas'), { width: w, height: h });
     this.ctx = this.out.getContext('2d', { alpha: false });
