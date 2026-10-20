@@ -41,6 +41,7 @@ import { RoadLife } from './life/RoadLife.js';
 import { IndraJatra } from './festivals/IndraJatra.js';
 import { Tihar } from './festivals/Tihar.js';
 import { UI } from './ui/UI.js';
+import { MapSearch } from './ui/MapSearch.js';
 import { Film } from './film/Film.js';
 
 const $ = (s) => document.querySelector(s);
@@ -190,6 +191,7 @@ async function boot() {
     },
   };
   const ui = new UI(app);
+  app.mapSearch = new MapSearch(app, ui);
   rig.onUserInput = () => { if (tours.current) tours.stop(); };
 
   // experiences registry: densities follow the time layer; further systems register here
