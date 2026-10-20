@@ -32,6 +32,7 @@ import { StaticPeople } from './life/StaticPeople.js';
 import { setupTouchControls } from './ui/Joystick.js';
 import { RoadLOD } from './world/RoadLOD.js';
 import { Himalaya } from './world/Himalaya.js';
+import { Trees } from './world/Trees.js';
 import { Holi } from './festivals/Holi.js';
 import { SindoorJatra } from './festivals/SindoorJatra.js';
 import { Shivaratri } from './festivals/Shivaratri.js';
@@ -78,6 +79,7 @@ async function boot() {
   const cityLod = await new CityLOD(scene, terrain).load();
   const roadLod = new RoadLOD(scene, terrain, cityLod.hide, cityLod.hideCount); roadLod.load();
   const himalaya = new Himalaya(scene);
+  const trees = new Trees(scene, terrain);   // realistic instanced trees in the core zone
   const streamer = new WorldStreamer(scene, manifest);
   streamer.terrain = terrain;
   const rig = new CameraRig(camera, canvas, terrain);
@@ -295,6 +297,7 @@ async function boot() {
     pedestrians.setFocus(focus);
     pedestrians.update(dt, elapsed, camera);
     cityLod.update(camera, rig.controls.target);
+    trees.update(rig.controls.target, camera);
     staticPeople.update(dt, focus);
     pigeons.update(dt, elapsed, (1 - e.night) * (1 - wl));
     aircraft.update(dt);

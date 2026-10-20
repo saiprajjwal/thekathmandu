@@ -281,3 +281,10 @@ All ten landmarks now have a detailed zone, and all three tours are live.
   Nau Talle, Gaddi Baithak, Jagannath, Kaal Bhairav, the towers and shrines; 1,389 parts, 125k tris) moved to a second
   hero file (`hero-durbar.glb`, 5.2 MB) with the PBR library, now including lime plaster for the palace, granite for
   stone shrines, vermilion and Bhairav's paint. Low-sun sky fill keeps shade readable.
+- **Temple roofs** (`ktm_roofs.py`): 38 roof slabs across the square rebuilt as Newar roofs: tiled slopes, a timber
+  fascia board on the eave, timber soffit underneath (no more tiles on the underside), raised tiled hips. Originals kept
+  as `*_slab` in KTM_ReplacedGeneric.
+- **Trees** (`build_tree.py`, `ktm_trees.py`, `src/world/Trees.js`): the sphere-canopy trees of the core zone replaced
+  by one realistic broadleaf tree from Poly Haven's CC0 Jacaranda: decimated trunk, the 2.4 M-triangle leaf mass
+  rebuilt as ~1,000 alpha-cut leaf cards rendered from its real leaves (0.73 MB GLB). 153 trees (canopy clusters
+  merged into crowns), sized from the crowns they replace, instanced per 24-unit cell; wood drawn within 70 units only.
