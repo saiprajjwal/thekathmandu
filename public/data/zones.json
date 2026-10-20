@@ -29,7 +29,7 @@
     73.43
    ],
    "url": "assets/valley/kathmandu-core.glb",
-   "bytes": 3797208
+   "bytes": 3763124
   },
   {
    "id": "thamel",
@@ -270,9 +270,9 @@
   {
    "id": "majudega",
    "zone": "kathmandu-core",
-   "name": "Maju Dega, Narayan Mandir, Trailokya Mohan and the Basantapur paving (realism pass)",
+   "name": "Maju Dega, Narayan Mandir, Trailokya Mohan, the Shiva-Parvati house and the Basantapur paving (realism pass)",
    "url": "assets/valley/hero-majudega.glb",
-   "bytes": 2534344
+   "bytes": 3225020
   }
  ]
 }

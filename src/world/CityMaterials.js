@@ -442,6 +442,12 @@ export function prepareHeroMaterials(root) {
       seen.add(m);
       const n = m.name || '';
       m.envMapIntensity = 1.0;
+      if (m.transparent && !/Glass/.test(n)) {
+        // MakeHuman figures export every material as alpha BLEND: draw opaque, cut out hair and lashes
+        m.transparent = false; m.depthWrite = true;
+        m.alphaTest = /hair|braid|bun|brow|lash/i.test(n) ? 0.4 : 0;
+        if (m.alphaTest) m.side = THREE.DoubleSide;
+      }
       if (/Lamp_Glow|Glow/.test(n)) patchNightGlow(m, 4);
       else if (/Glass_Window/.test(n)) patchNightGlow(m, 1.5);
       if (m.map) m.map.anisotropy = 8;
