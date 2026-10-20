@@ -1388,6 +1388,252 @@
      "exposure": 1.5
     }
    ]
+  },
+  "festivals": {
+   "name": "Festivals of the valley",
+   "local": "उपत्यकाका जात्राहरू",
+   "tagline": "Holi · Indra Jatra · Tihar · Shivaratri · Sindoor Jatra",
+   "c": [
+    3.2,
+    2.18
+   ],
+   "shots": [
+    {
+     "id": "holi",
+     "title": "Holi in Basantapur",
+     "dur": 10,
+     "time": 0.45,
+     "blur": 0.3,
+     "exp": "holi",
+     "settle": 10,
+     "c": [
+      6.82,
+      -5.12
+     ],
+     "orbit": {
+      "r": [
+       2.6,
+       2.2
+      ],
+      "h": [
+       1.1,
+       0.6
+      ],
+      "a": [
+       -150,
+       -95
+      ],
+      "look": {
+       "r": 0,
+       "h": 0.3
+      }
+     },
+     "lens": 32
+    },
+    {
+     "id": "indra",
+     "title": "Indra Jatra",
+     "dur": 11,
+     "time": 0.7,
+     "blur": 0.25,
+     "exp": "indra-jatra",
+     "settle": 10,
+     "c": [
+      5.83,
+      3.75
+     ],
+     "orbit": {
+      "r": [
+       3.2,
+       2.7
+      ],
+      "h": [
+       1.0,
+       1.7
+      ],
+      "a": [
+       -70,
+       -10
+      ],
+      "look": {
+       "r": 0,
+       "h": 1.2
+      }
+     },
+     "lens": 32
+    },
+    {
+     "id": "tihar",
+     "title": "Tihar, the festival of lights",
+     "dur": 12,
+     "time": 0.9,
+     "blur": 0.1,
+     "exp": "tihar",
+     "settle": 8,
+     "exposure": 1.3,
+     "keys": [
+      {
+       "cam": [
+        -7.0,
+        -10.0,
+        5.5
+       ],
+       "look": [
+        0.03,
+        1.93,
+        0.8
+       ]
+      },
+      {
+       "cam": [
+        3.5,
+        -6.0,
+        3.4
+       ],
+       "look": [
+        6.0,
+        2.5,
+        1.0
+       ]
+      },
+      {
+       "cam": [
+        9.5,
+        -6.5,
+        4.6
+       ],
+       "look": [
+        14.68,
+        7.83,
+        2.6
+       ]
+      }
+     ],
+     "lens": [
+      28,
+      35
+     ]
+    },
+    {
+     "id": "dashain",
+     "title": "Dashain kites",
+     "dur": 11,
+     "time": 0.56,
+     "blur": 0.05,
+     "exp": "dashain",
+     "settle": 8,
+     "keys": [
+      {
+       "cam": [
+        2.0,
+        -4.0,
+        2.0
+       ],
+       "look": [
+        6.0,
+        6.0,
+        6.0
+       ]
+      },
+      {
+       "cam": [
+        1.0,
+        -6.0,
+        7.0
+       ],
+       "look": [
+        8.0,
+        10.0,
+        6.0
+       ]
+      }
+     ],
+     "lens": [
+      24,
+      28
+     ]
+    },
+    {
+     "id": "shivaratri",
+     "title": "Maha Shivaratri at Pashupati",
+     "dur": 11,
+     "time": 0.9,
+     "blur": 0.15,
+     "exp": "shivaratri",
+     "settle": 10,
+     "exposure": 1.35,
+     "c": [
+      349.03,
+      59.24
+     ],
+     "keys": [
+      {
+       "cam": [
+        349.2,
+        48.8,
+        1.2
+       ],
+       "look": [
+        348.6,
+        59.4,
+        1.3
+       ]
+      },
+      {
+       "cam": [
+        350.4,
+        52.6,
+        0.9
+       ],
+       "look": [
+        348.6,
+        59.4,
+        1.6
+       ]
+      }
+     ],
+     "lens": 32
+    },
+    {
+     "id": "monsoon",
+     "title": "Monsoon rain",
+     "dur": 10,
+     "time": 0.5,
+     "blur": 0.25,
+     "weather": "monsoon",
+     "settle": 6,
+     "keys": [
+      {
+       "cam": [
+        3.15,
+        1.5,
+        0.08
+       ],
+       "look": [
+        0.03,
+        1.93,
+        1.3
+       ]
+      },
+      {
+       "cam": [
+        2.85,
+        1.75,
+        0.75
+       ],
+       "look": [
+        0.03,
+        1.93,
+        1.8
+       ]
+      }
+     ],
+     "lens": [
+      20,
+      24
+     ]
+    }
+   ]
   }
  },
  "films": {
@@ -1519,6 +1765,182 @@
      7
     ]
    ]
+  },
+  "intro": {
+   "name": "Kathmandu in 3D",
+   "local": "काठमाडौं",
+   "tagline": "The whole valley, built to explore",
+   "clips": [
+    [
+     "valley",
+     "opening",
+     12
+    ],
+    [
+     "kathmandu-durbar",
+     "aerial",
+     10
+    ],
+    [
+     "kathmandu-durbar",
+     "majudega",
+     9
+    ],
+    [
+     "kathmandu-durbar",
+     "window",
+     8
+    ],
+    [
+     "kathmandu-durbar",
+     "basantapur",
+     9
+    ],
+    [
+     "kathmandu-durbar",
+     "taleju",
+     9
+    ],
+    [
+     "swayambhunath",
+     "eyes",
+     9
+    ],
+    [
+     "swayambhunath",
+     "dusk",
+     10
+    ],
+    [
+     "boudhanath",
+     "crane",
+     10
+    ],
+    [
+     "boudhanath",
+     "kora",
+     9
+    ],
+    [
+     "boudhanath",
+     "dusk",
+     10
+    ],
+    [
+     "pashupatinath",
+     "roofs",
+     9
+    ],
+    [
+     "pashupatinath",
+     "ghats",
+     9
+    ],
+    [
+     "pashupatinath",
+     "aarati",
+     9
+    ],
+    [
+     "patan-durbar",
+     "krishna",
+     9
+    ],
+    [
+     "patan-durbar",
+     "rise",
+     9
+    ],
+    [
+     "bhaktapur",
+     "nyatapola",
+     9
+    ],
+    [
+     "bhaktapur",
+     "dattatreya",
+     8
+    ],
+    [
+     "bhaktapur",
+     "pottery",
+     8
+    ],
+    [
+     "changunarayan",
+     "garuda",
+     8
+    ],
+    [
+     "budhanilkantha",
+     "vishnu",
+     8
+    ],
+    [
+     "gokarna",
+     "temple",
+     8
+    ],
+    [
+     "dakshinkali",
+     "descent",
+     9
+    ],
+    [
+     "kirtipur",
+     "bagh",
+     8
+    ],
+    [
+     "festivals",
+     "holi",
+     9
+    ],
+    [
+     "festivals",
+     "indra",
+     9
+    ],
+    [
+     "festivals",
+     "dashain",
+     9
+    ],
+    [
+     "festivals",
+     "tihar",
+     10
+    ],
+    [
+     "festivals",
+     "shivaratri",
+     9
+    ],
+    [
+     "thimi",
+     "sindoor",
+     10
+    ],
+    [
+     "festivals",
+     "monsoon",
+     8
+    ],
+    [
+     "kathmandu-durbar",
+     "kasthamandap",
+     8
+    ],
+    [
+     "valley",
+     "night",
+     12
+    ]
+   ]
   }
+ },
+ "endcard": {
+  "title": "Explore Kathmandu in 3D",
+  "sub": ""
  }
 }
