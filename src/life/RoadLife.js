@@ -20,16 +20,31 @@ class RoadTraffic extends Traffic {
     this.models = models;
     this.buildHeadlights();
   }
-  setLanes(lanes) {
+  /** new lanes round a moved focus. Vehicles on a road that is still in the set stay where they are; the rest
+   *  move to roads in the outer ring, where a car appearing is not noticed (no rebuild, nothing jumps). */
+  setLanes(lanes, focus) {
+    const old = new Map();
+    for (const v of this.vehicles) if (v.lane?.road != null) old.set(v, { road: v.lane.road, s: v.s, dir: v.dir });
     this.lanes = [];
-    for (const l of lanes) { const lane = this.addLane(l.pts, l.w, false); if (lane) lane.off = l.off; }
+    for (const l of lanes) { const lane = this.addLane(l.pts, l.w, false); if (lane) { lane.off = l.off; lane.road = l.road; } }
     if (!this.lanes.length) {
       for (const m of this.meshes) { this.group.remove(m); m.dispose(); }
       this.meshes = []; this.vehicles = []; this.headGeo.setDrawRange(0, 0);
       return;
     }
     this.connect();
-    this.rebuild();
+    if (this.vehicles.length !== this.max || !this.meshes.length) { this.rebuild(); return; }
+    const byRoad = new Map(this.lanes.map((l) => [l.road, l]));
+    const outer = this.lanes.filter((l) => { const m = l.p[l.p.length >> 1]; return Math.hypot(m.x - focus.x, m.z - focus.z) > 70; });
+    const pool = outer.length ? outer : this.lanes;
+    const total = pool.reduce((a, l) => a + l.len * l.w, 0);
+    for (const v of this.vehicles) {
+      const o = old.get(v), keep = o && byRoad.get(o.road);
+      if (keep) { v.lane = keep; v.s = Math.min(o.s, keep.len); v.dir = o.dir; continue; }
+      let r = Math.random() * total, lane = pool[0];
+      for (const l of pool) { r -= l.len * l.w; if (r <= 0) { lane = l; break; } }
+      v.lane = lane; v.s = Math.random() * lane.len; v.dir = Math.random() < 0.5 ? 1 : -1;
+    }
   }
 }
 
@@ -98,9 +113,9 @@ export class RoadLife {
     // vehicles: the big roads always, lanes only close in
     const d = (r) => Math.hypot(r.mx - focus.x, r.mz - focus.z);
     const lanes = roads.filter((r) => (r.c <= 1 && d(r) < this.radius * 0.6) || (r.c === 2 && d(r) < this.radius * 0.4) || d(r) < this.radius * 0.25)
-      .map((r) => ({ pts: this.lift(r.pts, 0.035), w: LANE_W[r.c], off: ROAD_W[r.c] * 0.24 }));
+      .map((r) => ({ pts: this.lift(r.pts, 0.035), w: LANE_W[r.c], off: ROAD_W[r.c] * 0.24, road: r.id }));
     this.cars.max = lanes.length ? this.max : 0;
-    this.cars.setLanes(lanes);
+    this.cars.setLanes(lanes, focus);
     // walkers: hand the crowd the streets and lanes it has not been given yet
     const P = this.pedestrians, add = [];
     for (const r of roads) {

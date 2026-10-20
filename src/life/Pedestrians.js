@@ -347,6 +347,9 @@ export class Pedestrians {
   }
 
   connect() {
+    // a grid of the walks by their middle: picking one near the view stays quick as the road layer adds thousands
+    this.walkGrid = new Map();
+    for (const w of this.walks) { const k = `${Math.floor(w.mid.x / 64)},${Math.floor(w.mid.z / 64)}`; if (!this.walkGrid.has(k)) this.walkGrid.set(k, []); this.walkGrid.get(k).push(w); }
     const key = (v) => `${Math.round(v.x / 0.5)},${Math.round(v.z / 0.5)}`;
     const nodes = new Map();
     const add = (k, e) => { if (!nodes.has(k)) nodes.set(k, []); nodes.get(k).push(e); };
@@ -424,7 +427,9 @@ export class Pedestrians {
   pickWalk(near, radius) {
     let cands = this.walks;
     if (near) {
-      cands = this.walks.filter((w) => Math.hypot(w.mid.x - near.x, w.mid.z - near.z) < radius);
+      cands = [];
+      const x0 = Math.floor((near.x - radius) / 64), x1 = Math.floor((near.x + radius) / 64), z0 = Math.floor((near.z - radius) / 64), z1 = Math.floor((near.z + radius) / 64);
+      for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) for (const w of this.walkGrid?.get(`${x},${z}`) || []) if (Math.hypot(w.mid.x - near.x, w.mid.z - near.z) < radius) cands.push(w);
       if (cands.length < 5) cands = this.walks;
     }
     const total = cands.reduce((a, w) => a + w.len * w.w, 0);
