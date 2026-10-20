@@ -115,7 +115,11 @@ export class Environment {
     this.moon.position.copy(f).add(new THREE.Vector3(-0.4, 0.8, 0.3).multiplyScalar(400));
     this.moon.target.position.copy(f);
 
-    this.hemi.intensity = (0.2 + 0.5 * day) * (1 + 0.25 * cl) + this.flash * 4.0; // sky fill: shade stays readable, as on a real clear morning
+    // sky fill: with the sun low (morning, late afternoon) most of the light in the shade is the bright sky
+    // itself, so shadowed paving and steps stay readable instead of going black
+    const lowSun = day * (1 - smooth(0.15, 0.55, h));
+    this.lowSun = lowSun;
+    this.hemi.intensity = (0.2 + 0.5 * day + 0.45 * lowSun) * (1 + 0.25 * cl) + this.flash * 4.0;
     this.hemi.color.copy(this.cHemiNight).lerp(this.cHemiDay, day);
     this.hemi.groundColor.copy(this.cGroundNight).lerp(this.cGroundDay, day);
 
@@ -138,7 +142,7 @@ export class Environment {
       if (this.envRT) this.envRT.dispose();
       this.envRT = this.pmrem.fromScene(this.envScene, 0, 1, 2000);
       this.scene.environment = this.envRT.texture;
-      this.scene.environmentIntensity = (0.1 + 0.36 * day) * (1 - 0.4 * cl) + 0.15 * cl;
+      this.scene.environmentIntensity = (0.1 + 0.36 * day + 0.7 * (this.lowSun || 0)) * (1 - 0.4 * cl) + 0.15 * cl;
     }
     return { day, dusk, night, cloud: cl, sunDir: this.sunDir };
   }
