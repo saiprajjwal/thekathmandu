@@ -102,12 +102,20 @@ export class Environment {
     this.sun.color.copy(this.cSunNoon).lerp(this.cSunWarm, Math.min(1, dusk * 1.3 + (1 - smooth(0.05, 0.45, h)) * 0.6));
     this.sun.position.copy(f).addScaledVector(this.sunDir, 400);
     this.sun.target.position.copy(f);
+    // the shadow map hugs the camera: at street level ~14 units (170 m) across gives ~5 cm texels and crisp
+    // contact shadows under eaves, struts and feet; from the air it widens back to the whole district
+    const ext = THREE.MathUtils.clamp(this.camera.position.distanceTo(f) * 1.3 + 9, 14, 90);
+    const sc = this.sun.shadow.camera;
+    if (Math.abs(ext - sc.right) / sc.right > 0.08) {
+      sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.updateProjectionMatrix();
+      this.sun.shadow.normalBias = Math.max(0.012, 5 * ext / (this.sun.shadow.mapSize.x || 2048)); // ~2.5 texels: no acne on grazing paving and steps
+    }
     // moon (opposite side, cool)
     this.moon.intensity = 0.35 * night;
     this.moon.position.copy(f).add(new THREE.Vector3(-0.4, 0.8, 0.3).multiplyScalar(400));
     this.moon.target.position.copy(f);
 
-    this.hemi.intensity = (0.18 + 0.42 * day) * (1 + 0.25 * cl) + this.flash * 4.0;
+    this.hemi.intensity = (0.2 + 0.5 * day) * (1 + 0.25 * cl) + this.flash * 4.0; // sky fill: shade stays readable, as on a real clear morning
     this.hemi.color.copy(this.cHemiNight).lerp(this.cHemiDay, day);
     this.hemi.groundColor.copy(this.cGroundNight).lerp(this.cGroundDay, day);
 
@@ -115,7 +123,7 @@ export class Environment {
     this.tmp.lerp(this.cStormNight.clone().lerp(this.cStorm, day), cl * 0.85);
     if (this.flash > 0) this.tmp.lerp(this.cHemiDay, this.flash * 0.6);
     this.scene.fog.color.copy(this.tmp);
-    this.scene.fog.density = 0.00032 + 0.00025 * night + 0.00018 * dusk + 0.0011 * cl;
+    this.scene.fog.density = 0.0008 + 0.0002 * night + 0.00025 * dusk + 0.0011 * cl; // valley haze: ~15% at 5 km, most of the far rim softened
     this.renderer.toneMappingExposure = 0.5 + 0.25 * night;
 
     this.starMat.opacity = night * 0.95;
@@ -130,7 +138,7 @@ export class Environment {
       if (this.envRT) this.envRT.dispose();
       this.envRT = this.pmrem.fromScene(this.envScene, 0, 1, 2000);
       this.scene.environment = this.envRT.texture;
-      this.scene.environmentIntensity = (0.08 + 0.3 * day) * (1 - 0.4 * cl) + 0.15 * cl;
+      this.scene.environmentIntensity = (0.1 + 0.36 * day) * (1 - 0.4 * cl) + 0.15 * cl;
     }
     return { day, dusk, night, cloud: cl, sunDir: this.sunDir };
   }

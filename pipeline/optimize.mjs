@@ -39,11 +39,12 @@ await doc.transform(prune(), dedup(), weld());
 removeOrphanRoofProps(doc);
 // --merge (hero files): bake the node hierarchy and merge everything that shares a material into one draw
 if (process.argv.includes('--merge')) await doc.transform(flatten(), join({ keepNamed: false }), prune());
+const texArg = process.argv.indexOf('--tex'), TEX = texArg > 0 ? +process.argv[texArg + 1] : 1024; // --tex 512 for crowds
 if (root.listTextures().length) {
   // colour maps at 1024, normal and roughness maps at 512: enough at street level, a fraction of the bytes
   await doc.transform(
-    textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 82, resize: [1024, 1024], slots: /^baseColorTexture$/ }),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 86, resize: [512, 512], slots: /^(normalTexture|metallicRoughnessTexture|occlusionTexture)$/ }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 82, resize: [TEX, TEX], slots: /^baseColorTexture$/ }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 86, resize: [TEX / 2, TEX / 2], slots: /^(normalTexture|metallicRoughnessTexture|occlusionTexture)$/ }),
   );
 }
 
