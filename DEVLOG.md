@@ -249,3 +249,6 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 
 ### What's on in the valley
 - `public/data/festivals.json` + the Experiences panel: the festival calendar from today through 2027 (Dashain, Tihar, Chhath, Haribodhini Ekadashi, Yomari Punhi, Losars, Maha Shivaratri, Holi, Ghode Jatra, Bisket Jatra, Sindoor Jatra, Buddha Jayanti, Janai Purnima, Gai Jatra, Janmashtami, Gokarna Aunsi, Teej, Indra Jatra), with "On now" and "In N days", the main day, where it happens, and buttons to switch the festival on in 3D (where one is built) and fly to its place. Dates from Hamro Patro and CalendarLabs; lunar dates worked out by hand are marked approximate.
+
+### Search and minimap
+- `src/ui/MapSearch.js`: search ("/" or the magnifier) over the landmarks, detailed areas, coming festivals and found discoveries, in English or Nepali, keyboard friendly; picking a festival switches it on in 3D where it is built and flies to its place. Minimap (on by default on desktop, "Map" button on phones, "M" to toggle): the valley's real built-up area, the detailed areas, the landmarks, the camera and its view; tap to fly there.
