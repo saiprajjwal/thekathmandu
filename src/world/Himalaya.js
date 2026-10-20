@@ -14,7 +14,8 @@ export class Himalaya {
   constructor(scene) {
     this.scene = scene;
     this.uHaze = { value: new THREE.Color(0xc4ccd2) };
-    this.uK = { value: 0.000105 };
+    this.uK = { value: 0.00007 };
+    this.sky = new THREE.Color(0x9fb6d4);
     this.ready = this.load().catch((e) => console.warn('himalaya', e));
   }
 
@@ -92,7 +93,9 @@ float vn2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   /** follow the valley haze; thicker in rain and at night the haze takes the night sky colour */
   update(fogColor, wet = 0) {
     if (!this.mesh) return;
-    this.uHaze.value.copy(fogColor);
-    this.uK.value = 0.000105 * (1 + 5 * wet);
+    // the far air leans to the sky's blue on a clear day, to the valley's own haze colour at dawn, dusk and night
+    const l = fogColor.r * 0.3 + fogColor.g * 0.6 + fogColor.b * 0.1;
+    this.uHaze.value.copy(fogColor).lerp(this.sky, 0.45 * THREE.MathUtils.smoothstep(l, 0.45, 0.75) * (1 - wet));
+    this.uK.value = 0.00007 * (1 + 6 * wet);
   }
 }
