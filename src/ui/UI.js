@@ -8,7 +8,7 @@ export class UI {
   constructor(app) {
     this.app = app;
     this.panel = $('#panel'); this.card = $('#card');
-    fetch('data/visit.json').then((r) => r.json()).then((v) => { this.visit = v; }).catch(() => {});
+    fetch('data/visit.json').then((r) => r.json()).then((v) => { this.visit = v; if (this.sel?.type === 'landmark' && !this.card.hidden) this.showCard(this.sel); }).catch(() => {});
     document.querySelectorAll('[data-panel]').forEach((b) => b.addEventListener('click', () => this.togglePanel(b.dataset.panel)));
     document.querySelectorAll('[data-action="overview"]').forEach((b) => b.addEventListener('click', () => { this.closeAll(); app.overview(); }));
     $('#sound').addEventListener('click', () => app.audio.setEnabled(!store.get('sound')));
@@ -164,6 +164,7 @@ export class UI {
   }
 
   showCard(sel) {
+    this.sel = sel;
     if (!sel) { this.card.hidden = true; return; }
     const a = this.app;
     let html = `<button class="close" aria-label="Close">×</button>`;
