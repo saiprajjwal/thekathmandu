@@ -5,6 +5,9 @@ Kathmandu Valley — web export pipeline (runs in a *background* Blender on a CO
 
 jobs:
   zone <zone_id>   export one geographic zone: <zone_id>.glb with nodes "<category>_r<i>c<j>"
+                   (objects tagged with a "hero" property are left out: they ship in their hero file)
+  hero <hero_id>   export the objects tagged hero=<hero_id> as they are (PBR materials, UVs, textures)
+                   -> hero-<hero_id>.glb, for the realism pass
   terrain          export the valley terrain (decimated) -> valley-terrain.glb
   vehicles         export vehicle meshes (one node each, at origin) -> vehicles.glb
   data             export routes / sites / materials -> world-data.json
@@ -186,6 +189,8 @@ def job_zone(zid):
         orig = (inst.parent.original if inst.is_instance and inst.parent else ev.original)
         if orig.name in skip_objs or orig.name in skip_names or any(k in orig.name for k in ("Atmos", "Backdrop", "Sky")):
             continue
+        if orig.get("hero"):
+            continue
         if is_hidden(orig):
             continue
         cat = obj_cat.get(orig.name)
@@ -302,6 +307,24 @@ def job_terrain():
     json.dump(info, open(os.path.join(OUT, "valley-terrain.stats.json"), "w"), indent=1)
 
 
+def job_hero(hid):
+    objs = [o for o in bpy.context.scene.objects
+            if o.get("hero") == hid and o.type == 'MESH' and not is_hidden(o)]
+    tris = sum(tri_count(o.data) for o in objs)
+    log("hero", hid, len(objs), "objects", tris, "tris")
+    for ob in bpy.context.view_layer.objects:
+        ob.select_set(False)
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    path = os.path.join(OUT, f"hero-{hid}.glb")
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True,
+                              export_extras=False, export_yup=True, export_materials='EXPORT',
+                              export_texcoords=True, export_normals=True, export_tangents=False,
+                              export_animations=False, export_cameras=False, export_lights=False)
+    log("wrote", path, f"{os.path.getsize(path)/1e6:.2f} MB")
+
+
 def job_vehicles():
     objs = []
     for src in bpy.data.meshes:
@@ -346,6 +369,8 @@ def job_data():
 
 if JOB == "zone":
     job_zone(ZONE_ID)
+elif JOB == "hero":
+    job_hero(ZONE_ID)
 elif JOB == "terrain":
     job_terrain()
 elif JOB == "vehicles":

@@ -2,9 +2,11 @@
 //   node pipeline/optimize.mjs <in.glb> <out.glb> [--keep-scene "Wool Hollow"]
 // Steps: keep one scene, drop UVs (untextured, flat-shaded materials), strip sheen,
 // prune/dedup, weld, remove orphaned rooftop props, reorder, quantize, Meshopt compression.
+// Textured (PBR_*) materials keep their UVs, and their textures are resized and re-encoded as WebP.
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
-import { prune, dedup, weld, quantize, reorder, meshopt } from '@gltf-transform/functions';
+import { prune, dedup, weld, quantize, reorder, meshopt, textureCompress, flatten, join } from '@gltf-transform/functions';
+import sharp from 'sharp';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import fs from 'node:fs';
 
@@ -24,21 +26,31 @@ const main = scenes.reduce((a, b) => (b.listChildren().length > a.listChildren()
 for (const s of scenes) if (s !== main) s.dispose();
 root.setDefaultScene(main);
 
+const textured = (m) => !!m && !!(m.getBaseColorTexture() || m.getNormalTexture() || m.getMetallicRoughnessTexture());
 for (const mesh of root.listMeshes())
   for (const prim of mesh.listPrimitives())
     for (const sem of prim.listSemantics())
-      if (sem.startsWith('TEXCOORD')) prim.setAttribute(sem, null);
+      if (sem.startsWith('TEXCOORD') && !(sem === 'TEXCOORD_0' && textured(prim.getMaterial()))) prim.setAttribute(sem, null);
 
 for (const ext of root.listExtensionsUsed())
   if (ext.extensionName === 'KHR_materials_sheen') ext.dispose();
 
 await doc.transform(prune(), dedup(), weld());
 removeOrphanRoofProps(doc);
+// --merge (hero files): bake the node hierarchy and merge everything that shares a material into one draw
+if (process.argv.includes('--merge')) await doc.transform(flatten(), join({ keepNamed: false }), prune());
+if (root.listTextures().length) {
+  // colour maps at 1024, normal and roughness maps at 512: enough at street level, a fraction of the bytes
+  await doc.transform(
+    textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 82, resize: [1024, 1024], slots: /^baseColorTexture$/ }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 86, resize: [512, 512], slots: /^(normalTexture|metallicRoughnessTexture|occlusionTexture)$/ }),
+  );
+}
 
 await doc.transform(
   prune(),
   reorder({ encoder: MeshoptEncoder }),
-  quantize({ quantizePosition: 16, quantizeNormal: 8 }),
+  quantize({ quantizePosition: 16, quantizeNormal: 8, quantizeTexcoord: 16 }),
   meshopt({ encoder: MeshoptEncoder, level: 'medium' }),
 );
 await io.write(output, doc);
