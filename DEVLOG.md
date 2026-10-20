@@ -288,3 +288,8 @@ All ten landmarks now have a detailed zone, and all three tours are live.
   by one realistic broadleaf tree from Poly Haven's CC0 Jacaranda: decimated trunk, the 2.4 M-triangle leaf mass
   rebuilt as ~1,000 alpha-cut leaf cards rendered from its real leaves (0.73 MB GLB). 153 trees (canopy clusters
   merged into crowns), sized from the crowns they replace, instanced per 24-unit cell; wood drawn within 70 units only.
+- **Kaal Bhairav:** the primitive statue (10 m tall, sphere head, cylinder arms) replaced by a real photogrammetry
+  scan of the Kathmandu Durbar Square Kaal Bhairav, "kal bhairav kathmandu" by Raj Bikram Maharjan, CC BY 4.0
+  (Sketchfab / Zenodo 10.5281/zenodo.10243127): oriented from its surface normals, scaled to the real ~3.7 m figure,
+  decimated 102k -> 36k triangles, unlit scan material made lit, set on a low stone base with a dark stone back so
+  the open shell reads as a solid stele. Credited in About.

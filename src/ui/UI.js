@@ -136,7 +136,7 @@ export class UI {
         <p class="lede">An interactive portrait of the Kathmandu Valley, built in Blender from real map data — OpenStreetMap building footprints and streets, with landmarks placed from surveyed coordinates — and brought to the browser with Three.js.</p>
         <h3>What you can see now</h3><p class="small">The whole valley floor with its real streets and houses, thirteen detailed areas from Kathmandu Durbar Square to Bhaktapur, Kirtipur and Dakshinkali, and the Himalaya on the northern horizon. More detail arrives as each place is studied.</p>
         <h3>Facts &amp; sources</h3><p class="small">Every landmark and discovery card lists its sources. Content is kept in editable data files and is being reviewed; if you spot a mistake, please tell us.</p>
-        <h3>Credits</h3><p class="small">Map data © OpenStreetMap contributors (ODbL). 3D world and code: The Kathmandu project.</p>`;
+        <h3>Credits</h3><p class="small">Map data © OpenStreetMap contributors (ODbL). 3D world and code: The Kathmandu project.<br>Kaal Bhairav: photogrammetry scan “kal bhairav kathmandu” by Raj Bikram Maharjan, CC BY 4.0 (via Sketchfab / Zenodo 10.5281/zenodo.10243127), placed and backed in the scene. Surface textures and the tree: Poly Haven (CC0). People: MakeHuman / MPFB assets (CC0).</p>`;
     }
     p.innerHTML = html; p.hidden = false; p.scrollTop = 0;
     p.querySelector('.close').onclick = () => this.closePanel();
