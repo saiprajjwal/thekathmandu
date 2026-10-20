@@ -132,6 +132,7 @@ export class Film {
     this.titles = this.qp.get('titles') !== '0';
     addEventListener('keydown', (e) => { if (e.key === 'h') this.ui.hidden = !this.ui.hidden; });
     if (this.qp.has('clean')) this.ui.hidden = true;
+    window.__film = this;
   }
 
   // ---------------------------------------------------------------- setup
@@ -309,7 +310,7 @@ export class Film {
     const T = shot.dur; let t = 0, last = performance.now();
     const tick = () => {
       const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
-      t = (t + dt) % T;
+      t = this.peek != null ? this.peek * T : this.qp.has('still') ? +this.qp.get('still') * T : (t + dt) % T;
       this.applyCamera(shot, t / T); this.app.frame(dt);
       requestAnimationFrame(tick);
     };
