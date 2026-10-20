@@ -1,0 +1,123 @@
+import * as THREE from 'three';
+import { Traffic } from '../traffic/Traffic.js';
+
+// Life on the roads between the detailed places. The valley-wide road layer (RoadLOD, every OSM road from
+// trunk to residential lane) gets vehicles and walkers around wherever the visitor is looking, so the city
+// between Thamel and Boudha or Patan and Bhaktapur is as busy as the squares:
+//  - vehicles: a second traffic system that drives on the road layer's lanes near the focus (the zones keep
+//    their own street traffic), re-laid when the focus moves on; more on the ring road and arterials;
+//  - walkers: road-layer lanes and streets near the focus are handed to the crowd as walks (sides of the road),
+//    so its usual re-seeding brings people onto them.
+
+const LANE_W = [3, 2.5, 2, 1.2];          // by road class: trunk/primary, secondary, tertiary, residential
+const WALK_CLASSES = new Set([1, 2, 3]);
+
+class RoadTraffic extends Traffic {
+  constructor(scene, terrain, models) {
+    super(scene, terrain);
+    this.group.name = 'road-traffic';
+    this.models = models;
+    this.buildHeadlights();
+  }
+  setLanes(lanes) {
+    this.lanes = [];
+    for (const l of lanes) this.addLane(l.pts, l.w, false);
+    if (!this.lanes.length) {
+      for (const m of this.meshes) { this.group.remove(m); m.dispose(); }
+      this.meshes = []; this.vehicles = []; this.headGeo.setDrawRange(0, 0);
+      return;
+    }
+    this.connect();
+    this.rebuild();
+  }
+}
+
+export class RoadLife {
+  constructor({ scene, terrain, traffic, pedestrians, streamer, roadLod }) {
+    Object.assign(this, { scene, terrain, traffic, pedestrians, streamer, roadLod });
+    this.roads = []; this.grid = new Map(); this.cell = 60;
+    this.at = new THREE.Vector3(1e9, 0, 1e9);
+    this.walked = new Set();
+    this.radius = 230; this.max = 120; this.timer = 0;
+  }
+
+  /** read the road layer once it has loaded */
+  init() {
+    const D = this.roadLod.data, S = this.roadLod.meta?.scale;
+    if (!D || !this.traffic.models) return false;
+    for (let i = 0; i < D.length;) {
+      const c = D[i], n = D[i + 1]; i += 2;
+      const pts = [];
+      for (let k = 0; k < n; k++, i += 2) pts.push([D[i] / S, D[i + 1] / S]);
+      if (pts.length < 2) continue;
+      let len = 0; for (let k = 1; k < pts.length; k++) len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+      if (len < 1.2) continue;
+      const m = pts[pts.length >> 1];
+      const r = { id: this.roads.length, c, pts, len, mx: m[0], mz: m[1] };
+      this.roads.push(r);
+      const key = `${Math.floor(m[0] / this.cell)},${Math.floor(m[1] / this.cell)}`;
+      if (!this.grid.has(key)) this.grid.set(key, []);
+      this.grid.get(key).push(r);
+    }
+    this.cars = new RoadTraffic(this.scene, this.terrain, this.traffic.models);
+    this.ready = true;
+    return true;
+  }
+
+  setQuality(p) {
+    this.max = Math.round((p.vehicles || 150) * 0.55);
+    this.radius = p.label === 'Mobile' ? 150 : 230;
+    if (this.cars) { this.cars.max = this.max; this.cars.rebuild(); }
+  }
+  setDensity(d) { this.cars?.setDensity(d); }
+
+  near(focus, R) {
+    const out = [], c = this.cell, x0 = Math.floor((focus.x - R) / c), x1 = Math.floor((focus.x + R) / c), z0 = Math.floor((focus.z - R) / c), z1 = Math.floor((focus.z + R) / c);
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+      const L = this.grid.get(`${x},${z}`); if (!L) continue;
+      for (const r of L) if (Math.hypot(r.mx - focus.x, r.mz - focus.z) < R) out.push(r);
+    }
+    return out;
+  }
+
+  inZone(r, rects) {
+    for (const q of rects) if (r.mx > q.minX && r.mx < q.maxX && r.mz > q.minZ && r.mz < q.maxZ) return true;
+    return false;
+  }
+
+  lift(pts, dy) {
+    return pts.map(([x, z]) => new THREE.Vector3(x, Math.max(this.terrain.heightAt(x, z), 0) + dy, z));
+  }
+
+  /** re-lay the roads round a new focus */
+  relay(focus) {
+    this.at.copy(focus);
+    const rects = this.streamer.loadedRects();
+    const roads = this.near(focus, this.radius).filter((r) => !this.inZone(r, rects));
+    // vehicles: the big roads always, lanes only close in
+    const lanes = roads.filter((r) => r.c <= 2 || Math.hypot(r.mx - focus.x, r.mz - focus.z) < this.radius * 0.45)
+      .map((r) => ({ pts: this.lift(r.pts, 0.035), w: LANE_W[r.c] }));
+    this.cars.max = lanes.length ? this.max : 0;
+    this.cars.setLanes(lanes);
+    // walkers: hand the crowd the streets and lanes it has not been given yet
+    const P = this.pedestrians, add = [];
+    for (const r of roads) {
+      if (!WALK_CLASSES.has(r.c) || this.walked.has(r.id)) continue;
+      this.walked.add(r.id);
+      const pts = this.lift(r.pts, 0.03);
+      const cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + pts[k].distanceTo(pts[k - 1]));
+      add.push({ pts, cum, len: cum[cum.length - 1], w: r.c === 3 ? 1 : 2, mid: pts[pts.length >> 1], next: [[], []], road: true });
+    }
+    if (add.length) { P.walks.push(...add); P.connect(); if (!P.people.length) P.rebuild(); }
+  }
+
+  update(dt, focus, altitude) {
+    if (!this.ready && !this.init()) return;
+    this.timer -= dt;
+    const moved = Math.hypot(focus.x - this.at.x, focus.z - this.at.z);
+    if (this.timer <= 0 && moved > this.radius * 0.35) { this.timer = 1.5; this.relay(focus); }
+    // high above the valley the cars are specks: let them rest
+    this.cars.group.visible = altitude < 260;
+    if (this.cars.group.visible) this.cars.update(dt);
+  }
+}
