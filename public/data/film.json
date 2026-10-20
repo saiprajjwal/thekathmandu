@@ -1356,6 +1356,87 @@
      ]
     },
     {
+     "id": "himalaya",
+     "title": "The Himalaya at sunrise",
+     "dur": 12,
+     "time": 0.272,
+     "timeTo": 0.29,
+     "blur": 0,
+     "c": [
+      0,
+      0
+     ],
+     "keys": [
+      {
+       "cam": {
+        "r": 820.7,
+        "a": 59.04,
+        "z": 165
+       },
+       "look": {
+        "r": 5220,
+        "a": 73.3,
+        "z": 330
+       }
+      },
+      {
+       "cam": {
+        "r": 1471,
+        "a": 72.2,
+        "z": 235
+       },
+       "look": {
+        "r": 5220,
+        "a": 73.3,
+        "z": 340
+       }
+      }
+     ],
+     "lens": [
+      32,
+      45
+     ]
+    },
+    {
+     "id": "rooftops",
+     "title": "Langtang over the city",
+     "dur": 10,
+     "time": 0.28,
+     "timeTo": 0.288,
+     "blur": 0,
+     "c": [
+      0,
+      0
+     ],
+     "keys": [
+      {
+       "cam": {
+        "r": 360.6,
+        "a": 56.3,
+        "z": 55
+       },
+       "look": {
+        "r": 5220,
+        "a": 73.3,
+        "z": 330
+       }
+      },
+      {
+       "cam": {
+        "r": 372,
+        "a": 58.0,
+        "z": 62
+       },
+       "look": {
+        "r": 5220,
+        "a": 72.6,
+        "z": 330
+       }
+      }
+     ],
+     "lens": 85
+    },
+    {
      "id": "night",
      "title": "The valley at night",
      "dur": 12,
@@ -1656,6 +1737,11 @@
      8
     ],
     [
+     "valley",
+     "himalaya",
+     7
+    ],
+    [
      "kathmandu-durbar",
      "aerial",
      7
@@ -1783,6 +1869,16 @@
      "valley",
      "opening",
      12
+    ],
+    [
+     "valley",
+     "himalaya",
+     10
+    ],
+    [
+     "valley",
+     "rooftops",
+     8
     ],
     [
      "kathmandu-durbar",
