@@ -239,6 +239,21 @@ export class Film {
     v.y = this.groundAt(v.x, v.z) + (xy[2] ?? p.h ?? 0); return v;
   }
 
+  /** a camera point that ended up inside a platform, plinth or step (an upward-facing top surface just above
+   *  it) is lifted onto that top */
+  free(v) {
+    this._ray ||= new THREE.Raycaster();
+    for (let k = 0; k < 3; k++) {
+      this._ray.set(new THREE.Vector3(v.x, v.y + 0.6, v.z), new THREE.Vector3(0, -1, 0)); this._ray.far = 0.6;
+      const hit = this._ray.intersectObject(this.app.streamer.group, true).find((h) => h.object.visible && h.object.isMesh && h.face && !h.object.material?.transparent);
+      if (!hit) return v;
+      const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+      if (n.y < 0.7) return v;
+      v.y = hit.point.y + 0.12;
+    }
+    return v;
+  }
+
   /** the walkable surface at x, z: the streamed zone's paving, plinths and steps where there are any, else the
    *  terrain (a point meant for open ground that lands on a roof shows up at once in the frame) */
   groundAt(x, z) {
@@ -246,7 +261,7 @@ export class Film {
     this._ray ||= new THREE.Raycaster();
     this._ray.set(new THREE.Vector3(x, tg + 60, z), new THREE.Vector3(0, -1, 0)); this._ray.far = 64;
     const hit = this._ray.intersectObject(this.app.streamer.group, true).find((h) => h.object.visible && h.object.isMesh && !h.object.isInstancedMesh && !h.object.isSkinnedMesh && !h.object.material?.transparent);
-    return hit ? Math.max(tg, hit.point.y) : tg;
+    return hit && hit.point.y - tg < 0.45 ? Math.max(tg, hit.point.y) : tg;   // paving, steps, low plinths; never roofs
   }
 
   evalShot(shot, t) {
@@ -257,14 +272,14 @@ export class Film {
         const o = shot.orbit, N = 32, oc = o.c || c, L = o.look || { r: 0, h: 0 };
         const pts = Array.from({ length: N + 1 }, (_, i) => {
           const s = i / N, a = lerp(o.a[0], o.a[1], s);
-          const cam = this.P(o.z ? { r: lerp(o.r[0], o.r[1], s), a, z: lerp(o.z[0], o.z[1], s) } : { r: lerp(o.r[0], o.r[1], s), a, h: lerp(o.h[0], o.h[1], s) }, oc);
+          const cam = this.free(this.P(o.z ? { r: lerp(o.r[0], o.r[1], s), a, z: lerp(o.z[0], o.z[1], s) } : { r: lerp(o.r[0], o.r[1], s), a, h: lerp(o.h[0], o.h[1], s) }, oc));
           const lh = Array.isArray(L.h) ? lerp(L.h[0], L.h[1], s) : L.h;
           const look = Array.isArray(L) ? this.P(L, oc) : this.P(L.z !== undefined ? { r: L.r || 0, a: a + (L.da || 0), z: L.z } : { r: L.r || 0, a: a + (L.da || 0), h: lh }, oc);
           return [cam, look];
         });
         shot._cam = pts.map((q) => q[0]); shot._look = pts.map((q) => q[1]);
       } else {
-        shot._cam = shot.keys.map((q) => this.P(q.cam, c));
+        shot._cam = shot.keys.map((q) => this.free(this.P(q.cam, c)));
         shot._look = shot.keys.map((q) => this.P(q.look, c));
       }
     }
