@@ -32,13 +32,13 @@ def lat2py(lat):
     return ((1 - math.log(math.tan(r) + 1 / math.cos(r)) / math.pi) / 2 * n - ys[0]) * 256
 
 LON0, LON1, LAT0, LAT1 = 84.40, 86.98, 27.74, 28.74
-D = 0.0055                                     # about 600 m
+D = 0.004                                      # about 440 m
 nx, ny = int(round((LON1 - LON0) / D)) + 1, int(round((LAT1 - LAT0) / D)) + 1
 lons = LON0 + np.arange(nx) * D; lats = LAT0 + np.arange(ny) * D
 px = np.array([lon2px(l) for l in lons]); py = np.array([lat2py(l) for l in lats])
 from scipy import ndimage
 # light pre-smoothing to the target spacing (1 px is ~140 m here), then bilinear sampling
-sm = ndimage.gaussian_filter(elev, 1.2)
+sm = ndimage.gaussian_filter(elev, 0.7)
 PX, PY = np.meshgrid(px, py)
 grid = ndimage.map_coordinates(sm, [PY.ravel(), PX.ravel()], order=1, mode='nearest').reshape(ny, nx)
 grid = np.clip(np.round(grid), -32000, 32000).astype('<i2')
