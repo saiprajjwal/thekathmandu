@@ -391,7 +391,7 @@ export class Film {
       if (a > 0) {
         c.globalAlpha = a; c.fillStyle = '#fff';
         const y = vertical ? h * 0.2 : h * 0.16, big = job.film ? 96 : 74;
-        c.font = `600 ${Math.round(big * s)}px Georgia, 'Times New Roman', serif`; c.fillText(P.name, w / 2, y);
+        this.fit(c, P.name, `600 {}px Georgia, 'Times New Roman', serif`, big * s, w * 0.86); c.fillText(P.name, w / 2, y);
         if (P.local) { c.font = `${Math.round(46 * s)}px 'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif`; c.fillText(P.local, w / 2, y + 64 * s); }
         c.globalAlpha = a * 0.85; c.font = `${Math.round(30 * s)}px system-ui, sans-serif`; c.fillText((P.tagline || '').toUpperCase(), w / 2, y + (P.local ? 118 : 60) * s);
       }
@@ -400,7 +400,7 @@ export class Film {
       if (a > 0) {
         c.globalAlpha = a * 0.92; c.fillStyle = '#fff'; c.textAlign = vertical ? 'center' : 'left';
         const x = vertical ? w / 2 : 90 * s, y = vertical ? h * 0.16 : h - 120 * s;
-        c.font = `600 ${Math.round(46 * s)}px Georgia, serif`; c.fillText(Q.name, x, y);
+        this.fit(c, Q.name, '600 {}px Georgia, serif', 46 * s, w * 0.86); c.fillText(Q.name, x, y);
         c.globalAlpha = a * 0.8; c.font = `${Math.round(34 * s)}px 'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif`; c.fillText(Q.local || '', x, y + 46 * s);
       }
     }
@@ -409,11 +409,18 @@ export class Film {
       if (a > 0) {
         c.globalAlpha = a; c.fillStyle = '#fff'; c.textAlign = 'center';
         const y = vertical ? h * 0.62 : h * 0.72;
-        c.font = `600 ${Math.round(58 * s)}px Georgia, serif`; c.fillText('Explore Kathmandu in 3D', w / 2, y);
+        this.fit(c, 'Explore Kathmandu in 3D', '600 {}px Georgia, serif', 58 * s, w * 0.86); c.fillText('Explore Kathmandu in 3D', w / 2, y);
         c.font = `${Math.round(36 * s)}px system-ui, sans-serif`; c.fillStyle = '#f0c46a'; c.fillText('thekathmandu.vercel.app', w / 2, y + 60 * s);
       }
     }
     c.restore();
+  }
+
+  /** set the font so the text fits the width */
+  fit(c, text, font, size, maxW) {
+    c.font = font.replace('{}', Math.round(size));
+    const m = c.measureText(text).width;
+    if (m > maxW) c.font = font.replace('{}', Math.floor(size * maxW / m));
   }
 
   async renderJobs(jobs) {
