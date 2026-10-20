@@ -110,7 +110,7 @@ export class RoadLife {
       const cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + pts[k].distanceTo(pts[k - 1]));
       add.push({ pts, cum, len: cum[cum.length - 1], w: r.c === 3 ? 1 : 2, mid: pts[pts.length >> 1], next: [[], []], road: true });
     }
-    if (add.length) { P.walks.push(...add); P.connect(); if (!P.people.length) P.rebuild(); }
+    if (add.length) { P.walks.push(...add); P.connect(); }   // the crowd itself is built when the first zone arrives
   }
 
   update(dt, focus, altitude) {
