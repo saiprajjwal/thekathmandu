@@ -198,3 +198,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 /* time-bar labels: keep Sunrise/Morning from colliding when the bar is narrow */
 @media (max-width: 1500px) { .time-chips button[data-time="0.35"] { font-size: 0; } .time-chips button[data-time="0.35"]::before { top: -9px; } }
+
+/* plan your visit (landmark cards) */
+.card .visit { margin: 4px 0 20px; padding: 16px 18px 12px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,0.03); }
+.card .visit summary { cursor: pointer; font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent); list-style: none; }
+.card .visit summary::-webkit-details-marker { display: none; }
+.card .visit[open] summary { margin-bottom: 12px; }
+.card .tickets { width: 100%; border-collapse: collapse; margin: 0 0 12px; font-size: 13px; }
+.card .tickets td { padding: 6px 0; border-top: 1px solid var(--line); color: var(--ink-2); }
+.card .tickets td:last-child { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 12px; }
+.card .visit dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 10px; font-size: 13px; line-height: 1.55; }
+.card .visit dt { color: var(--ink-3); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 2px; }
+.card .visit dd { margin: 0; color: var(--ink-2); }
+.card .visit .tips li { font-size: 13px; padding: 7px 0 7px 22px; }
+.card .visit .meta { margin: 8px 0 0; }
