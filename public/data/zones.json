@@ -29,7 +29,7 @@
     73.43
    ],
    "url": "assets/valley/kathmandu-core.glb",
-   "bytes": 2167648
+   "bytes": 2316792
   },
   {
    "id": "thamel",
@@ -48,7 +48,7 @@
     202.81
    ],
    "url": "assets/valley/thamel.glb",
-   "bytes": 555312
+   "bytes": 621384
   },
   {
    "id": "swayambhu",
@@ -67,7 +67,7 @@
     165.85
    ],
    "url": "assets/valley/swayambhu.glb",
-   "bytes": 670796,
+   "bytes": 649464,
    "relief": "data/relief-swayambhu.json"
   },
   {
@@ -126,7 +126,7 @@
     239.78
    ],
    "url": "assets/valley/boudha.glb",
-   "bytes": 215312
+   "bytes": 236020
   },
   {
    "id": "bhaktapur",
@@ -184,7 +184,7 @@
     369.16
    ],
    "url": "assets/valley/gokarna.glb",
-   "bytes": 280908
+   "bytes": 329068
   },
   {
    "id": "dakshinkali",
@@ -223,7 +223,7 @@
     165.85
    ],
    "url": "assets/valley/changunarayan.glb",
-   "bytes": 2195368,
+   "bytes": 2262820,
    "relief": "data/relief-changunarayan.json"
   },
   {
@@ -243,7 +243,7 @@
     -180.7
    ],
    "url": "assets/valley/kirtipur.glb",
-   "bytes": 843300,
+   "bytes": 906224,
    "relief": "data/relief-kirtipur.json"
   },
   {
@@ -263,7 +263,7 @@
     -162.23
    ],
    "url": "assets/valley/thimi.glb",
-   "bytes": 336532
+   "bytes": 371640
   }
  ],
  "heroes": [
@@ -279,7 +279,7 @@
    "zone": "kathmandu-core",
    "name": "Kathmandu Durbar Square temples, palace and towers (realism pass)",
    "url": "assets/valley/hero-durbar.glb",
-   "bytes": 7669648
+   "bytes": 8422704
   },
   {
    "id": "patan",
@@ -293,7 +293,7 @@
    "zone": "bhaktapur",
    "name": "Bhaktapur: Taumadhi, Nyatapola, Durbar Square and Newar houses (realism pass)",
    "url": "assets/valley/hero-bhaktapur.glb",
-   "bytes": 4075836
+   "bytes": 6248024
   },
   {
    "id": "pashupatinath",
@@ -307,14 +307,14 @@
    "zone": "boudha",
    "name": "Boudhanath stupa (realism pass)",
    "url": "assets/valley/hero-boudha.glb",
-   "bytes": 1181672
+   "bytes": 1207976
   },
   {
    "id": "swayambhu",
    "zone": "swayambhu",
    "name": "Swayambhu stupa, shrines and stairs (realism pass)",
    "url": "assets/valley/hero-swayambhu.glb",
-   "bytes": 2255180
+   "bytes": 2281416
   }
  ]
 }

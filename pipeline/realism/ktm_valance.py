@@ -89,11 +89,19 @@ def valance(o):
     return L
 
 
-def build(heroes=None):
+def build(heroes=None, zones=None):
+    """hero boards (all, or of the given heroes); with zones={id: bbox}, the boards of temples inside those zones too"""
     n, span, skipped = 0, 0.0, []
+    def in_zone(o):
+        if not zones: return False
+        c = sum((o.matrix_world @ Vector(b) for b in o.bound_box), Vector()) / 8
+        return any(b[0] < c.x < b[2] and b[1] < c.y < b[3] for b in zones.values())
     for o in list(bpy.data.objects):
         if o.type != 'MESH' or not PAT.search(o.name) or o.get('valance') == VERSION: continue
-        if not o.get('hero') or (heroes and o['hero'] not in heroes) or REP in o.users_collection: continue
+        if REP in o.users_collection: continue
+        if o.get('hero'):
+            if heroes and o['hero'] not in heroes: continue
+        elif not in_zone(o): continue
         if not o.get('valance') and len(o.data.vertices) != 8: skipped.append(o.name); continue
         L = valance(o)
         if L: n += 1; span += L

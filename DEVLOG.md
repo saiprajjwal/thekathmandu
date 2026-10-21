@@ -326,3 +326,18 @@ All ten landmarks now have a detailed zone, and all three tours are live.
   and Pashupatinath; 4.2 km of eave) becomes the pleated red cloth valance Newar temples and palaces carry, with a
   ruffled, scalloped hem and a cream binding along the top (~104k triangles in all). Boards kept in
   KTM_ReplacedGeneric. The oversized gilt bells hanging in the temple offerings meshes shrunk to real size too.
+- **Nyatapola** (`build_guardians.py`, `ktm_nyatapola.py`): the stair guardians up the west face in carved stone:
+  the wrestlers Jayamal and Phatta with clubs and the goddesses Baghini and Singhini (MakeHuman bodies posed and
+  frozen into stone), sculpted elephants with saddle cloths, the scanned lions, and horned sardulas; each pair
+  mirrored. The temple had no stair: a 74-step brick flight now climbs between them from the square to the door.
+- **Nau Talle** (`ktm_nautalle.py`): latticed timber bay windows (sanjhya) with hoods, bracketed sills and corner
+  posts on three faces of its upper floors, and the wide gilded royal viewing window halfway up toward Basantapur.
+- **Kumari Ghar** (`ktm_kumarighar.py`): all 66 windows carved: moulded frames, the Newar lintel and sill running out
+  in wings, crests, fine lattices; the top floor's outer windows project as bays, the central front window is
+  gilded, and the entrance has a gilded torana and a pair of white stone lions.
+- **Prayer flags** (`ktm_prayerflags.py`): Swayambhu's and Boudha's 0.85 m flag boxes became 8,900 real cotton flags
+  (24 x 30 cm) packed along their cords in the five colours, each turned a little by the wind.
+- **Stupas** (`ktm_stupa.py`): a painted-eyes texture (brows, heavy lids, irises looking down, third eye and the
+  vermilion curl) on all four harmika faces at Boudha and Swayambhu, and thirteen gilded rings up each spire.
+- **Red eave cloths beyond the main sites:** 118 more temples (Asan, Indra Chowk, Thamel, Changu Narayan, Gokarna,
+  Kirtipur, Thimi).
