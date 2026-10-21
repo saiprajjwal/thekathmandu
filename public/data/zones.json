@@ -29,7 +29,7 @@
     73.43
    ],
    "url": "assets/valley/kathmandu-core.glb",
-   "bytes": 2174560
+   "bytes": 2168520
   },
   {
    "id": "thamel",
@@ -67,7 +67,7 @@
     165.85
    ],
    "url": "assets/valley/swayambhu.glb",
-   "bytes": 2900472,
+   "bytes": 670796,
    "relief": "data/relief-swayambhu.json"
   },
   {
@@ -87,7 +87,7 @@
     -185.34
    ],
    "url": "assets/valley/patan.glb",
-   "bytes": 1475672
+   "bytes": 294260
   },
   {
    "id": "pashupatinath",
@@ -106,7 +106,7 @@
     128.88
    ],
    "url": "assets/valley/pashupatinath.glb",
-   "bytes": 2174696,
+   "bytes": 630044,
    "relief": "data/relief-pashupatinath.json"
   },
   {
@@ -126,7 +126,7 @@
     239.78
    ],
    "url": "assets/valley/boudha.glb",
-   "bytes": 448544
+   "bytes": 215312
   },
   {
    "id": "bhaktapur",
@@ -145,7 +145,7 @@
     -222.3
    ],
    "url": "assets/valley/bhaktapur.glb",
-   "bytes": 1594692
+   "bytes": 418732
   },
   {
    "id": "budhanilkantha",
@@ -272,14 +272,49 @@
    "zone": "kathmandu-core",
    "name": "Maju Dega, Narayan Mandir, Trailokya Mohan, the Shiva-Parvati house and the Basantapur paving (realism pass)",
    "url": "assets/valley/hero-majudega.glb",
-   "bytes": 3233700
+   "bytes": 3228792
   },
   {
    "id": "durbar",
    "zone": "kathmandu-core",
    "name": "Kathmandu Durbar Square temples, palace and towers (realism pass)",
    "url": "assets/valley/hero-durbar.glb",
-   "bytes": 7098104
+   "bytes": 7383312
+  },
+  {
+   "id": "patan",
+   "zone": "patan",
+   "name": "Patan Durbar Square temples, palace and Newar houses (realism pass)",
+   "url": "assets/valley/hero-patan.glb",
+   "bytes": 3724540
+  },
+  {
+   "id": "bhaktapur",
+   "zone": "bhaktapur",
+   "name": "Bhaktapur: Taumadhi, Nyatapola, Durbar Square and Newar houses (realism pass)",
+   "url": "assets/valley/hero-bhaktapur.glb",
+   "bytes": 3910104
+  },
+  {
+   "id": "pashupatinath",
+   "zone": "pashupatinath",
+   "name": "Pashupatinath temples, ghats and shrines (realism pass)",
+   "url": "assets/valley/hero-pashupatinath.glb",
+   "bytes": 3762540
+  },
+  {
+   "id": "boudha",
+   "zone": "boudha",
+   "name": "Boudhanath stupa (realism pass)",
+   "url": "assets/valley/hero-boudha.glb",
+   "bytes": 1181672
+  },
+  {
+   "id": "swayambhu",
+   "zone": "swayambhu",
+   "name": "Swayambhu stupa, shrines and stairs (realism pass)",
+   "url": "assets/valley/hero-swayambhu.glb",
+   "bytes": 2255180
   }
  ]
 }

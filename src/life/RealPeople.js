@@ -99,6 +99,34 @@ export class RealPeople {
     }
   }
 
+  /** standing groups and kora walkers (Pedestrians.makeGroup): the nearest few within range are drawn for real.
+   *  Seated or otherwise posed figures (gait < 0) stay with the crowd shader. Returns the items whose drawing changed. */
+  assignStatic(groups, cam) {
+    const changed = [], cand = [];
+    const r2 = (this.radius * 0.8) ** 2, keep2 = r2 * 1.3, cap = this.enabled ? Math.ceil(this.max * 0.5) : 0;
+    let used = 0, any = false;
+    for (const g of groups) for (const it of g.items) {
+      const ok = g.visible && !it.hidden && (it.gait ?? 0) >= 0;
+      const d2 = ok ? (it.at.x - cam.x) ** 2 + (it.at.z - cam.z) ** 2 : 1e9;
+      it.d2 = d2;
+      if (it.real) {
+        if (!ok || d2 > keep2 || d2 < NEAR2 || used >= cap) { this.release(it); changed.push(it); }
+        else used++;
+      } else if (ok && d2 < r2 && d2 >= NEAR2) { cand.push(it); any = true; }
+    }
+    if (!this.variants.length) {
+      if (any && this.enabled && !this.loading) this.loading = this.load().catch((e) => { console.warn('real people', e); this.enabled = false; });
+      return changed;
+    }
+    cand.sort((a, b) => a.d2 - b.d2);
+    for (const it of cand) {
+      if (used >= cap) break;
+      it.female ??= FEMALE.test(it.type || '');
+      it.real = this.slotFor(it); used++; changed.push(it);
+    }
+    return changed;
+  }
+
   /** place and animate one person (called by the crowd for everyone it hands over) */
   pose(per, pos, yaw, gait, speed, dt) {
     const s = per.real;

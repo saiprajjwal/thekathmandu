@@ -22,7 +22,11 @@ const root = doc.getRoot();
 
 // keep only the main scene (Blender exports every scene that references the selection)
 const scenes = root.listScenes();
-const main = scenes.reduce((a, b) => (b.listChildren().length > a.listChildren().length ? b : a));
+// (the master scene by name when present: other scenes, such as framing scenes for vertical video, can link a few
+//  objects each and must not be mistaken for it)
+const ks = process.argv.indexOf('--keep-scene'), KEEP = ks > 0 ? process.argv[ks + 1] : 'Wool Hollow';
+const main = scenes.find((s) => s.getName() === KEEP)
+  || scenes.reduce((a, b) => (b.listChildren().length > a.listChildren().length ? b : a));
 for (const s of scenes) if (s !== main) s.dispose();
 root.setDefaultScene(main);
 

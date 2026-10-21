@@ -532,12 +532,31 @@ export class Pedestrians {
       this.scene.add(mesh); meshes.push(mesh);
     }
     const self = this;
-    return {
-      items, meshes,
-      set(it, pos, yaw) { self.q.setFromAxisAngle(self.up, yaw); self.m.compose(pos, self.q, self.one); it.mesh.setMatrixAt(it.idx, self.m); },
+    const grp = {
+      items, meshes, visible: true,
+      set(it, pos, yaw) {
+        it.yaw = yaw; it.at.copy(pos);
+        if (it.real) self.m.makeScale(0, 0, 0);            // drawn as a rigged character (RealPeople) instead
+        else { self.q.setFromAxisAngle(self.up, yaw); self.m.compose(pos, self.q, self.one); }
+        it.mesh.setMatrixAt(it.idx, self.m);
+      },
       commit() { for (const m of meshes) { m.instanceMatrix.needsUpdate = true; m.userData.attrs.aGait.needsUpdate = true; } },
-      setVisible(v) { for (const m of meshes) m.visible = v; },
+      setVisible(v) { grp.visible = v; for (const m of meshes) m.visible = v; },
     };
+    for (const it of items) { it.grp = grp; it.at = it.pos.clone(); if (it.yaw === undefined) it.yaw = 0; }
+    (this.groups ||= []).push(grp);
+    return grp;
+  }
+
+  /** the standing and walking groups nearest the camera are drawn as rigged characters too */
+  updateGroupsReal(dt, camera) {
+    if (!this.groups || !camera) return;
+    const changed = this.real.assignStatic(this.groups, camera.position);
+    for (const it of changed) { it.grp.set(it, it.at, it.yaw); it.grp.commit(); }
+    for (const g of this.groups) {
+      if (!g.visible) continue;
+      for (const it of g.items) if (it.real) this.real.pose(it, it.at, it.yaw, Math.max(0, it.gait ?? 0), it.speed ?? 0.07, dt);
+    }
   }
 
   update(dt, t, camera) {
@@ -625,6 +644,7 @@ export class Pedestrians {
       mesh.setMatrixAt(per.idx, this.m);
     }
     for (const mesh of this.meshes.values()) { mesh.instanceMatrix.needsUpdate = true; mesh.userData.attrs.aGait.needsUpdate = true; }
+    this.updateGroupsReal(dt, camera);
     this.uTime.value = t;
   }
 }

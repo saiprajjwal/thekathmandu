@@ -22,6 +22,7 @@ SPEC = {
     'PBR_LimePlaster':  ('white_plaster_rough_02', 1.0, (0.80, 0.76, 0.68), 0.50, 0.5, 1.0, 0),
     'PBR_Paving':       ('herringbone_brick', 1.8, (0.48, 0.36, 0.28), 0.75, 0.55, 1.0, 0),
     'PBR_PalaceWhite':  ('white_plaster_rough_02', 1.0, (0.84, 0.83, 0.79), 0.40, 0.5, 1.0, 0),
+    'PBR_Whitewash':    ('white_plaster_rough_02', 2.5, (0.90, 0.89, 0.86), 0.20, 0.25, 1.0, 0),   # stupa domes and terraces
     'PBR_PalaceCream':  ('white_plaster_rough_02', 1.0, (0.82, 0.74, 0.58), 0.50, 0.5, 1.0, 0),
     'PBR_Stone':        ('granite_wall', 1.9, (0.46, 0.44, 0.41), 0.50, 0.65, 1.0, 0),
     'PBR_DarkStone':    ('granite_wall', 1.9, (0.20, 0.19, 0.18), 0.40, 0.65, 0.9, 0),

@@ -263,6 +263,15 @@ vec3 houseEmit = vec3(0.0);
         float lit = step(0.62, h2(vec2(ci * 1.7 + fi * 5.0, seed + 1.0)));
         houseEmit += mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.86, 0.62), r) * gl * lit * uNight * (1.1 + r);
       }
+      // weathering of the plaster and paint: patchy fading and old stains (large), rain streaks running down from
+      // the parapet and the slab edges, a fine sand-cement grain that fades out with distance
+      if (!isNewar && !isBrick) {
+        float stain = smoothstep(0.55, 0.85, vn(vec2(u, y) * 5.0 + seed * 7.0));
+        c = mix(c, c * vec3(0.84, 0.82, 0.79), stain * 0.55);
+        float streak = vn(vec2(u * 70.0, seed)) * (1.0 - smoothstep(0.0, 0.35, Ht - y)) + vn(vec2(u * 55.0, fi + seed)) * smoothstep(0.4, 0.95, fy) * 0.5;
+        c *= 1.0 - 0.16 * streak;
+        c *= mix(0.94 + 0.1 * vn(vec2(u, y) * 160.0), 1.0, fade);
+      }
       // grime: streaks below windows and damp near the ground
       c *= 0.9 + 0.1 * vn(vec2(u * 40.0, y * 3.0));
       c *= mix(0.78, 1.0, smoothstep(0.0, 0.18, y));

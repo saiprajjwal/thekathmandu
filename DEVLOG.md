@@ -301,3 +301,24 @@ All ten landmarks now have a detailed zone, and all three tours are live.
   gilded mask (a relief from Nirmal Dulal's CC BY-SA 3.0 photograph) in an arched recess with carved posts, opened
   lattice doors and stone steps; credited in About. Two generic city houses that stood in the open square there are
   dropped at load (`data/city-erase.json`).
+- **Basantapur** (`ktm_basantapur.py`): the square as it is used: a three-step brick platform (stone-edged top) where the
+  generic kiosk stood, souvenir sellers along the south and east sides and under the tower (trestle tables with cloths,
+  ground spreads of singing bowls, brass statues, khukuris and beads, thangka racks, shade umbrellas), stone bollards
+  along the street edge and cast-iron lamps. The 55 placeholder pigeons were 1.3 m birds; now 0.3 m and grey.
+- **True heights.** Taleju stood 67 m (real ~37 m) and Nau Talle, Degu Taleju and Trailokya Mohan were taller than it.
+  Scaled about their bases: Taleju 37.7 m, Nau Talle 33 m, Degu Taleju 32 m, Trailokya Mohan 24 m (their offerings and
+  the film shots follow). Temple eave bells halved to ~25 cm.
+- **Stone lions** (`ktm_lions.py`): the scanned Durbar Square lion (shared mesh) guards the Shiva-Parvati temple steps
+  and replaces the placeholder lion pair on Nyatapola's stair.
+- **Other sites** (`ktm_sites.py`): Patan (898 parts), Bhaktapur (994), Pashupatinath (196), Boudha and Swayambhu get the
+  PBR library and Newar roofs (50 more slabs rebuilt) and ship as hero files per site (1.4–3.9 MB each); stupa domes
+  and terraces use a new low-contrast whitewash. Their zone files shrink accordingly.
+- **Trees beyond the core** (`ktm_trees_sites.py`): 4,446 more sphere-canopy trees (Swayambhu's forest, Mrigasthali,
+  Patan, Bhaktapur, Boudha) become the instanced realistic tree. `Trees.js` draws the nearest cells first within a budget:
+  wood for the nearest 90 trees (within 70 units), every leaf card for the nearest 350 (within 170), then a light
+  crown (one leaf card in ten, enlarged) to 420 units; loads near any tree. (Swayambhu's forest drew 77 M triangles
+  with plain distance ranges.)
+- **Standing crowds** (`StaticPeople`, `SitesLife`, Pashupati audience): the nearest standing or walking group members
+  (half the rigged-character budget) are drawn as rigged MakeHuman characters too; seated or posed figures stay as is.
+- **City houses:** plaster and paint weather (patchy fading, rain streaks from parapets and slab edges, fine grain).
+- `optimize.mjs` keeps the "Wool Hollow" scene by name (a 9:16 framing scene made it pick the wrong one).
