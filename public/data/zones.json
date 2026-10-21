@@ -29,7 +29,7 @@
     73.43
    ],
    "url": "assets/valley/kathmandu-core.glb",
-   "bytes": 2180884
+   "bytes": 2174560
   },
   {
    "id": "thamel",
@@ -272,14 +272,14 @@
    "zone": "kathmandu-core",
    "name": "Maju Dega, Narayan Mandir, Trailokya Mohan, the Shiva-Parvati house and the Basantapur paving (realism pass)",
    "url": "assets/valley/hero-majudega.glb",
-   "bytes": 3233724
+   "bytes": 3233700
   },
   {
    "id": "durbar",
    "zone": "kathmandu-core",
    "name": "Kathmandu Durbar Square temples, palace and towers (realism pass)",
    "url": "assets/valley/hero-durbar.glb",
-   "bytes": 6074880
+   "bytes": 7098104
   }
  ]
 }
