@@ -322,3 +322,7 @@ All ten landmarks now have a detailed zone, and all three tours are live.
   (half the rigged-character budget) are drawn as rigged MakeHuman characters too; seated or posed figures stay as is.
 - **City houses:** plaster and paint weather (patchy fading, rain streaks from parapets and slab edges, fine grain).
 - `optimize.mjs` keeps the "Wool Hollow" scene by name (a 9:16 framing scene made it pick the wrong one).
+- **Red eave cloths** (`ktm_valance.py`): every hero roof's eave board (379 across Durbar Square, Patan, Bhaktapur
+  and Pashupatinath; 4.2 km of eave) becomes the pleated red cloth valance Newar temples and palaces carry, with a
+  ruffled, scalloped hem and a cream binding along the top (~104k triangles in all). Boards kept in
+  KTM_ReplacedGeneric. The oversized gilt bells hanging in the temple offerings meshes shrunk to real size too.

@@ -29,7 +29,7 @@
     73.43
    ],
    "url": "assets/valley/kathmandu-core.glb",
-   "bytes": 2168520
+   "bytes": 2167648
   },
   {
    "id": "thamel",
@@ -87,7 +87,7 @@
     -185.34
    ],
    "url": "assets/valley/patan.glb",
-   "bytes": 294260
+   "bytes": 293512
   },
   {
    "id": "pashupatinath",
@@ -145,7 +145,7 @@
     -222.3
    ],
    "url": "assets/valley/bhaktapur.glb",
-   "bytes": 418732
+   "bytes": 416992
   },
   {
    "id": "budhanilkantha",
@@ -272,35 +272,35 @@
    "zone": "kathmandu-core",
    "name": "Maju Dega, Narayan Mandir, Trailokya Mohan, the Shiva-Parvati house and the Basantapur paving (realism pass)",
    "url": "assets/valley/hero-majudega.glb",
-   "bytes": 3228792
+   "bytes": 3310444
   },
   {
    "id": "durbar",
    "zone": "kathmandu-core",
    "name": "Kathmandu Durbar Square temples, palace and towers (realism pass)",
    "url": "assets/valley/hero-durbar.glb",
-   "bytes": 7383312
+   "bytes": 7669648
   },
   {
    "id": "patan",
    "zone": "patan",
    "name": "Patan Durbar Square temples, palace and Newar houses (realism pass)",
    "url": "assets/valley/hero-patan.glb",
-   "bytes": 3724540
+   "bytes": 3896488
   },
   {
    "id": "bhaktapur",
    "zone": "bhaktapur",
    "name": "Bhaktapur: Taumadhi, Nyatapola, Durbar Square and Newar houses (realism pass)",
    "url": "assets/valley/hero-bhaktapur.glb",
-   "bytes": 3910104
+   "bytes": 4075836
   },
   {
    "id": "pashupatinath",
    "zone": "pashupatinath",
    "name": "Pashupatinath temples, ghats and shrines (realism pass)",
    "url": "assets/valley/hero-pashupatinath.glb",
-   "bytes": 3762540
+   "bytes": 3831532
   },
   {
    "id": "boudha",
