@@ -293,3 +293,11 @@ All ten landmarks now have a detailed zone, and all three tours are live.
   (Sketchfab / Zenodo 10.5281/zenodo.10243127): oriented from its surface normals, scaled to the real ~3.7 m figure,
   decimated 102k -> 36k triangles, unlit scan material made lit, set on a low stone base with a dark stone back so
   the open shell reads as a solid stele. Credited in About.
+- **Kaal Bhairav and Seto Bhairav, as they stand** (`ktm_bhairav_setting.py`, `ktm_seto_degu.py`): photographs on
+  Wikimedia Commons show the two side by side facing the same way, Seto Bhairav's palace wall looking across to the
+  Taleju bell (grid west). Kaal Bhairav's scan and shrine (stone pillars, red valance, three small spires, lamp rail,
+  guardian lions) turned to face grid west. Added the missing Degu Taleju palace block between Gaddi Baithak and Nasal
+  Chowk (three storeys, carved windows, red valance), Degu Taleju's three roofs rising from it, and Seto Bhairav: the
+  gilded mask (a relief from Nirmal Dulal's CC BY-SA 3.0 photograph) in an arched recess with carved posts, opened
+  lattice doors and stone steps; credited in About. Two generic city houses that stood in the open square there are
+  dropped at load (`data/city-erase.json`).

@@ -340,6 +340,7 @@ export class CityLOD {
     }
     if (!buf) { buf = new ArrayBuffer(0); meta.count = 0; meta.chunks = []; }
     this.meta = meta; this.data = new Int16Array(buf);
+    try { this.erase = (await fetch((import.meta.env.BASE_URL || '/') + 'data/city-erase.json', { cache: 'no-cache' }).then((r) => r.json())).rects; } catch { this.erase = []; }
     this.decode();
     this.farGeo = farBox();
     this.farMat = houseMaterial(true, this.uNear);
@@ -359,6 +360,8 @@ export class CityLOD {
       if (b === -32768) this.onTerrain[i] = 1;
       const y0 = b === -32768 ? this.terrain.heightAt(x, z) - 0.03 : b / bs - 0.01;
       this.H.set([x, z, D[o + 2] / scale.size, D[o + 3] / scale.size, D[o + 4] / scale.angle, D[o + 5] / scale.size, y0, D[o + 6]], i * 8);
+      // houses where the real square is open or a hand-built landmark stands (data/city-erase.json): drawn at zero size
+      for (const [x0, y0e, x1, y1e] of this.erase || []) if (x > x0 && x < x1 && -z > y0e && -z < y1e) { this.H[i * 8 + 2] = 0; this.H[i * 8 + 3] = 0; this.H[i * 8 + 5] = 0; }
     }
   }
 
