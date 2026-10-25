@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "referenceDate": "2026-10-23",
+  "referenceDate": "2026-10-25",
   "units": {
     "metresPerUnit": 12,
     "sourceUp": "Z",
@@ -121,6 +121,15 @@
             "dated pedestrian and aerial reference views"
           ]
         }
+      },
+      "visualReview": {
+        "date": "2026-10-25",
+        "changes": [
+          "Whitewash and gilt/brass surface finish",
+          "Curved stupa vertex normals polished while preserving hard masonry corners"
+        ],
+        "basis": "https://ntb.gov.np/swayambhunath",
+        "limitation": "Existing dome, harmika, thirteen levels and eastern Vajra retained. No unsupported height adjustment."
       }
     },
     {
@@ -192,6 +201,15 @@
             "gate, Nandi, shrines, ghats and riverfront comparison"
           ]
         }
+      },
+      "visualReview": {
+        "date": "2026-10-25",
+        "changes": [
+          "Continuous cast-brass Nandi sculpture inside the existing footprint; recumbent and facing temple",
+          "Silver door, lime plaster and slate material finish"
+        ],
+        "basis": "https://ntb.gov.np/main-temple-complex",
+        "limitation": "Artistic detail; west gate, courtyard and ghats remain partly inferred. No new site dimensions verified."
       }
     },
     {

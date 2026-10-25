@@ -12,6 +12,9 @@ import { refineMajuPinnacle } from "../basantapur-geometry.js";
 import { cleanHeritageGround } from "../basantapur-cleanup.js";
 import { refinePashupati } from "../pashupati-heritage.js";
 import { PedestrianSpacing } from "../pedestrian-spacing.js";
+import { AssetQueue, prepareAsset, disposeAsset } from "../asset-preparation.js";
+import { refineNandi } from "../nandi-detail.js";
+import { refineSiteMaterials } from "../site-materials.js";
 import { createBirdFlight, sampleBirdFlight } from "../bird-flight.js";
 import { createPigeonModel } from "../pigeon-model-v2.js";
 import { M as E, O as Bn, B as J, F as G, S as ae, U as pt, V as re, W as ps, H as ms, N as Bt, C as In, a as Vector3, b as Matrix4, D as Un, R as vs, c as Ro, A as ba, Z as ga, d as Gi, e as Hi, f as Do, g as Color, h as Gn, i as Fo, j as Lo, k as Fa, l as No, m as Oo, n as $e, o as us, p as jo, q as hi, r as Bo, L as Io, s as Uo, t as Go, u as Hn, v as Ho, w as qo, T as Wo, x as di, y as qn, z as H, E as Vo, G as ia, I as Wn, J as Rt, K as Ht, P as Zt, Q as Ko, X as $o, Y as ui, _ as ne, $ as Quaternion, a0 as Ke, a1 as Ha, a2 as Vn, a3 as Xo, a4 as Qo, a5 as Ti, a6 as Yo, a7 as Zo, a8 as Jo, a9 as La, aa as er, ab as Kn, ac as $n, ad as Qa, ae as Ai, af as I, ag as nt, ah as tr, ai as sr, aj as qa, ak as ar, al as ir, am as Ee, an as oe, ao as Xn, ap as ue, aq as nr, ar as or, as as rr, at as lr, au as Qn, av as cr, aw as qi, ax as Wi, ay as Vi, az as Ki, aA as Yn, aB as hr, aC as ki, aD as dr, aE as ur, aF as ct, aG as Zn, aH as B, aI as fr, aJ as pr, aK as mr, aL as Jn, aM as br, aN as gr, aO as Ns, aP as Xt, aQ as $i, aR as vr, aS as wr, aT as eo, aU as to, aV as so, aW as xr, aX as Jt, aY as yr, aZ as CylinderGeometry, a_ as SphereGeometry, a$ as Euler, b0 as Ci, b1 as Mr, b2 as Sr, b3 as Is, b4 as it, b5 as xs, b6 as io, b7 as Tr, b8 as Ar, b9 as Xi, ba as kr, bb as Cr } from "./three-BRjHDDbF.js";
@@ -4189,7 +4192,7 @@ class Zl {
       rect: _l(s.bbox_blender),
       state: "idle",
       root: null
-    })), this.heroes = t.heroes || [], this.group = new oe(), this.group.name = "zones", e.add(this.group), this.loadRadius = 320, this.unloadRadius = 460, this.prev = null, this.vel = new Vector3(), this.pred = new Vector3(), this.timer = 0;
+    })), this.heroes = t.heroes || [], this.group = new oe(), this.group.name = "zones", e.add(this.group), this.queue=new AssetQueue(2), this.loadRadius = 320, this.unloadRadius = 460, this.prev = null, this.vel = new Vector3(), this.pred = new Vector3(), this.timer = 0;
   }
   setQuality(e) {
     this.loadRadius = e.loadRadius, this.unloadRadius = e.unloadRadius, this.boostMax = e.altitudeBoost ?? 400;
@@ -4206,13 +4209,21 @@ class Zl {
     if (this.prev && this.vel.lerp(t.clone().sub(this.prev).divideScalar(Math.max(e, .001)), .1), this.prev = t.clone(), this.timer -= e, this.timer > 0) return;
     this.timer = .5, this.pred.copy(t).addScaledVector(this.vel, 2.5);
     const a = Math.min(s * .6, this.boostMax ?? 400);
-    for (const i of this.zones) {
+    for (const i of [...this.zones].sort((a,b)=>this.dist(a.rect,t)-this.dist(b.rect,t))) {
       if (!i.url) continue;
       const n = Math.min(this.dist(i.rect, t), this.dist(i.rect, this.pred));
+      i.wanted=n<this.unloadRadius+a;
       i.state === "idle" && n < this.loadRadius + a ? this.load(i) : i.state === "loaded" && n > this.unloadRadius + a && this.unload(i);
     }
   }
-  async load(e) {
+  load(e) {
+    if(e.promise)return e.promise;
+    e.state="queued";
+    e.promise=this.queue.add(()=>this.loadNow(e),this.prev?this.dist(e.rect,this.prev):0).finally(()=>{e.promise=null;});
+    return e.promise;
+  }
+  async loadNow(e) {
+    if(e.wanted===false){e.state="idle";return;}
     e.state = "loading", z.emit("zone:loading", e);
     try {
       const t = await Hs(e.url + (e.bytes ? `?v=${e.bytes}` : ""));
@@ -4222,7 +4233,7 @@ class Zl {
         s.y = this.terrain ? this.terrain.heightAt(s.x, s.z) : 0, e.root.position.copy(s);
       }
       if (e.relief && this.terrain) try {
-        e.reliefData = await at(e.relief), this.terrain.addPatch(e.id, e.reliefData);
+        e.reliefData = await at(e.relief);
       } catch (s) {
         console.warn("relief", s);
       }
@@ -4237,27 +4248,42 @@ class Zl {
           maxZ: s.max.z + 2
         });
       }
+      refineSiteMaterials(e.root,e.id);
+      if(this.prepare)await this.prepare(e.root);
+      if(e.reliefData&&this.terrain)this.terrain.addPatch(e.id,e.reliefData);
       this.group.add(e.root), e.state = "loaded", z.emit("zone:loaded", e);
       for (const s of this.heroes) s.zone === e.id && this.loadHero(e, s);
     } catch (t) {
+      if(e.root){disposeAsset(e.root);e.root=null;}
       console.warn("zone load failed", e.id, t), z.emit("asset:error",{kind:"zone",id:e.id,message:String(t.message||t)}), e.state = "idle";
     }
   }
-  async loadHero(e, t) {
+  loadHero(e,t){return this.queue.add(()=>this.loadHeroNow(e,t),this.prev?this.dist(e.rect,this.prev)-1:-1);}
+  async loadHeroNow(e, t) {
+    if(!e.root||e.state!=="loaded")return;
     try {
       const s = e.root,
         a = await Hs(t.url + (t.bytes ? `?v=${t.bytes}` : ""));
-      if (e.root !== s) return;
+      if (e.root !== s){disposeAsset(a.scene);return;}
       if(t.id==="durbar"&&a.scene.getObjectByName("GaddiBaithak_New")){
         try{
           const replacement=await Hs("assets/valley/gaddi-baithak.glb");
-          if(e.root!==s)return;
+          if(e.root!==s){disposeAsset(a.scene);disposeAsset(replacement.scene);return;}
           const original=a.scene.getObjectByName("GaddiBaithak_New");
-          if(original){original.removeFromParent();a.scene.add(replacement.scene);}
+          if(original){disposeAsset(original);a.scene.add(replacement.scene);}
         }catch(error){console.warn("Gaddi Baithak replacement unavailable; retaining existing model",error);}
       }
       t.id==="majudega"&&refineMajuPinnacle(a.scene);
-      a.scene.name = "hero:" + t.id, $l(a.scene), s.add(a.scene), cleanHeritageGround(a.scene, e.id), polishHeritage(a.scene), e.id === "pashupatinath" && refinePashupati(a.scene), z.emit("hero:loaded", {
+      a.scene.name = "hero:" + t.id; $l(a.scene);cleanHeritageGround(a.scene,e.id);polishHeritage(a.scene);
+      if(e.id==="pashupatinath"){
+        refinePashupati(a.scene);
+        try{const detail=await Hs("assets/valley/nandi-detail.glb");if(!refineNandi(a.scene,detail.scene))disposeAsset(detail.scene);}
+        catch(error){console.warn("Nandi detail unavailable; retaining the existing sculpture",error);}
+      }
+      refineSiteMaterials(a.scene,e.id);
+      if(this.prepare)await this.prepare(a.scene);
+      if(e.root!==s){disposeAsset(a.scene);return;}
+      s.add(a.scene);z.emit("hero:loaded", {
         zone: e,
         hero: t,
         root: a.scene
@@ -4271,19 +4297,11 @@ class Zl {
       e.state = "idle";
       return;
     }
-    this.group.remove(e.root), e.root.traverse(t => {
-      if (t.isMesh) {
-        t.geometry.dispose();
-        for (const s of [].concat(t.material)) {
-          for (const a of ["map", "normalMap", "roughnessMap", "metalnessMap", "aoMap"]) s[a]?.dispose();
-          s.dispose();
-        }
-      }
-    }), e.root = null, e.state = "idle", e.relief && this.terrain && this.terrain.removePatch(e.id), z.emit("zone:unloaded", e);
+    disposeAsset(e.root), e.root = null, e.state = "idle", e.relief && this.terrain && this.terrain.removePatch(e.id), z.emit("zone:unloaded", e);
   }
   async ensure(e) {
     const t = this.zones.find(s => s.id === e);
-    return t && t.url && t.state === "idle" && (await this.load(t)), t;
+    if(t&&t.url){t.wanted=true;if(t.state==="idle")await this.load(t);else if(t.promise)await t.promise;}return t;
   }
   loadedRects() {
     return this.zones.filter(e => e.state === "loaded").map(e => {
@@ -5445,7 +5463,7 @@ class Tc {
       this.camera.getWorldDirection(this.fwd), this.fwd.y = 0, this.fwd.normalize(), this.right.crossVectors(this.fwd, this.camera.up).normalize(), this.tmp.set(0, 0, 0), (s.has("KeyW") || s.has("ArrowUp")) && this.tmp.add(this.fwd), (s.has("KeyS") || s.has("ArrowDown")) && this.tmp.sub(this.fwd), (s.has("KeyD") || s.has("ArrowRight")) && this.tmp.add(this.right), (s.has("KeyA") || s.has("ArrowLeft")) && this.tmp.sub(this.right), !this.walkMode && s.has("KeyE") && (this.tmp.y += .7), !this.walkMode && s.has("KeyQ") && (this.tmp.y -= .7);
       let n = 1;
       const o = this.joy;
-      if (o && (o.x || o.y || o.up) && (this.tmp.addScaledVector(this.fwd, o.y).addScaledVector(this.right, o.x), this.tmp.y += o.up * .7, n = Math.min(1, Math.hypot(o.x, o.y, o.up * .7)), n *= n), this.tmp.lengthSq() > 0 && (this.tmp.normalize().multiplyScalar(i * n), t.target.add(this.tmp), this.camera.position.add(this.tmp)), this.autoOrbit && !getPreferences().reducedMotion && !getPreferences().calmScene) {
+      if (o && (o.x || o.y || o.up) && (this.tmp.addScaledVector(this.fwd, o.y).addScaledVector(this.right, o.x), this.tmp.y += this.walkMode?0:o.up * .7, n = Math.min(1, Math.hypot(o.x, o.y, o.up * .7)), n *= n), this.tmp.lengthSq() > 0 && (this.tmp.normalize().multiplyScalar(i * n), t.target.add(this.tmp), this.camera.position.add(this.tmp)), this.autoOrbit && !getPreferences().reducedMotion && !getPreferences().calmScene) {
         const r = this.camera.position.clone().sub(t.target);
         r.applyAxisAngle(Ha.DEFAULT_UP, this.autoOrbit * e), this.camera.position.copy(t.target).add(r);
       }
@@ -5964,7 +5982,7 @@ const Dc = .098,
   Pa = .06 * .06;
 class CharacterLodSystem {
   constructor(e) {
-    this.scene = e, this.group = new oe(), this.group.name = "real-people", e.add(this.group), this.variants = [], this.pool = [], this.max = 28, this.radius = 9, this.enabled = !0, this.loading = null;
+    this.scene = e, this.group = new oe(), this.group.name = "real-people", e.add(this.group), this.variants = [], this.pool = [], this.max = 28, this.radius = 9, this.enabled = !0, this.loading = null,this.ready=false;
   }
   setQuality(e) {
     this.max = e.realPeople ?? (e.shadows >= 4096 ? 32 : e.shadows > 0 ? 20 : 0), this.enabled = this.max > 0;
@@ -5991,6 +6009,8 @@ class CharacterLodSystem {
       });
     }
     if (!this.variants.length) throw new Error("no characters in people.glb");
+    if(this.prepare)await this.prepare(e.scene);
+    this.ready=true;
   }
   slotFor(e) {
     let t = this.pool.find(s => s.v.female === e.female && (e.type !== "kurta" || s.v.id === "f_kurta"));
@@ -6021,6 +6041,12 @@ class CharacterLodSystem {
         mesh.material = Array.isArray(mesh.material) ? mesh.material.map(restyle) : restyle(mesh.material);
       });
     }
+    const wardrobe=fn[e.type]||fn.modernMan,shade=wardrobe[(e.vi||0)%wardrobe.length];
+    t.obj.traverse(mesh=>{if(!mesh.isMesh)return;for(const mat of [].concat(mesh.material)){
+      const name=(mat.name||"").toLowerCase();
+      if(/shirt|sweater|casualsuit|worksuit|shift_dress|halter_dress/.test(name))mat.color.set(shade);
+      else if(/pants|cargo/.test(name))mat.color.set(["#29384a","#44433c","#383b42","#54504a"][(e.vi||0)%4]);
+    }});
     return t.walk?.setEffectiveWeight(1), t.idle?.setEffectiveWeight(0), t.walk && (t.walk.time = Math.random() * t.walk.getClip().duration), t.obj.visible = !0, this.group.add(t.obj), t;
   }
   release(e) {
@@ -6050,7 +6076,7 @@ class CharacterLodSystem {
       }
       c.real ? d > i ? this.release(c) : o++ : d < a && n.push(c);
     }
-    if (!this.variants.length) {
+    if (!this.variants.length||!this.ready) {
       n.length && !this.loading && (this.loading = this.load().catch(r => {
         console.warn("real people", r), this.enabled = !1;
       }));
@@ -6075,7 +6101,7 @@ class CharacterLodSystem {
         u = f ? (d.at.x - t.x) ** 2 + (d.at.z - t.z) ** 2 : 1e9;
       d.d2 = u, d.real ? !f || u > n || u < Pa || r >= o ? (this.release(d), s.push(d)) : r++ : f && u < i && u >= Pa && (a.push(d), c = !0);
     }
-    if (!this.variants.length) return c && this.enabled && !this.loading && (this.loading = this.load().catch(h => {
+    if (!this.variants.length||!this.ready) return c && this.enabled && !this.loading && (this.loading = this.load().catch(h => {
       console.warn("real people", h), this.enabled = !1;
     })), s;
     a.sort((h, d) => h.d2 - d.d2);
@@ -6092,7 +6118,7 @@ class CharacterLodSystem {
 }
 function Lc(l) {
   const e = (l.name || "").toLowerCase();
-  l.envMapIntensity = .8, l.transparent = !1, l.depthWrite = !0, l.alphaTest = 0, l.side = nt, /hair|braid|ponytail|bob|short0|long0|bun/.test(e) ? (l.color?.setRGB(.22, .19, .17), l.alphaTest = .4, l.side = nt, l.roughness = .55) : /brow|lash/.test(e) ? (l.color?.setRGB(.15, .13, .12), l.alphaTest = .3) : /skin|generic|body|proxy/.test(e) ? (l.color?.setRGB(.86, .72, .62), l.roughness = .62, l.metalness = 0, l.alphaTest = 0) : (l.roughness = Math.max(l.roughness ?? .8, .7), l.metalness = 0);
+  l.envMapIntensity = .8, l.transparent = !1, l.depthWrite = !0, l.alphaTest = 0, l.side = nt, /hair|braid|ponytail|bob|short0|long0|bun/.test(e) ? (l.color?.setRGB(.22, .19, .17), l.alphaTest = .4, l.side = nt, l.roughness = .55) : /brow|lash/.test(e) ? (l.color?.setRGB(.15, .13, .12), l.alphaTest = .3) : /skin|generic|body|proxy/.test(e) ? (l.color?.setRGB(...(l.map?[.98,.96,.93]:[.60,.43,.32])), l.roughness = .7, l.metalness = 0, l.alphaTest = 0) : (l.roughness = Math.max(l.roughness ?? .8, .7), l.metalness = 0);
 }
 class WalkMaskSystem {
   constructor() {
@@ -6228,6 +6254,8 @@ function bt(l, {
   })), l.push(q(Na(.020, .003, .006, .934, n * .024, .056), {
     color: dn
   }));
+  l.push(q(Ze(.016,.877,0,.052,1,.18,.25,10,5),{color:fe("#775047")}));
+  for(const side of [-1,1])l.push(q(Ze(.010,.925,side*.024,.054,1,.14,.35,8,4),{color:dn}));
   const i = {
     color: dn
   };
@@ -7749,7 +7777,7 @@ class eh {
 function th(l, {
   pick: e
 } = {}) {
-  const t = matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
+  const t = matchMedia("(pointer: coarse)").matches || "ontouchstart" in window || new URLSearchParams(location.search).has("touch");
   if (l.joy = {
     x: 0,
     y: 0,
@@ -7773,10 +7801,11 @@ function th(l, {
       backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; font-size: 18px; touch-action: none; }
   `, document.head.appendChild(s);
   const a = document.createElement("div");
-  a.className = "joy", a.innerHTML = '<div class="hint"><span class="f">▲</span><span class="b">▼</span></div><div class="knob"></div>';
+  a.className = "joy",a.setAttribute("role","group"),a.setAttribute("aria-label","Camera movement: drag to move, or use W A S D on a keyboard"), a.innerHTML = '<div class="hint"><span class="f">▲</span><span class="b">▼</span></div><div class="knob"></div>';
   const i = a.querySelector(".knob"),
     n = document.createElement("div");
   n.className = "joy-ud", n.innerHTML = '<button aria-label="Rise">↑</button><button aria-label="Descend">↓</button>', document.body.append(a, n);
+  z.on("walking",active=>n.classList.toggle("on",!active&&a.classList.contains("on")));
   let o = null,
     r = 0,
     c = 0;
@@ -7797,6 +7826,10 @@ function th(l, {
   const f = x => {
     x.pointerId === o && (o = null, i.classList.remove("drag"), i.style.transform = "", l.joy.x = l.joy.y = 0);
   };
+  const resetTouch=()=>{o=null;i.classList.remove("drag");i.style.transform="";l.joy.x=l.joy.y=l.joy.up=0;};
+  a.addEventListener("lostpointercapture",resetTouch);
+  addEventListener("blur",resetTouch);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)resetTouch();});
   a.addEventListener("pointerup", f), a.addEventListener("pointercancel", f);
   const [u, p] = n.querySelectorAll("button"),
     m = (x, w) => {
@@ -7806,7 +7839,7 @@ function th(l, {
       const S = () => {
         l.joy.up = 0;
       };
-      x.addEventListener("pointerup", S), x.addEventListener("pointercancel", S);
+      x.addEventListener("pointerup", S), x.addEventListener("pointercancel", S),x.addEventListener("lostpointercapture",S);
     };
   m(u, 1), m(p, -1);
   let g = 0,
@@ -7829,7 +7862,7 @@ function th(l, {
     } else g = w, b = x.clientX, v = x.clientY;
   }), {
     setVisible(x) {
-      a.classList.toggle("on", x), n.classList.toggle("on", x);
+      a.classList.toggle("on", x), n.classList.toggle("on", x&&!l.walkMode);
     }
   };
 }
@@ -13568,7 +13601,13 @@ async function od() {
       const T = parseFloat(ot("#progress-bar").style.width) / 100;
       T < .9 && Ds(T + (.9 - T) * .04);
     }, 200);
-  await x.ensure("kathmandu-core"), clearInterval(Xs), Ms(), Ds(1, "Welcome to the valley"), console.info(`[explore-kathmandu] core zone ${($s / 1e6).toFixed(1)} MB, quality ${z.get("quality")}`);
+  u.update(0,new Vector3(3.5,0,-.88));
+  x.prepare=root=>prepareAsset(root,t,a,s);
+  Q.real.prepare=x.prepare;
+  await x.ensure("kathmandu-core");
+  await prepareAsset(s,t,a,s);
+  Ge.render();
+  clearInterval(Xs), Ms(), Ds(1, "Welcome to the valley"), console.info(`[explore-kathmandu] core zone ${($s / 1e6).toFixed(1)} MB, quality ${z.get("quality")}`);
   const Te = {
       renderer: t,
       scene: s,
@@ -13644,7 +13683,7 @@ async function od() {
   z.on("selected", T => {
     !T && z.get("phase") === "explore" && (w.autoOrbit = 0);
   });
-  const reviewPose={gaddi:[5.137,.98,.7],majudega:[.027,-1.935,1.1],kumari:[2.75,1.85,.2],pashupati:[349.0256,-59.24454,1],swayambhu:[-129.5564,-100.501,1.8]}[new URLSearchParams(location.search).get("focus")];
+  const reviewPose={gaddi:[5.137,.98,.7],majudega:[.027,-1.935,1.1],kumari:[2.75,1.85,.2],pashupati:[349.0256,-59.24454,1],nandi:[347.388,-60.478,.35],swayambhu:[-129.5564,-100.501,1.8]}[new URLSearchParams(location.search).get("focus")];
   w.targetElevation=reviewPose?.[2]??0;
   const He = reviewPose?new Vector3(reviewPose[0],0,reviewPose[1]):Ae(27.70415, 85.3066);
   He.y = p.heightAt(He.x, He.z)+w.targetElevation;
@@ -13674,6 +13713,7 @@ async function od() {
   }
   (Fe.has("skipintro") || Fe.has("landmark") || getPreferences().reducedMotion) && (Dt(!1), w.cancelFlight(), w.controls.target.copy(He), a.position.copy(w.poseFor(He, +(Fe.get("d") || 46), +(Fe.get("el") || 30), +(Fe.get("az") || 205))), Fe.has("landmark") && R.select(Fe.get("landmark")));
   if(reviewPose&&!Fe.has("landmark"))w.targetElevation=reviewPose[2];
+  if(Fe.get("focus")==="nandi")w.controls.minDistance=.6;
   const as = new In();
   let Qe = 0,
     pa;

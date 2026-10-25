@@ -4,7 +4,7 @@ export function polishHeritage(root){
   root.traverse(mesh=>{
     if(!mesh.isMesh||mesh.isSkinnedMesh||mesh.isInstancedMesh)return;
     const name=mesh.name+' '+[].concat(mesh.material).map(m=>m.name).join(' ');
-    if(!/Lion|Nandi|Statue|Gajur|Linga|Vishnu|Buddha|Ganesh|Bhairav|Strut|Bronze|Sculpt/i.test(name))return;
+    if(!/Lion|Nandi|Statue|Gajur|Linga|Vishnu|Buddha|Ganesh|Bhairav|Strut|Bronze|Sculpt|SWY_Stupa/i.test(name))return;
     const original=mesh.geometry,p=original.attributes.position,n=original.attributes.normal;
     if(!p||!n||p.count>160000)return;
     const geo=original.clone(),normal=geo.attributes.normal,buckets=new Map();

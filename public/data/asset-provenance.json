@@ -34,6 +34,13 @@
       "source": "UNESCO, Nepal Tourism Board, PADT and published reference photography",
       "evidence": "reconstruction-register.json",
       "status": "reference links recorded; photographs are references, not automatically licensed texture assets"
+    },
+    {
+      "assetFamily": "Refined Nandi sculpture",
+      "source": "Project-authored procedural geometry and standalone Blender sculpt cleanup",
+      "reference": "https://ntb.gov.np/main-temple-complex",
+      "evidence": "pipeline/nandi-shape.mjs, pipeline/nandi-detail.py, source_assets/nandi-detail.blend; reference prose only, no third-party image textures",
+      "status": "New project-authored asset; inherited dimensions and placement remain unsurveyed"
     }
   ]
 }

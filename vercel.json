@@ -5,11 +5,11 @@
   "outputDirectory": "dist",
   "headers": [
     {
-      "source": "/assets/(valley|props|landmarks)/(.*)",
+      "source": "/(.*)\\.([a-f0-9]{16})\\.(js|css|glb|bin)",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     },

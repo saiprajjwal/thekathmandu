@@ -1,3 +1,5 @@
+> Latest release: see [25 October release report](Release_2026-10-25.md) for the completed loading, heritage-detail, character and responsive-control batch. Historical results below describe the earlier local-only batch. Physical-device and measured-survey acceptance remain open.
+
 # Next work and progress — 25 October 2026
 
 The next-work sequence has started. The completed batch below is installed on localhost and mirrored to the static proof site. No public deployment was requested.

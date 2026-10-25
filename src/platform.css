@@ -10,3 +10,19 @@ html[data-reduced-motion=true] *,html[data-reduced-motion=true] *::before,html[d
 @media(max-width:700px){.topbar{flex-wrap:wrap;gap:8px}.topbar .nav{order:3;max-width:100%;width:100%;overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}.nav button{white-space:nowrap;min-height:36px}.topbar .wordmark{flex:1}.topbar .lbl{display:none}.comfort-open{font-size:10px;letter-spacing:.05em}.panel{top:130px;bottom:145px}.comfort-dialog{padding:20px}}
 .top-tools{flex-shrink:0}.top-tools button{white-space:nowrap}.wordmark{flex-shrink:0}
 @media(min-width:861px) and (max-width:1200px){.topbar{flex-wrap:wrap;gap:10px}.topbar .nav{order:3;flex-basis:100%;justify-content:center;max-width:100%;box-sizing:border-box}.panel{top:140px}.minimap{top:145px}.search{top:140px}}
+/* Tablet widths share the wrapped navigation; mobile panels follow its height. */
+@media(min-width:701px) and (max-width:860px){.topbar{flex-wrap:wrap;gap:8px}.topbar .nav{order:3;flex-basis:100%;max-width:100%;overflow-x:auto;justify-content:flex-start;box-sizing:border-box}.nav button{white-space:nowrap;min-height:44px}.panel,.search{top:140px}.minimap{top:145px}}
+@media(max-width:700px){
+ .topbar{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));padding:0;box-sizing:border-box}
+ .topbar .wordmark{min-width:0}.top-tools{gap:5px}.top-tools button{min-width:40px;min-height:44px;padding-left:10px;padding-right:10px}
+ .topbar .nav{flex-basis:100%;box-sizing:border-box}.nav button{min-height:44px;padding:10px 13px}
+ .panel,.search{top:142px;max-height:calc(100dvh - 300px);overflow-y:auto}.search-in input{min-width:0;width:100%}
+ .bottombar{bottom:max(14px,env(safe-area-inset-bottom))}.timebar{box-sizing:border-box;max-width:100%;min-width:0}
+ .comfort-dialog{max-height:calc(100dvh - 32px);box-sizing:border-box}.comfort-dialog select{max-width:48%}
+ .joy-ud button{min-width:44px;min-height:44px}
+}
+@media(max-width:390px){.topbar .wm-b{font-size:19px}.topbar .wm-a{font-size:8px}.top-tools{gap:3px}.top-tools button{padding-left:8px;padding-right:8px}.comfort-open{font-size:9px}.time-chips button{font-size:8px}}
+@media(max-height:520px) and (orientation:landscape){.topbar .nav{max-height:44px}.panel,.search{top:115px;bottom:80px;max-height:calc(100dvh - 195px)}.joy{bottom:80px!important;width:92px!important;height:92px!important}.joy-ud{bottom:84px!important;left:116px!important}}
+/* The compact navigation remains docked below the time controls. */
+@media(max-width:860px){.bottombar{bottom:calc(64px + env(safe-area-inset-bottom))}.topbar .nav{left:0;right:0;bottom:0;width:100%;border-radius:0}.nav button[data-panel=about]{display:block}}
+@media(max-height:520px) and (orientation:landscape){.bottombar{flex-direction:row;align-items:flex-end;gap:8px;padding:6px}.timebar{flex:1}.right-tools .zone-name{display:none}.joy{bottom:140px!important;width:80px!important;height:80px!important}.joy-ud{bottom:144px!important;left:104px!important}}

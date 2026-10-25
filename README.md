@@ -38,4 +38,4 @@ Map-derived footprints, inferred heights and artistic reconstruction are differe
 
 ## Source history and large authoring files
 
-Earlier modular authoring sources remain available in Git history. This revision records the maintained application used in the local preview. The large Kathmandu Blender master, raw asset libraries and historical backups remain outside this repository; the standalone Gaddi source is included in `source_assets/`. Runtime models and data needed to build the app are included in `public/`.
+Earlier modular authoring sources remain available in Git history. This revision records the maintained application used in the local preview. The large Kathmandu Blender master, raw asset libraries and historical backups remain outside this repository; the standalone Gaddi and Nandi sources are included in `source_assets/`. Runtime models and data needed to build the app are included in `public/`.
