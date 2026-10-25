@@ -1,0 +1,444 @@
+{
+  "schema": 1,
+  "referenceDate": "2026-10-23",
+  "units": {
+    "metresPerUnit": 12,
+    "sourceUp": "Z",
+    "rendererUp": "Y"
+  },
+  "accuracyStatement": "Map-derived and reference-informed reconstruction. Heights and detailed shapes are not survey-certified.",
+  "landmarks": [
+    {
+      "id": "kathmandu-durbar",
+      "name": "Kathmandu Durbar Square",
+      "coordinates": {
+        "lat": 27.70429,
+        "lon": 85.30656,
+        "basis": "osm"
+      },
+      "positionSurveyed": false,
+      "dimensionsSurveyed": false,
+      "geometryApproved": false,
+      "contentReviewed": false,
+      "sources": [
+        "https://whc.unesco.org/en/list/121/",
+        "https://en.wikipedia.org/wiki/Kathmandu_Durbar_Square",
+        "https://www.miyamotorelief.org/heritage-restoration/",
+        "https://seaocc.starchapter.com/images/downloads/gb_paper_1.pdf",
+        "https://icomosnepal.org.np/storage/download/2025/03/251-hanuman-dhoka-inventory-report-full.pdf"
+      ],
+      "requires": [
+        "dated multi-view facade photographs",
+        "independent footprint/orientation check",
+        "height and base-elevation control",
+        "local architecture/heritage review"
+      ],
+      "pilot": true,
+      "components": {
+        "gaddiBaithak": {
+          "revision": "2026-10-25",
+          "status": "reference-informed exterior; dimensions unmeasured",
+          "features": [
+            "six pairs of south columns",
+            "arched glazing",
+            "rusticated base",
+            "layered entablature",
+            "parapet and roof"
+          ],
+          "sourceAsset": "gaddi-baithak.glb"
+        },
+        "majuDega": {
+          "revision": "2026-10-25",
+          "status": "historical photo-derived finial correction; unsurveyed",
+          "source": "ICOMOS Nepal Hanuman Dhoka inventory, culture sheet B/K 191, PDF page 47",
+          "featuresRetained": [
+            "nine diminishing plinths",
+            "three tile roofs",
+            "existing carved struts and entrance geometry"
+          ],
+          "inferred": {
+            "finialScale": 0.55,
+            "anchorBlender": [
+              0.027,
+              1.935,
+              2.432
+            ]
+          },
+          "currentRestorationVerified": false
+        },
+        "basantapurSurfaces": {
+          "revision": "2026-10-25",
+          "status": "visual material correction; paving layout and levels not surveyed",
+          "features": [
+            "world-scale stone joints",
+            "distance-filtered paving seams",
+            "original plinth geometry retained",
+            "existing sculpted guardian meshes retained"
+          ]
+        }
+      }
+    },
+    {
+      "id": "swayambhunath",
+      "name": "Swayambhunath",
+      "coordinates": {
+        "lat": 27.71494,
+        "lon": 85.29039,
+        "basis": "osm"
+      },
+      "positionSurveyed": false,
+      "dimensionsSurveyed": false,
+      "geometryApproved": false,
+      "contentReviewed": false,
+      "sources": [
+        "https://whc.unesco.org/en/list/121/",
+        "https://en.wikipedia.org/wiki/Swayambhunath",
+        "https://ntb.gov.np/swayambhunath",
+        "https://trade.ntb.gov.np/tourist-destination/pilgrimage-sites-2/"
+      ],
+      "requires": [
+        "dated multi-view facade photographs",
+        "independent footprint/orientation check",
+        "height and base-elevation control",
+        "local architecture/heritage review"
+      ],
+      "components": {
+        "sourceReview": {
+          "date": "2026-10-25",
+          "status": "descriptive references and generator inventory compared; geometry approval pending",
+          "observedInGenerator": [
+            "thirteen spire levels",
+            "four eye faces",
+            "eastern Vajra",
+            "Harati shrine and twin shikhara temples"
+          ],
+          "modelStupaHeightMetres": 46.38,
+          "heightSurveyed": false,
+          "heightCorrectionApplied": false,
+          "next": [
+            "independent stupa dimensions",
+            "hill/stair sections",
+            "dated pedestrian and aerial reference views"
+          ]
+        }
+      }
+    },
+    {
+      "id": "boudhanath",
+      "name": "Boudhanath",
+      "coordinates": {
+        "lat": 27.72139,
+        "lon": 85.36204,
+        "basis": "osm"
+      },
+      "positionSurveyed": false,
+      "dimensionsSurveyed": false,
+      "geometryApproved": false,
+      "contentReviewed": false,
+      "sources": [
+        "https://whc.unesco.org/en/list/121/",
+        "https://en.wikipedia.org/wiki/Boudhanath"
+      ],
+      "requires": [
+        "dated multi-view facade photographs",
+        "independent footprint/orientation check",
+        "height and base-elevation control",
+        "local architecture/heritage review"
+      ]
+    },
+    {
+      "id": "pashupatinath",
+      "name": "Pashupatinath",
+      "coordinates": {
+        "lat": 27.71046,
+        "lon": 85.34867,
+        "basis": "osm"
+      },
+      "positionSurveyed": false,
+      "dimensionsSurveyed": false,
+      "geometryApproved": false,
+      "contentReviewed": false,
+      "sources": [
+        "https://whc.unesco.org/en/list/121/",
+        "https://en.wikipedia.org/wiki/Pashupatinath_Temple",
+        "https://ntb.gov.np/main-temple-complex",
+        "https://www.pashupati.gov.np/pasupatinath-temple/",
+        "https://www.openstreetmap.org/way/913170315"
+      ],
+      "requires": [
+        "dated multi-view facade photographs",
+        "independent footprint/orientation check",
+        "height and base-elevation control",
+        "local architecture/heritage review"
+      ],
+      "components": {
+        "mainTemple": {
+          "revision": "2026-10-25",
+          "status": "published-height and map-derived proportion correction; not surveyed",
+          "publishedApproximateHeightMetres": 24,
+          "modelHeightMetres": 24.24,
+          "previousModelHeightMetres": 36.36,
+          "legacyArtisticScaleRemoved": [
+            1.35,
+            1.35,
+            1.5
+          ],
+          "geometryApproved": false,
+          "sourceAsset": "hero-pashupatinath.glb",
+          "collisionAndStairSurfacesUpdated": true,
+          "requires": [
+            "independent footprint/elevation controls",
+            "current facade/carving references",
+            "gate, Nandi, shrines, ghats and riverfront comparison"
+          ]
+        }
+      }
+    },
+    {
+      "id": "patan-durbar",
+      "name": "Patan Durbar Square",
+      "coordinates": {
+        "lat": 27.67345,
+        "lon": 85.32504,
+        "basis": "osm"
+      },
+      "positionSurveyed": false,
+      "dimensionsSurveyed": false,
+      "geometryApproved": false,
+      "contentReviewed": false,
+      "sources": [
+        "https://whc.unesco.org/en/list/121/",
+        "https://en.wikipedia.org/wiki/Patan_Durbar_Square"
+      ],
+      "requires": [
+        "dated multi-view facade photographs",
+        "independent footprint/orientation check",
+        "height and base-elevation control",
+        "local architecture/heritage review"
+      ]
+    },
+    {
+      "id": "bhaktapur-durbar",
+      "name": "Bhaktapur Durbar Square",
+      "coordinates": {
+        "lat": 27.67208,
+        "lon": 85.42813,
+        "basis": "osm"
+      },
+      "positionSurveyed": false,
+      "dimensionsSurveyed": false,
+      "geometryApproved": false,
+      "contentReviewed": false,
+      "sources": [
+        "https://whc.unesco.org/en/list/121/",
+        "https://en.wikipedia.org/wiki/Bhaktapur_Durbar_Square"
+      ],
+      "requires": [
+        "dated multi-view facade photographs",
+        "independent footprint/orientation check",
+        "height and base-elevation control",
+        "local architecture/heritage review"
+      ]
+    },
+    {
+      "id": "nyatapola",
+      "name": "Nyatapola",
+      "coordinates": {
+        "lat": 27.67141,
+        "lon": 85.42937,
+        "basis": "osm"
+      },
+      "positionSurveyed": false,
+      "dimensionsSurveyed": false,
+      "geometryApproved": false,
+      "contentReviewed": false,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Nyatapola"
+      ],
+      "requires": [
+        "dated multi-view facade photographs",
+        "independent footprint/orientation check",
+        "height and base-elevation control",
+        "local architecture/heritage review"
+      ]
+    },
+    {
+      "id": "budhanilkantha",
+      "name": "Budhanilkantha",
+      "coordinates": {
+        "lat": 27.77806,
+        "lon": 85.36222,
+        "basis": "osm"
+      },
+      "positionSurveyed": false,
+      "dimensionsSurveyed": false,
+      "geometryApproved": false,
+      "contentReviewed": false,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Budhanilkantha_Temple"
+      ],
+      "requires": [
+        "dated multi-view facade photographs",
+        "independent footprint/orientation check",
+        "height and base-elevation control",
+        "local architecture/heritage review"
+      ]
+    },
+    {
+      "id": "gokarna",
+      "name": "Gokarna Mahadev",
+      "coordinates": {
+        "lat": 27.73934,
+        "lon": 85.38783,
+        "basis": "osm"
+      },
+      "positionSurveyed": false,
+      "dimensionsSurveyed": false,
+      "geometryApproved": false,
+      "contentReviewed": false,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Gokarna_Mahadev_Temple"
+      ],
+      "requires": [
+        "dated multi-view facade photographs",
+        "independent footprint/orientation check",
+        "height and base-elevation control",
+        "local architecture/heritage review"
+      ]
+    },
+    {
+      "id": "dakshinkali",
+      "name": "Dakshinkali",
+      "coordinates": {
+        "lat": 27.60526,
+        "lon": 85.26349,
+        "basis": "osm"
+      },
+      "positionSurveyed": false,
+      "dimensionsSurveyed": false,
+      "geometryApproved": false,
+      "contentReviewed": false,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dakshinkali_Temple"
+      ],
+      "requires": [
+        "dated multi-view facade photographs",
+        "independent footprint/orientation check",
+        "height and base-elevation control",
+        "local architecture/heritage review"
+      ]
+    },
+    {
+      "id": "changunarayan",
+      "name": "Changu Narayan",
+      "coordinates": {
+        "lat": 27.71635,
+        "lon": 85.4279,
+        "basis": "osm"
+      },
+      "positionSurveyed": false,
+      "dimensionsSurveyed": false,
+      "geometryApproved": false,
+      "contentReviewed": false,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Changu_Narayan_Temple"
+      ],
+      "requires": [
+        "dated multi-view facade photographs",
+        "independent footprint/orientation check",
+        "height and base-elevation control",
+        "local architecture/heritage review"
+      ]
+    },
+    {
+      "id": "kirtipur",
+      "name": "Kirtipur",
+      "coordinates": {
+        "lat": 27.67948,
+        "lon": 85.2765,
+        "basis": "osm"
+      },
+      "positionSurveyed": false,
+      "dimensionsSurveyed": false,
+      "geometryApproved": false,
+      "contentReviewed": false,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Kirtipur"
+      ],
+      "requires": [
+        "dated multi-view facade photographs",
+        "independent footprint/orientation check",
+        "height and base-elevation control",
+        "local architecture/heritage review"
+      ]
+    },
+    {
+      "id": "thimi",
+      "name": "Madhyapur Thimi",
+      "coordinates": {
+        "lat": 27.67592,
+        "lon": 85.38532,
+        "basis": "osm"
+      },
+      "positionSurveyed": false,
+      "dimensionsSurveyed": false,
+      "geometryApproved": false,
+      "contentReviewed": false,
+      "sources": [
+        "https://www.bhaktapur.com/discover/balkumari-temple-of-thimi/",
+        "https://en.wikipedia.org/wiki/Madhyapur_Thimi"
+      ],
+      "requires": [
+        "dated multi-view facade photographs",
+        "independent footprint/orientation check",
+        "height and base-elevation control",
+        "local architecture/heritage review"
+      ]
+    },
+    {
+      "id": "dattatreya-square",
+      "name": "Dattatreya Square",
+      "coordinates": {
+        "lat": 27.67353,
+        "lon": 85.43523,
+        "basis": "osm"
+      },
+      "positionSurveyed": false,
+      "dimensionsSurveyed": false,
+      "geometryApproved": false,
+      "contentReviewed": false,
+      "sources": [
+        "https://www.bhaktapur.com/discover/dattatraya-square-temples-ponds-museums/",
+        "https://nepaltraveller.com/sidetrack/dattatreya-temple-bhaktapur-a-quiet-masterpiece-of-newar-craftsmanship"
+      ],
+      "requires": [
+        "dated multi-view facade photographs",
+        "independent footprint/orientation check",
+        "height and base-elevation control",
+        "local architecture/heritage review"
+      ]
+    },
+    {
+      "id": "pottery-square",
+      "name": "Pottery Square",
+      "coordinates": {
+        "lat": 27.66989,
+        "lon": 85.42773,
+        "basis": "osm"
+      },
+      "positionSurveyed": false,
+      "dimensionsSurveyed": false,
+      "geometryApproved": false,
+      "contentReviewed": false,
+      "sources": [
+        "https://www.openstreetmap.org/node/12287948902"
+      ],
+      "requires": [
+        "dated multi-view facade photographs",
+        "independent footprint/orientation check",
+        "height and base-elevation control",
+        "local architecture/heritage review"
+      ]
+    }
+  ]
+}

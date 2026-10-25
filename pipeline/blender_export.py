@@ -16,6 +16,8 @@ The master scene is never opened or saved by this script.
 Coordinates stay in Blender units (1 u = 12 m); glTF export converts Z-up -> Y-up.
 """
 import bpy, bmesh, sys, os, json, math, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from heritage_overrides import apply_export_rules, exclude_from_export
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
@@ -25,6 +27,8 @@ os.makedirs(OUT, exist_ok=True)
 CFG = json.load(open(ZCFG))
 O = CFG["origin"]
 T0 = time.time()
+EXPORT_RULE_REPORT = apply_export_rules()
+print("[heritage-rules]", json.dumps(EXPORT_RULE_REPORT), flush=True)
 
 
 def log(*a):
@@ -115,6 +119,8 @@ def top_collection_map():
 
 
 def is_hidden(o):
+    if exclude_from_export(o):
+        return True
     try:
         return o.hide_get() or o.hide_render or not o.visible_get()
     except Exception:
@@ -156,10 +162,16 @@ def export_glb(objs, path):
     for o in objs:
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
-    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True,
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, use_active_scene=True, export_apply=True,
                               export_extras=True, export_yup=True, export_materials='EXPORT',
                               export_animations=False, export_cameras=False, export_lights=False,
                               export_normals=True)
+    report = {"rule_version": EXPORT_RULE_REPORT["rule_version"], "metres_per_unit": 12,
+              "objects": [{"name": obj.name, "source_id": obj.get("source_id", obj.name),
+                           "triangles": tri_count(obj.data) if obj.type == 'MESH' else None}
+                          for obj in objs]}
+    with open(path + ".sources.json", "w") as handle:
+        json.dump(report, handle, indent=2)
     log("wrote", path, f"{os.path.getsize(path)/1e6:.2f} MB")
 
 
@@ -318,21 +330,28 @@ def job_hero(hid):
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
     path = os.path.join(OUT, f"hero-{hid}.glb")
-    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True,
-                              export_extras=False, export_yup=True, export_materials='EXPORT',
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, use_active_scene=True, export_apply=True,
+                              export_extras=True, export_yup=True, export_materials='EXPORT',
                               export_texcoords=True, export_normals=True, export_tangents=False,
                               export_animations=False, export_cameras=False, export_lights=False)
+    report = {"rule_version": EXPORT_RULE_REPORT["rule_version"], "metres_per_unit": 12,
+              "objects": [{"name": obj.name, "source_id": obj.get("source_id", obj.name),
+                           "triangles": tri_count(obj.data) if obj.type == 'MESH' else None}
+                          for obj in objs]}
+    with open(path + ".sources.json", "w") as handle:
+        json.dump(report, handle, indent=2)
     log("wrote", path, f"{os.path.getsize(path)/1e6:.2f} MB")
 
 
 def job_vehicles():
     objs = []
-    for src in bpy.data.meshes:
+    for src in list(bpy.data.meshes):
         if src.name.startswith(("Veh_", "BikeMesh")):
             me = src.copy()
             for i, m in enumerate(list(me.materials)):
                 me.materials[i] = simple_mat(m)
             ob = bpy.data.objects.new(src.name, me)
+            ob["source_id"] = "vehicle:" + src.name
             bpy.context.scene.collection.objects.link(ob)
             objs.append(ob)
     log("vehicles", [o.name for o in objs])

@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "status": "incomplete provenance review",
+  "entries": [
+    {
+      "assetFamily": "Map-derived roads and buildings",
+      "source": "OpenStreetMap contributors",
+      "reference": "https://www.openstreetmap.org/copyright",
+      "evidence": "existing OSM source datasets and road IDs",
+      "status": "attribute; derived-database obligations require review before public distribution"
+    },
+    {
+      "assetFamily": "PBR material scans and Jacaranda tree",
+      "source": "Poly Haven",
+      "reference": "https://polyhaven.com/license",
+      "evidence": "pipeline_scripts/ktm_pbr*.py and build_tree.py identify Poly Haven CC0 sources",
+      "status": "source comments found; enumerate exact asset IDs and retained license evidence"
+    },
+    {
+      "assetFamily": "Human bodies, skins, hair and clothing",
+      "source": "MakeHuman / MPFB and asset authors",
+      "reference": "https://static.makehumancommunity.org/about/license.html",
+      "evidence": "build_people.py and build_guardians*.py claim CC0; individual clothing provenance not fully inventoried",
+      "status": "verify individual asset terms; do not infer all clothing rights from body license"
+    },
+    {
+      "assetFamily": "Three.js and bundled libraries",
+      "source": "existing compiled vendor artifacts",
+      "evidence": "retained vendor license comments",
+      "status": "preserved; complete dependency-level notices from recovered artifact"
+    },
+    {
+      "assetFamily": "Architectural and cultural references",
+      "source": "UNESCO, Nepal Tourism Board, PADT and published reference photography",
+      "evidence": "reconstruction-register.json",
+      "status": "reference links recorded; photographs are references, not automatically licensed texture assets"
+    }
+  ]
+}

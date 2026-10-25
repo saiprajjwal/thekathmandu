@@ -1,7 +1,27 @@
 {
- "note": "Generic city houses removed where the real square is open or a hand-built landmark now stands (Blender units: x0, y0, x1, y1).",
- "rects": [
-  [5.2, 3.2, 6.3, 4.9, "between the Taleju bell and Seto Bhairav (Degu Taleju block)"],
-  [7.3, 6.0, 8.0, 7.0, "kiosk behind Kaal Bhairav's shrine"]
- ]
+  "note": "Generic city houses removed where the real square is open or a hand-built landmark now stands (Blender units: x0, y0, x1, y1).",
+  "rects": [
+    [
+      5.2,
+      3.2,
+      6.3,
+      4.9,
+      "between the Taleju bell and Seto Bhairav (Degu Taleju block)"
+    ],
+    [
+      7.3,
+      6.0,
+      8.0,
+      7.0,
+      "kiosk behind Kaal Bhairav's shrine"
+    ],
+    [
+      3.02,
+      -3.8,
+      7.45,
+      0.2,
+      "Gaddi Baithak main hall and open southern forecourt; prevents generic buildings intersecting the modeled facade",
+      "footprint"
+    ]
+  ]
 }

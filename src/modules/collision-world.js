@@ -1,0 +1,83 @@
+export function insideRotatedBuilding(x,z,y,building,margin=.025){
+  const dx=x-building.x,dz=z-building.z,c=Math.cos(building.angle),s=Math.sin(building.angle);
+  return Math.abs(c*dx-s*dz)<building.width*.5+margin&&Math.abs(s*dx+c*dz)<building.depth*.5+margin&&y>building.base-.02&&y<building.base+building.height+margin;
+}
+export function triangleHeight(x,z,t){
+  const ax=t[0],az=t[1],ay=t[2],bx=t[3],bz=t[4],by=t[5],cx=t[6],cz=t[7],cy=t[8];
+  const den=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);if(Math.abs(den)<1e-10)return null;
+  const u=((bz-cz)*(x-cx)+(cx-bx)*(z-cz))/den,v=((cz-az)*(x-cx)+(ax-cx)*(z-cz))/den,w=1-u-v;
+  if(u<-.0001||v<-.0001||w<-.0001)return null;return u*ay+v*by+w*cy;
+}
+export function circleTouchesBox(cx,cz,r,minX,minZ,maxX,maxZ){
+  const dx=Math.max(minX-cx,0,cx-maxX),dz=Math.max(minZ-cz,0,cz-maxZ),farX=Math.max(Math.abs(cx-minX),Math.abs(cx-maxX)),farZ=Math.max(Math.abs(cz-minZ),Math.abs(cz-maxZ));
+  return dx*dx+dz*dz<=r*r&&farX*farX+farZ*farZ>=r*r;
+}
+export function diskTouchesBox(cx,cz,r,minX,minZ,maxX,maxZ){
+  const dx=Math.max(minX-cx,0,cx-maxX),dz=Math.max(minZ-cz,0,cz-maxZ);
+  return dx*dx+dz*dz<=r*r;
+}
+export class CollisionWorld {
+  constructor(city,streamer,walkMasks,terrain){this.city=city;this.streamer=streamer;this.walkMasks=walkMasks;this.terrain=terrain;this.chunkGrid=null;this.loadedRects=[];this.lastRefresh=0;this.cache=new Map();this.detailedGrid=new Map();this.surfaceGrid=new Map();this.revision=0;}
+  loadSurfaces(triangles){for(const t of triangles){const xs=[t[0],t[3],t[6]],zs=[t[1],t[4],t[7]];for(let x=Math.floor(Math.min(...xs)/4);x<=Math.floor(Math.max(...xs)/4);x++)for(let z=Math.floor(Math.min(...zs)/4);z<=Math.floor(Math.max(...zs)/4);z++){const key=x+','+z;if(!this.surfaceGrid.has(key))this.surfaceGrid.set(key,[]);this.surfaceGrid.get(key).push(t);}}}
+  surfaceHeight(x,z,ceiling=Infinity){let height=this.terrain.heightAt(x,z);for(const triangle of this.surfaceGrid.get(Math.floor(x/4)+','+Math.floor(z/4))||[]){const y=triangleHeight(x,z,triangle);if(y!==null&&y<=ceiling&&y>height)height=y;}return height;}
+  loadDetailed(records){this.revision++;for(const item of records){const b=item.bounds;for(let x=Math.floor(b[0]/4);x<=Math.floor(b[3]/4);x++)for(let z=Math.floor(b[1]/4);z<=Math.floor(b[4]/4);z++){const key=x+','+z;if(!this.detailedGrid.has(key))this.detailedGrid.set(key,[]);this.detailedGrid.get(key).push(item);}}this.cache.clear();}
+  refresh(){
+    if(!this.city.H||!this.city.meta)return;
+    const now=performance.now();if(this.chunkGrid&&now-this.lastRefresh<750)return;this.lastRefresh=now;
+    if(!this.chunkGrid){this.revision++;this.chunkGrid=new Map();for(const c of this.city.meta.chunks){const key=Math.floor(c.cx/50)+','+Math.floor(c.cz/50);if(!this.chunkGrid.has(key))this.chunkGrid.set(key,[]);this.chunkGrid.get(key).push(c);}}
+    this.loadedRects=this.streamer.loadedRects();
+    this.cache.clear();
+  }
+  blocked(x,z,y){
+    const key=Math.round(x*40)+','+Math.round(z*40)+','+Math.round(y*10);
+    if(this.cache.has(key))return this.cache.get(key);
+    const result=this.query(x,z,y);if(this.cache.size>50000)this.cache.clear();this.cache.set(key,result);return result;
+  }
+  query(x,z,y){
+    const ground=this.terrain.heightAt(x,z);
+    const detailed=this.loadedRects.some(r=>x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ);
+    for(const item of this.detailedGrid.get(Math.floor(x/4)+','+Math.floor(z/4))||[]){const b=item.bounds;if(x>b[0]-.02&&x<b[3]+.02&&z>b[1]-.02&&z<b[4]+.02&&y>b[2]-.02&&y<b[5]+.04)return true;}
+    if(detailed&&y<ground+.7&&this.walkMasks.blocked(x,z))return true;
+    if(!this.chunkGrid)return false;
+    const data=this.city.H,cx=Math.floor(x/50),cz=Math.floor(z/50);
+    for(let gx=cx-1;gx<=cx+1;gx++)for(let gz=cz-1;gz<=cz+1;gz++)for(const chunk of this.chunkGrid.get(gx+','+gz)||[]){
+      for(let i=chunk.offset;i<chunk.offset+chunk.count;i++){
+        const k=i*8,w=data[k+2],d=data[k+3];if(w<=0||d<=0||Math.abs(data[k]-x)>w+d+1||Math.abs(data[k+1]-z)>w+d+1)continue;
+        const dx=x-data[k],dz=z-data[k+1],cos=Math.cos(data[k+4]),sin=Math.sin(data[k+4]);
+        if(Math.abs(cos*dx-sin*dz)<w*.5+.025&&Math.abs(sin*dx+cos*dz)<d*.5+.025&&y>data[k+6]-.02&&y<data[k+6]+data[k+5]+.025)return true;
+      }
+    }
+    return false;
+  }
+  clearanceHeight(x,z,minimum=0){
+    let height=Math.max(minimum,this.terrain.heightAt(x,z)+.25);
+    for(const item of this.detailedGrid.get(Math.floor(x/4)+','+Math.floor(z/4))||[]){const b=item.bounds;if(x>b[0]-.15&&x<b[3]+.15&&z>b[1]-.15&&z<b[4]+.15)height=Math.max(height,b[5]+.25);}
+    if(this.chunkGrid){
+      const data=this.city.H,cx=Math.floor(x/50),cz=Math.floor(z/50);
+      for(let gx=cx-1;gx<=cx+1;gx++)for(let gz=cz-1;gz<=cz+1;gz++)for(const chunk of this.chunkGrid.get(gx+','+gz)||[])for(let i=chunk.offset;i<chunk.offset+chunk.count;i++){
+        const k=i*8,dx=x-data[k],dz=z-data[k+1],c=Math.cos(data[k+4]),s=Math.sin(data[k+4]);if(data[k+2]>0&&data[k+3]>0&&Math.abs(c*dx-s*dz)<data[k+2]/2+.15&&Math.abs(s*dx+c*dz)<data[k+3]/2+.15)height=Math.max(height,data[k+6]+data[k+5]+.25);
+      }
+    }return height;
+  }
+  flightCeiling(x,z,radius,minimum,filled=false){
+    let height=minimum;const seen=new Set(),touches=filled?diskTouchesBox:circleTouchesBox;
+    for(let gx=Math.floor((x-radius-.2)/4);gx<=Math.floor((x+radius+.2)/4);gx++)for(let gz=Math.floor((z-radius-.2)/4);gz<=Math.floor((z+radius+.2)/4);gz++)for(const item of this.detailedGrid.get(gx+','+gz)||[]){if(seen.has(item))continue;seen.add(item);const b=item.bounds;if(touches(x,z,radius,b[0]-.15,b[1]-.15,b[3]+.15,b[4]+.15))height=Math.max(height,b[5]+.25);}
+    if(this.chunkGrid){const data=this.city.H;for(let gx=Math.floor((x-radius)/50)-1;gx<=Math.floor((x+radius)/50)+1;gx++)for(let gz=Math.floor((z-radius)/50)-1;gz<=Math.floor((z+radius)/50)+1;gz++)for(const chunk of this.chunkGrid.get(gx+','+gz)||[])for(let i=chunk.offset;i<chunk.offset+chunk.count;i++){
+      const k=i*8;if(data[k+2]<=0||data[k+3]<=0)continue;
+      const dx=x-data[k],dz=z-data[k+1],c=Math.cos(data[k+4]),s=Math.sin(data[k+4]);if(touches(c*dx-s*dz,s*dx+c*dz,radius,-data[k+2]/2-.15,-data[k+3]/2-.15,data[k+2]/2+.15,data[k+3]/2+.15))height=Math.max(height,data[k+6]+data[k+5]+.25);
+    }}
+    for(const fraction of filled?[0,.25,.5,.75,1]:[1])for(let i=0;i<(fraction===0?1:64);i++){const a=i/64*Math.PI*2;height=Math.max(height,this.terrain.heightAt(x+Math.cos(a)*radius*fraction,z+Math.sin(a)*radius*fraction)+.25);}return height;
+  }
+  nearestOpen(x,z,radius=3){
+    const isOpen=(px,pz)=>{const y=this.surfaceHeight(px,pz)+.15;return !this.blocked(px,pz,y)&&!this.blocked(px+.06,pz,y)&&!this.blocked(px-.06,pz,y)&&!this.blocked(px,pz+.06,y)&&!this.blocked(px,pz-.06,y);};
+    for(let r=0;r<=radius;r+=.1){const steps=Math.max(1,Math.ceil(r*50));for(let i=0;i<steps;i++){const angle=i/steps*Math.PI*2,px=x+Math.cos(angle)*r,pz=z+Math.sin(angle)*r;if(isOpen(px,pz))return[px,pz];}}return null;
+  }
+  clearSegment(from,to,margin=.03){
+    const distance=Math.hypot(to.x-from.x,to.y-from.y,to.z-from.z),steps=Math.min(1000,Math.max(1,Math.ceil(distance/.04)));
+    for(let i=0;i<=steps;i++){
+      const t=i/steps,x=from.x+(to.x-from.x)*t,z=from.z+(to.z-from.z)*t,y=from.y+(to.y-from.y)*t;
+      if(this.blocked(x,z,y)||this.blocked(x+margin,z,y)||this.blocked(x-margin,z,y)||this.blocked(x,z+margin,y)||this.blocked(x,z-margin,y))return false;
+    }
+    return true;
+  }
+}

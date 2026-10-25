@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {adaptiveProfile} from '../src/modules/render-budget.js';
+test('adaptive quality uses real frame time and preserves explicit settings',()=>{assert.equal(adaptiveProfile(Array(60).fill(.15),'high'),'balanced');assert.equal(adaptiveProfile(Array(60).fill(.15),'balanced'),'mobile');assert.equal(adaptiveProfile(Array(60).fill(.015),'balanced'),'balanced');assert.equal(adaptiveProfile(Array(60).fill(.15),'high',true),'high');assert.equal(adaptiveProfile(Array(5).fill(.15),'high'),'high');});

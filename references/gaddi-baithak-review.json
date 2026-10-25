@@ -1,0 +1,24 @@
+{
+  "name": "GaddiBaithak_ReferenceExterior",
+  "vertices": 45865,
+  "triangles": 22993,
+  "materials": 7,
+  "bounds_blender": [
+    [
+      3.020545244216919,
+      -2.1960246562957764,
+      0.0
+    ],
+    [
+      7.253454685211182,
+      1.850000023841858,
+      1.534999966621399
+    ]
+  ],
+  "sources": [
+    "https://seaocc.starchapter.com/images/downloads/gb_paper_1.pdf",
+    "https://www.miyamotorelief.org/heritage-restoration/",
+    "https://www.enr.com/ext/resources/Issues/National_Issues/2024/15-April/AOE/gaddi-baithak-front-v1.jpg"
+  ],
+  "surveyed": false
+}

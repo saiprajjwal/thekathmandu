@@ -1,320 +1,320 @@
 {
- "origin": {
-  "lat": 27.70426,
-  "lon": 85.30617,
-  "y_offset": 1.9,
-  "metres_per_unit": 12
- },
- "terrain": {
-  "url": "assets/valley/valley-terrain.glb"
- },
- "vehicles": {
-  "url": "assets/props/vehicles.glb"
- },
- "zones": [
-  {
-   "id": "kathmandu-core",
-   "name": "Kathmandu Core",
-   "subtitle": "Basantapur · New Road · Asan · Indra Chowk",
-   "bbox_geo": [
-    27.694,
-    85.3,
-    27.712,
-    85.322
-   ],
-   "bbox_blender": [
-    -50.68,
-    -92.92,
-    130.02,
-    73.43
-   ],
-   "url": "assets/valley/kathmandu-core.glb",
-   "bytes": 2316792
+  "origin": {
+    "lat": 27.70426,
+    "lon": 85.30617,
+    "y_offset": 1.9,
+    "metres_per_unit": 12
   },
-  {
-   "id": "thamel",
-   "name": "Thamel",
-   "subtitle": "Thamel · Narayanhiti · Lazimpat edge",
-   "bbox_geo": [
-    27.712,
-    85.3,
-    27.726,
-    85.322
-   ],
-   "bbox_blender": [
-    -50.68,
-    73.43,
-    130.02,
-    202.81
-   ],
-   "url": "assets/valley/thamel.glb",
-   "bytes": 621384
+  "terrain": {
+    "url": "assets/valley/valley-terrain.glb"
   },
-  {
-   "id": "swayambhu",
-   "name": "Swayambhu",
-   "subtitle": "Swayambhunath hill",
-   "bbox_geo": [
-    27.706,
-    85.28,
-    27.722,
-    85.3
-   ],
-   "bbox_blender": [
-    -214.94,
-    17.98,
-    -50.68,
-    165.85
-   ],
-   "url": "assets/valley/swayambhu.glb",
-   "bytes": 649464,
-   "relief": "data/relief-swayambhu.json"
+  "vehicles": {
+    "url": "assets/props/vehicles.glb"
   },
-  {
-   "id": "patan",
-   "name": "Patan",
-   "subtitle": "Lalitpur · Patan Durbar Square",
-   "bbox_geo": [
-    27.66,
-    85.312,
-    27.684,
-    85.34
-   ],
-   "bbox_blender": [
-    47.88,
-    -407.14,
-    277.86,
-    -185.34
-   ],
-   "url": "assets/valley/patan.glb",
-   "bytes": 293512
-  },
-  {
-   "id": "pashupatinath",
-   "name": "Pashupatinath",
-   "subtitle": "Bagmati ghats · Gaushala",
-   "bbox_geo": [
-    27.7,
-    85.338,
-    27.718,
-    85.356
-   ],
-   "bbox_blender": [
-    261.43,
-    -37.47,
-    409.27,
-    128.88
-   ],
-   "url": "assets/valley/pashupatinath.glb",
-   "bytes": 630044,
-   "relief": "data/relief-pashupatinath.json"
-  },
-  {
-   "id": "boudha",
-   "name": "Boudha",
-   "subtitle": "Boudhanath Stupa",
-   "bbox_geo": [
-    27.714,
-    85.352,
-    27.73,
-    85.372
-   ],
-   "bbox_blender": [
-    376.42,
-    91.91,
-    540.68,
-    239.78
-   ],
-   "url": "assets/valley/boudha.glb",
-   "bytes": 236020
-  },
-  {
-   "id": "bhaktapur",
-   "name": "Bhaktapur",
-   "subtitle": "Durbar Square · Taumadhi · Nyatapola",
-   "bbox_geo": [
-    27.664,
-    85.418,
-    27.68,
-    85.44
-   ],
-   "bbox_blender": [
-    918.5,
-    -370.17,
-    1099.19,
-    -222.3
-   ],
-   "url": "assets/valley/bhaktapur.glb",
-   "bytes": 416992
-  },
-  {
-   "id": "budhanilkantha",
-   "name": "Budhanilkantha",
-   "subtitle": "Sleeping Vishnu",
-   "bbox_geo": [
-    27.771,
-    85.353,
-    27.785,
-    85.371
-   ],
-   "bbox_blender": [
-    384.63,
-    618.69,
-    532.47,
-    748.07
-   ],
-   "url": "assets/valley/budhanilkantha.glb",
-   "bytes": 129860,
-   "relief": "data/relief-budhanilkantha.json"
-  },
-  {
-   "id": "gokarna",
-   "name": "Gokarna",
-   "subtitle": "Gokarna Mahadev · Bagmati",
-   "bbox_geo": [
-    27.732,
-    85.382,
-    27.744,
-    85.396
-   ],
-   "bbox_blender": [
-    622.82,
-    258.26,
-    737.8,
-    369.16
-   ],
-   "url": "assets/valley/gokarna.glb",
-   "bytes": 329068
-  },
-  {
-   "id": "dakshinkali",
-   "name": "Dakshinkali / Pharping",
-   "subtitle": "Southern valley rim",
-   "bbox_geo": [
-    27.596,
-    85.25,
-    27.616,
-    85.272
-   ],
-   "bbox_blender": [
-    -461.34,
-    -998.6,
-    -280.65,
-    -813.77
-   ],
-   "url": "assets/valley/dakshinkali.glb",
-   "bytes": 2012416,
-   "relief": "data/relief-dakshinkali.json"
-  },
-  {
-   "id": "changunarayan",
-   "name": "Changu Narayan",
-   "subtitle": "Hilltop temple of Vishnu",
-   "bbox_geo": [
-    27.71,
-    85.421,
-    27.722,
-    85.435
-   ],
-   "bbox_blender": [
-    943.14,
-    54.95,
-    1058.12,
-    165.85
-   ],
-   "url": "assets/valley/changunarayan.glb",
-   "bytes": 2262820,
-   "relief": "data/relief-changunarayan.json"
-  },
-  {
-   "id": "kirtipur",
-   "name": "Kirtipur",
-   "subtitle": "The old Newar town on its hill",
-   "bbox_geo": [
-    27.671,
-    85.2697,
-    27.6845,
-    85.2845
-   ],
-   "bbox_blender": [
-    -299.5,
-    -305.5,
-    -178.0,
-    -180.7
-   ],
-   "url": "assets/valley/kirtipur.glb",
-   "bytes": 906224,
-   "relief": "data/relief-kirtipur.json"
-  },
-  {
-   "id": "thimi",
-   "name": "Madhyapur Thimi",
-   "subtitle": "Town of potters",
-   "bbox_geo": [
-    27.672,
-    85.381,
-    27.6865,
-    85.3915
-   ],
-   "bbox_blender": [
-    614.6,
-    -296.24,
-    700.84,
-    -162.23
-   ],
-   "url": "assets/valley/thimi.glb",
-   "bytes": 371640
-  }
- ],
- "heroes": [
-  {
-   "id": "majudega",
-   "zone": "kathmandu-core",
-   "name": "Maju Dega, Narayan Mandir, Trailokya Mohan, the Shiva-Parvati house and the Basantapur paving (realism pass)",
-   "url": "assets/valley/hero-majudega.glb",
-   "bytes": 3310444
-  },
-  {
-   "id": "durbar",
-   "zone": "kathmandu-core",
-   "name": "Kathmandu Durbar Square temples, palace and towers (realism pass)",
-   "url": "assets/valley/hero-durbar.glb",
-   "bytes": 8422704
-  },
-  {
-   "id": "patan",
-   "zone": "patan",
-   "name": "Patan Durbar Square temples, palace and Newar houses (realism pass)",
-   "url": "assets/valley/hero-patan.glb",
-   "bytes": 3896488
-  },
-  {
-   "id": "bhaktapur",
-   "zone": "bhaktapur",
-   "name": "Bhaktapur: Taumadhi, Nyatapola, Durbar Square and Newar houses (realism pass)",
-   "url": "assets/valley/hero-bhaktapur.glb",
-   "bytes": 6248024
-  },
-  {
-   "id": "pashupatinath",
-   "zone": "pashupatinath",
-   "name": "Pashupatinath temples, ghats and shrines (realism pass)",
-   "url": "assets/valley/hero-pashupatinath.glb",
-   "bytes": 3831532
-  },
-  {
-   "id": "boudha",
-   "zone": "boudha",
-   "name": "Boudhanath stupa (realism pass)",
-   "url": "assets/valley/hero-boudha.glb",
-   "bytes": 1207976
-  },
-  {
-   "id": "swayambhu",
-   "zone": "swayambhu",
-   "name": "Swayambhu stupa, shrines and stairs (realism pass)",
-   "url": "assets/valley/hero-swayambhu.glb",
-   "bytes": 2281416
-  }
- ]
+  "zones": [
+    {
+      "id": "kathmandu-core",
+      "name": "Kathmandu Core",
+      "subtitle": "Basantapur · New Road · Asan · Indra Chowk",
+      "bbox_geo": [
+        27.694,
+        85.3,
+        27.712,
+        85.322
+      ],
+      "bbox_blender": [
+        -50.68,
+        -92.92,
+        130.02,
+        73.43
+      ],
+      "url": "assets/valley/kathmandu-core.glb",
+      "bytes": 2316792
+    },
+    {
+      "id": "thamel",
+      "name": "Thamel",
+      "subtitle": "Thamel · Narayanhiti · Lazimpat edge",
+      "bbox_geo": [
+        27.712,
+        85.3,
+        27.726,
+        85.322
+      ],
+      "bbox_blender": [
+        -50.68,
+        73.43,
+        130.02,
+        202.81
+      ],
+      "url": "assets/valley/thamel.glb",
+      "bytes": 621384
+    },
+    {
+      "id": "swayambhu",
+      "name": "Swayambhu",
+      "subtitle": "Swayambhunath hill",
+      "bbox_geo": [
+        27.706,
+        85.28,
+        27.722,
+        85.3
+      ],
+      "bbox_blender": [
+        -214.94,
+        17.98,
+        -50.68,
+        165.85
+      ],
+      "url": "assets/valley/swayambhu.glb",
+      "bytes": 649464,
+      "relief": "data/relief-swayambhu.json"
+    },
+    {
+      "id": "patan",
+      "name": "Patan",
+      "subtitle": "Lalitpur · Patan Durbar Square",
+      "bbox_geo": [
+        27.66,
+        85.312,
+        27.684,
+        85.34
+      ],
+      "bbox_blender": [
+        47.88,
+        -407.14,
+        277.86,
+        -185.34
+      ],
+      "url": "assets/valley/patan.glb",
+      "bytes": 293512
+    },
+    {
+      "id": "pashupatinath",
+      "name": "Pashupatinath",
+      "subtitle": "Bagmati ghats · Gaushala",
+      "bbox_geo": [
+        27.7,
+        85.338,
+        27.718,
+        85.356
+      ],
+      "bbox_blender": [
+        261.43,
+        -37.47,
+        409.27,
+        128.88
+      ],
+      "url": "assets/valley/pashupatinath.glb",
+      "bytes": 630044,
+      "relief": "data/relief-pashupatinath.json"
+    },
+    {
+      "id": "boudha",
+      "name": "Boudha",
+      "subtitle": "Boudhanath Stupa",
+      "bbox_geo": [
+        27.714,
+        85.352,
+        27.73,
+        85.372
+      ],
+      "bbox_blender": [
+        376.42,
+        91.91,
+        540.68,
+        239.78
+      ],
+      "url": "assets/valley/boudha.glb",
+      "bytes": 236020
+    },
+    {
+      "id": "bhaktapur",
+      "name": "Bhaktapur",
+      "subtitle": "Durbar Square · Taumadhi · Nyatapola",
+      "bbox_geo": [
+        27.664,
+        85.418,
+        27.68,
+        85.44
+      ],
+      "bbox_blender": [
+        918.5,
+        -370.17,
+        1099.19,
+        -222.3
+      ],
+      "url": "assets/valley/bhaktapur.glb",
+      "bytes": 416992
+    },
+    {
+      "id": "budhanilkantha",
+      "name": "Budhanilkantha",
+      "subtitle": "Sleeping Vishnu",
+      "bbox_geo": [
+        27.771,
+        85.353,
+        27.785,
+        85.371
+      ],
+      "bbox_blender": [
+        384.63,
+        618.69,
+        532.47,
+        748.07
+      ],
+      "url": "assets/valley/budhanilkantha.glb",
+      "bytes": 129860,
+      "relief": "data/relief-budhanilkantha.json"
+    },
+    {
+      "id": "gokarna",
+      "name": "Gokarna",
+      "subtitle": "Gokarna Mahadev · Bagmati",
+      "bbox_geo": [
+        27.732,
+        85.382,
+        27.744,
+        85.396
+      ],
+      "bbox_blender": [
+        622.82,
+        258.26,
+        737.8,
+        369.16
+      ],
+      "url": "assets/valley/gokarna.glb",
+      "bytes": 329068
+    },
+    {
+      "id": "dakshinkali",
+      "name": "Dakshinkali / Pharping",
+      "subtitle": "Southern valley rim",
+      "bbox_geo": [
+        27.596,
+        85.25,
+        27.616,
+        85.272
+      ],
+      "bbox_blender": [
+        -461.34,
+        -998.6,
+        -280.65,
+        -813.77
+      ],
+      "url": "assets/valley/dakshinkali.glb",
+      "bytes": 2012416,
+      "relief": "data/relief-dakshinkali.json"
+    },
+    {
+      "id": "changunarayan",
+      "name": "Changu Narayan",
+      "subtitle": "Hilltop temple of Vishnu",
+      "bbox_geo": [
+        27.71,
+        85.421,
+        27.722,
+        85.435
+      ],
+      "bbox_blender": [
+        943.14,
+        54.95,
+        1058.12,
+        165.85
+      ],
+      "url": "assets/valley/changunarayan.glb",
+      "bytes": 2262820,
+      "relief": "data/relief-changunarayan.json"
+    },
+    {
+      "id": "kirtipur",
+      "name": "Kirtipur",
+      "subtitle": "The old Newar town on its hill",
+      "bbox_geo": [
+        27.671,
+        85.2697,
+        27.6845,
+        85.2845
+      ],
+      "bbox_blender": [
+        -299.5,
+        -305.5,
+        -178,
+        -180.7
+      ],
+      "url": "assets/valley/kirtipur.glb",
+      "bytes": 906224,
+      "relief": "data/relief-kirtipur.json"
+    },
+    {
+      "id": "thimi",
+      "name": "Madhyapur Thimi",
+      "subtitle": "Town of potters",
+      "bbox_geo": [
+        27.672,
+        85.381,
+        27.6865,
+        85.3915
+      ],
+      "bbox_blender": [
+        614.6,
+        -296.24,
+        700.84,
+        -162.23
+      ],
+      "url": "assets/valley/thimi.glb",
+      "bytes": 371640
+    }
+  ],
+  "heroes": [
+    {
+      "id": "majudega",
+      "zone": "kathmandu-core",
+      "name": "Maju Dega, Narayan Mandir, Trailokya Mohan, the Shiva-Parvati house and the Basantapur paving (realism pass)",
+      "url": "assets/valley/hero-majudega.glb",
+      "bytes": 3310444
+    },
+    {
+      "id": "durbar",
+      "zone": "kathmandu-core",
+      "name": "Kathmandu Durbar Square temples, palace and towers (realism pass)",
+      "url": "assets/valley/hero-durbar.glb",
+      "bytes": 8422704
+    },
+    {
+      "id": "patan",
+      "zone": "patan",
+      "name": "Patan Durbar Square temples, palace and Newar houses (realism pass)",
+      "url": "assets/valley/hero-patan.glb",
+      "bytes": 3896488
+    },
+    {
+      "id": "bhaktapur",
+      "zone": "bhaktapur",
+      "name": "Bhaktapur: Taumadhi, Nyatapola, Durbar Square and Newar houses (realism pass)",
+      "url": "assets/valley/hero-bhaktapur.glb",
+      "bytes": 6248024
+    },
+    {
+      "id": "pashupatinath",
+      "zone": "pashupatinath",
+      "name": "Pashupatinath temples, ghats and shrines (realism pass)",
+      "url": "assets/valley/hero-pashupatinath.glb",
+      "bytes": 5527532
+    },
+    {
+      "id": "boudha",
+      "zone": "boudha",
+      "name": "Boudhanath stupa (realism pass)",
+      "url": "assets/valley/hero-boudha.glb",
+      "bytes": 1207976
+    },
+    {
+      "id": "swayambhu",
+      "zone": "swayambhu",
+      "name": "Swayambhu stupa, shrines and stairs (realism pass)",
+      "url": "assets/valley/hero-swayambhu.glb",
+      "bytes": 2281416
+    }
+  ]
 }

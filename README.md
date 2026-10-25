@@ -1,39 +1,41 @@
-# Explore Kathmandu: Experience the Living Valley
+# Explore Kathmandu — maintained application
 
-An interactive, browser-based 3D experience of the Kathmandu Valley built with **Three.js**. The world is modelled in Blender from real map data (OpenStreetMap footprints and streets, with landmarks at surveyed coordinates). The site streams it in geographic zones.
+This source tree recovers the running application from its production JavaScript artifact. It is readable and buildable. Earlier modular authoring sources are preserved in this repository’s Git history. Third-party code embedded in that artifact remains identifiable by its existing comments and licenses. The recovery does not invent original source history.
 
-## Run locally
-```bash
-npm install
-npm run dev        # http://localhost:5173
-npm run build      # production build in dist/
+## Commands
+
+Requires Node.js 22 or newer. No package installation is needed.
+
+```
+npm run check
+npm test
+npm run build
+npm run verify-release
+npm run serve
 ```
 
-## Deploy on Vercel
-Import this repo in Vercel. The framework (Vite), build command and output folder are set in `vercel.json`. No environment variables are needed.
+After building, the local server defaults to http://127.0.0.1:8001. `PORT` selects a different port. Vercel builds with `npm run build` and serves `dist/`.
 
-To serve the heavy 3D assets from object storage or a CDN later, upload `public/assets/` there and set `VITE_ASSET_BASE=https://your-cdn/path/`. No code changes are needed.
+## Ownership
 
-## Project layout
-```
-public/
-  assets/valley/*.glb     streamed zones + valley terrain (Meshopt compressed)
-  assets/props/*.glb      vehicles
-  data/*.json             zones manifest, landmarks, discoveries, experiences, tours, quality, streets
-src/
-  core/        store, quality profiles, coordinates, asset loading
-  world/       environment (time of day), terrain, zone streaming, materials, street lights
-  camera/      orbit/fly controls and cinematic fly-to
-  landmarks/   discovery/   tours/   experiences/
-  traffic/     life/ (pedestrians, pigeons, aircraft, clouds)   audio/   ui/
-pipeline/      Blender → web export and optimisation scripts
-DEVLOG.md      what changed, measurements, what remains
-```
+- `src/application.js`: recovered application systems, with named traffic, crowd, collision-mask and wildlife classes.
+- `src/modules/`: maintained simulation, rendering, accessibility and diagnostics modules.
+- `public/`: canonical runtime asset and data snapshot; not historical build backups.
+- `pipeline/`: maintained Blender export adapter and explicit heritage overrides.
+- `references/`: geometry/content reference register and verification requirements.
+- `tests/`: deterministic unit and integration checks.
+- `scripts/`: deterministic builds, validation and local serving.
 
-## Editing content
-Facts live in `public/data/landmarks.json` and `public/data/discoveries.json`. Each entry has `sources` and a `verified` flag. Experiences, including future festivals and the RUDRA realm, are defined in `public/data/experiences.json` and plug into the system registry.
+Every build writes content-addressed JavaScript, CSS, GLBs and binary models plus a SHA-256 release manifest. The build does not alter the Blender master. Historical builds are kept outside the release directory.
 
-## Exporting a new zone
-See `pipeline/`. In short: add or adjust the zone in `pipeline/zones.json`, run `blender_export.py zone <id>` in background Blender on a copy of the master, then `node pipeline/optimize.mjs`, `build_streets.py` and `build_manifest.py`.
+## Coordinates
 
-Map data © OpenStreetMap contributors (ODbL).
+Current world convention is **1 unit = 12 metres**, Blender Z-up, renderer Y-up. The legacy offset and projections are centralized in `world-units.js`. Exported game assets retain this intentional convention; a metre-native GLB needs conversion before entering the world. Do not globally rescale a master without migrating terrain, paths, animations, people and cameras together.
+
+## Accuracy
+
+Map-derived footprints, inferred heights and artistic reconstruction are different evidence levels. `references/` and `data/reconstruction-register.json` track them. Do not mark a dimension or position verified without the referenced measurement. This application is not a certified geographic or architectural survey.
+
+## Source history and large authoring files
+
+Earlier modular authoring sources remain available in Git history. This revision records the maintained application used in the local preview. The large Kathmandu Blender master, raw asset libraries and historical backups remain outside this repository; the standalone Gaddi source is included in `source_assets/`. Runtime models and data needed to build the app are included in `public/`.

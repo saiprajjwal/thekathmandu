@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {promises as fs} from 'node:fs';
+const read=async name=>JSON.parse(await fs.readFile(new URL('../public/data/'+name,import.meta.url),'utf8'));
+test('all fifteen landmarks have an honest reference status',async()=>{const r=await read('reconstruction-register.json');assert.equal(r.landmarks.length,15);assert.equal(new Set(r.landmarks.map(l=>l.id)).size,15);for(const l of r.landmarks){assert.equal(l.dimensionsSurveyed,false);assert.ok(l.sources.length>0);}});
+test('collision envelopes are finite and correctly ordered',async()=>{const r=await read('detailed-colliders.json');assert.ok(r.colliders.length>100);for(const c of r.colliders){assert.equal(c.bounds.length,6);assert.ok(c.bounds.every(Number.isFinite));assert.ok(c.bounds[0]<=c.bounds[3]&&c.bounds[1]<=c.bounds[4]&&c.bounds[2]<=c.bounds[5]);}});

@@ -1,6 +1,11 @@
-node_modules
-dist
-.vercel
+node_modules/
+dist/
+dist.previous/
+dist.stage/
+.vercel/
 .DS_Store
-*.blend
+__pycache__/
+*.pyc
 *.blend1
+releases/
+reports/*.json
