@@ -1,3 +1,4 @@
+import {cameraKey,allowsSceneShortcut} from '../navigation-input.js';
 const STATIC_ASSETS=Object.freeze(await fetch("/asset-map.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}));
 import {adaptiveProfile} from "../render-budget.js";
 import {geographicToRenderer} from "../world-units.js";
@@ -5395,7 +5396,7 @@ class Tc {
       ONE: Xt.ROTATE,
       TWO: Xt.DOLLY_PAN
     }, a.enabled = !1, this.keys = new Set(), this.flight = null, this.autoOrbit = 0, this.tmp = new Vector3(), this.fwd = new Vector3(), this.right = new Vector3(), addEventListener("keydown", i => {
-      i.target.closest?.("input,textarea,select,button,[contenteditable],dialog") || this.keys.add(i.code);
+      if(cameraKey(i)){this.keys.add(i.code);if(i.code.startsWith("Arrow"))i.preventDefault();}
     }), addEventListener("keyup", i => this.keys.delete(i.code)), addEventListener("blur", () => this.keys.clear()), a.addEventListener("start", () => {
       this.cancelFlight(), this.onUserInput?.();
     });
@@ -5991,11 +5992,12 @@ class CharacterLodSystem {
     this.max = e.realPeople ?? (e.shadows >= 4096 ? 32 : e.shadows > 0 ? 20 : 0), this.enabled = this.max > 0;
   }
   async load() {
-    const e = await Hs("assets/people/people.glb"),
-      t = new Map(e.animations.map(s => [s.name, s]));
-    const fitted = await Hs("assets/people/young-woman-fixed.glb");
-    for (const clip of fitted.animations) t.set(clip.name, clip);
-    e.scene.add(...[...fitted.scene.children]);
+    const [e,fitted] = await Promise.all([
+      Hs("assets/people/people.glb"),
+      Hs("assets/people/young-woman-fixed.glb").catch(error=>{console.warn("Fitted character unavailable; retaining the other detailed characters",error);return null;})
+    ]), t = new Map(e.animations.map(s => [s.name, s]));
+    if(fitted){for (const clip of fitted.animations) t.set(clip.name, clip);
+      e.scene.add(...[...fitted.scene.children]);}
     for (const s of [...e.scene.children]) {
       if (!s.getObjectByProperty("type", "SkinnedMesh") && !s.isSkinnedMesh) continue;
       const a = s.name;
@@ -11719,7 +11721,7 @@ class $h {
       t = document.createElement("button");
     t.className = "icon-btn", t.id = "search-btn", t.title = "Search (/)", t.innerHTML = '<span class="i-search" aria-hidden="true"></span><span class="lbl">Search</span>', e.prepend(t);
     const s = document.createElement("div");
-    s.className = "search", s.id="valley-search", s.hidden = !0, s.innerHTML = '<div class="search-in"><span class="i-search" aria-hidden="true"></span><input type="search" placeholder="Search temples, squares, festivals… (English or नेपाली)" aria-label="Search the valley" autocomplete="off" /><button class="close" aria-label="Close">×</button></div><div class="search-res" role="listbox"></div>', document.body.appendChild(s), this.box = s, this.input = s.querySelector("input"), this.res = s.querySelector(".search-res"), t.onclick = () => this.openSearch(), s.querySelector(".close").onclick = () => this.closeSearch(), this.input.oninput = () => this.find(this.input.value), this.input.onkeydown = a => {
+    s.className = "search", s.id="valley-search", s.hidden = !0, s.innerHTML = '<div class="search-in"><span class="i-search" aria-hidden="true"></span><input type="search" placeholder="Search temples, squares, festivals… (English or नेपाली)" aria-label="Search the valley" autocomplete="off" /><button class="close" aria-label="Close">×</button></div><div class="search-res" role="group" aria-label="Search results"></div><p class="sr-only" role="status" id="search-status"></p>', document.body.appendChild(s), this.box = s, this.input = s.querySelector("input"), this.res = s.querySelector(".search-res"), t.onclick = () => this.openSearch(), s.querySelector(".close").onclick = () => this.closeSearch(), this.input.oninput = () => this.find(this.input.value), this.input.onkeydown = a => {
       const i = [...this.res.querySelectorAll("button")],
         n = i.indexOf(document.activeElement);
       a.key === "ArrowDown" && (a.preventDefault(), i[Math.min(i.length - 1, n + 1)]?.focus()), a.key === "Enter" && i[0] && (a.preventDefault(), i[0].click()), a.key === "Escape" && this.closeSearch();
@@ -11728,7 +11730,7 @@ class $h {
         n = i.indexOf(document.activeElement);
       a.key === "ArrowDown" && (a.preventDefault(), i[Math.min(i.length - 1, n + 1)]?.focus()), a.key === "ArrowUp" && (a.preventDefault(), (n <= 0 ? this.input : i[n - 1]).focus()), a.key === "Escape" && this.closeSearch();
     }, addEventListener("keydown", a => {
-      a.target.closest?.("input, textarea") || (a.key === "/" && (a.preventDefault(), this.openSearch()), (a.key === "m" || a.key === "M") && this.toggleMap());
+      !allowsSceneShortcut(a) || (a.key === "/" && (a.preventDefault(), this.openSearch()), (a.key === "m" || a.key === "M") && this.toggleMap());
     });
   }
   index() {
@@ -11783,7 +11785,7 @@ class $h {
     this.items = this.index(), this.box.hidden = !1, this.input.value = "", this.find(""), this.input.focus();
   }
   closeSearch() {
-    this.box.hidden = !0;
+    this.box.hidden = !0;document.querySelector("#search-btn")?.focus();
   }
   find(e) {
     e = e.trim().toLowerCase();
@@ -11802,6 +11804,7 @@ class $h {
       const i = s[+a.dataset.i];
       this.closeSearch(), this.ui.closeAll(), i.go();
     });
+    this.box.querySelector("#search-status").textContent=s.length?`${Math.min(s.length,12)} result${s.length===1?"":"s"}${s.length>12?" shown; refine your search for more":""}. Use Down arrow to browse.`:"No results. Try another place name.";
   }
   async buildMap() {
     const e = document.createElement("div");

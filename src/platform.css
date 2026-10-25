@@ -26,3 +26,10 @@ html[data-reduced-motion=true] *,html[data-reduced-motion=true] *::before,html[d
 /* The compact navigation remains docked below the time controls. */
 @media(max-width:860px){.bottombar{bottom:calc(64px + env(safe-area-inset-bottom))}.topbar .nav{left:0;right:0;bottom:0;width:100%;border-radius:0}.nav button[data-panel=about]{display:block}}
 @media(max-height:520px) and (orientation:landscape){.bottombar{flex-direction:row;align-items:flex-end;gap:8px;padding:6px}.timebar{flex:1}.right-tools .zone-name{display:none}.joy{bottom:140px!important;width:80px!important;height:80px!important}.joy-ud{bottom:144px!important;left:104px!important}}
+
+/* Direct, keyboard-accessible walking exit; no panel navigation required. */
+.walk-hud{position:fixed;left:50%;top:100px;transform:translateX(-50%);z-index:35;display:flex;align-items:center;gap:16px;padding:10px 16px;border-radius:24px;color:#f5eee2;font:12px/1.4 system-ui,sans-serif;max-width:calc(100vw - 32px)}
+.walk-hud[hidden]{display:none}.walk-hud button{border:1px solid #ffffff60;border-radius:18px;background:#29231ee0;color:#fff;padding:9px 14px;white-space:nowrap;cursor:pointer}
+.skip-scene{position:fixed;top:8px;left:8px;z-index:1000;padding:12px 18px;border-radius:10px;background:#f4e7cd;color:#201b16;transform:translateY(-160%)}.skip-scene:focus{transform:none}
+@media(max-width:760px){.walk-hud{top:112px;gap:8px;padding:8px 12px}.walk-hud span{max-width:140px;font-size:11px}.walk-hud button{font-size:11px;padding:9px}}
+@media(max-height:500px){.walk-hud{top:70px}.walk-hud span{display:none}}

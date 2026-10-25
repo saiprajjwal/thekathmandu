@@ -1,3 +1,5 @@
+> Latest controls update: [exploration release](realism/Exploration_release.md). Walking, character and paving update: [report](realism/Walking_and_character_release.md). Physical-phone testing is deferred at the user's request.
+
 > Latest release: see [25 October release report](Release_2026-10-25.md) for the completed loading, heritage-detail, character and responsive-control batch. Historical results below describe the earlier local-only batch. Physical-device and measured-survey acceptance remain open.
 
 # Next work and progress — 25 October 2026
