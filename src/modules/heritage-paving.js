@@ -1,6 +1,6 @@
 import {af as Material} from './assets/three-BRjHDDbF.js';
 // A physical stone course size (60 x 40 cm) replaces the stretched legacy UVs.
-// Explicit paving materials only: temple roof tiles and carved statues are retained.
+// Explicit paving and masonry only: roofs and refined sculptures retain their finish.
 export function finishHeritagePaving(root,site){
   if(!['pashupatinath','swayambhu'].includes(site))return;
   const replacements=new Map();
@@ -15,19 +15,26 @@ export function finishHeritagePaving(root,site){
       shader.fragmentShader='varying vec3 vHeritageFloor;\n'+shader.fragmentShader;
       shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
         float groundNormalMask=smoothstep(.90,.98,abs(normalize(cross(dFdx(vHeritageFloor),dFdy(vHeritageFloor))).y));
-        normal=normalize(mix(normal,normalize(mat3(viewMatrix)*vec3(0.0,1.0,0.0)),groundNormalMask));
+        vec3 masonryWorldNormal=normalize(cross(dFdx(vHeritageFloor),dFdy(vHeritageFloor)));
+        float wallNormalMask=1.0-smoothstep(.03,.10,abs(masonryWorldNormal.y));
+        vec3 masonryViewNormal=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
+        normal=normalize(mix(normal,masonryViewNormal,max(groundNormalMask,wallNormalMask)));
       `);
       shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-        vec2 p=vHeritageFloor.xz/vec2(.050,.0333333);p.x+=mod(floor(p.y),2.0)*.5;
+        vec3 masonryN=abs(normalize(cross(dFdx(vHeritageFloor),dFdy(vHeritageFloor))));
+        float wallMask=1.0-smoothstep(.03,.10,masonryN.y);
+        vec2 wallPlane=masonryN.x>masonryN.z?vHeritageFloor.zy:vHeritageFloor.xy;
+        vec2 p=mix(vHeritageFloor.xz/vec2(.050,.0333333),wallPlane/vec2(.050,.020),wallMask);p.x+=mod(floor(p.y),2.0)*.5;
         vec2 cell=floor(p),edge=min(fract(p),1.0-fract(p)),pixel=max(fwidth(p),vec2(.0001));
         float grain=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453);
         vec2 seams=smoothstep(vec2(.012)-pixel,vec2(.012)+pixel,edge);
         float mortar=min(seams.x,seams.y),fade=1.0-smoothstep(.25,.8,max(pixel.x,pixel.y));
         float course=mix(.98,mix(.80,.95+grain*.08,mortar),fade);
         float horizontal=smoothstep(.90,.98,abs(normalize(cross(dFdx(vHeritageFloor),dFdy(vHeritageFloor))).y));
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.38,.34)*course,horizontal);
+        float damp=1.0-.12*(1.0-smoothstep(-.30,-.08,vHeritageFloor.y));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.38,.34)*course*damp,max(horizontal,wallMask));
       `);
     };
-    material.customProgramCacheKey=()=>site+'-ashlar-floor-v2-'+(stone?'stone':'paving');replacements.set(old,material);return material;
+    material.customProgramCacheKey=()=>site+'-ashlar-floor-v3-'+(stone?'stone':'paving');replacements.set(old,material);return material;
   });mesh.material=array?materials:materials[0];});
 }

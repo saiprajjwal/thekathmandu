@@ -57,7 +57,7 @@ export function installTrafficSafety(Type,Vector3,Box3){
       if(!clearAt())proposed.addScaledVector(this.side,-offset);previous.copy(v.hasSafe?v.lastSafe:proposed);
       const target=Math.atan2(-direction.z,direction.x);if(v.yaw===undefined)v.yaw=target;
       const turn=Math.atan2(Math.sin(target-v.yaw),Math.cos(target-v.yaw)),yaw=v.yaw+Math.max(-dt*2.5,Math.min(dt*2.5,turn));
-      let clear=clearAt()&&sweptClear(mask,previous,proposed,size)&&footprintClear(mask,proposed.x,proposed.z,Math.cos(yaw),-Math.sin(yaw),size,proposed.y);
+      let clear=clearAt()&&sweptClear(mask,previous,proposed,size,.5+Math.abs(speed*dt))&&footprintClear(mask,proposed.x,proposed.z,Math.cos(yaw),-Math.sin(yaw),size,proposed.y);
       if(clear){const gx=Math.floor(proposed.x/cell),gz=Math.floor(proposed.z/cell),body={x:proposed.x,z:proposed.z,yaw,size};
         for(let x=gx-2;x<=gx+2&&clear;x++)for(let z=gz-2;z<=gz+2&&clear;z++)for(const other of occupancy.get(x+','+z)||[]){if(other!==v&&Math.abs(other.lastSafe.y-proposed.y)<.15&&boxesOverlap(body,{x:other.lastSafe.x,z:other.lastSafe.z,yaw:other.yaw||0,size:other.size})){clear=false;break;}}
       }

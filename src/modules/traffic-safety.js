@@ -30,8 +30,10 @@ export function footprintClear(masks,x,z,dx,dz,size,y){
   }
   return true;
 }
-export function sweptClear(masks,from,to,size){
-  const dx=to.x-from.x,dz=to.z-from.z,d=Math.hypot(dx,dz),steps=Math.max(1,Math.ceil(d/.035));
+export function sweptClear(masks,from,to,size,maxDistance=Infinity){
+  const dx=to.x-from.x,dz=to.z-from.z,d=Math.hypot(dx,dz);
+  if(!Number.isFinite(d)||d>maxDistance)return false;
+  const steps=Math.max(1,Math.ceil(d/.035));
   for(let i=0;i<=steps;i++)if(!footprintClear(masks,from.x+dx*i/steps,from.z+dz*i/steps,dx||1,dz,size,to.y))return false;
   return true;
 }

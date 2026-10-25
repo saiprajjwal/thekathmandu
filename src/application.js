@@ -1,3 +1,4 @@
+import {refineGuardians,refineVajra,refineShrineCaps} from '../guardian-detail.js';
 import {cameraKey,allowsSceneShortcut} from '../navigation-input.js';
 const STATIC_ASSETS=Object.freeze(await fetch("/asset-map.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}));
 import {adaptiveProfile} from "../render-budget.js";
@@ -4284,6 +4285,7 @@ class Zl {
         try{const detail=await Hs("assets/valley/nandi-detail.glb");if(!refineNandi(a.scene,detail.scene))disposeAsset(detail.scene);}
         catch(error){console.warn("Nandi detail unavailable; retaining the existing sculpture",error);}
       }
+      refineGuardians(a.scene,e.id);refineVajra(a.scene,e.id);refineShrineCaps(a.scene,e.id);
       refineSiteMaterials(a.scene,e.id);finishHeritagePaving(a.scene,e.id);
       if(this.prepare)await this.prepare(a.scene);
       if(e.root!==s){disposeAsset(a.scene);return;}
@@ -10133,7 +10135,13 @@ class BackgroundTrafficSystem extends TrafficSystem {
         f = u;
         break;
       }
+      const legal=n.filter(lane=>lane.w>=(r.size?.minRoad||1));
+      if(!legal.length){r.disabled=true;this.hide(r);continue;}
+      if(f.w<(r.size?.minRoad||1))f=legal[Math.random()*legal.length|0];
       r.lane = f, r.s = Math.random() * f.len, r.dir = Math.random() < .5 ? 1 : -1;
+      // This is an off-screen relocation, not continuous movement from the old district.
+      r.hasSafe=false;r.blockedFor=0;r.ended=false;r.disabled=false;r.yaw=undefined;
+      for(const [key,reservation]of this.reservations||[])if(reservation.vehicle===r)this.reservations.delete(key);
     }
   }
 }

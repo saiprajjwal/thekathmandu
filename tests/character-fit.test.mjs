@@ -8,5 +8,5 @@ test('repaired character carries its skin and both named animation tracks',()=>{
  assert.deepEqual(j.animations.map(a=>a.name).sort(),['f_young_fixed_idle','f_young_fixed_walk']);
  assert.ok(j.nodes.some(n=>n.name==='f_young_fixed'));
  const fit=JSON.parse(fs.readFileSync('docs/realism/character-fit-report.json'));
- assert.equal(fit.accepted,true);assert.equal(fit.maxRemainingDepthMetres,0);assert.equal(fit.sampleFrames.length,9);
+ assert.equal(fit.accepted,true);assert.deepEqual(fit.obstacles,["body","cargo_pants"]);assert.ok(fit.hemVerticesEased>0);assert.equal(fit.maxRemainingDepthMetres,0);assert.equal(fit.sampleFrames.length,17);
 });

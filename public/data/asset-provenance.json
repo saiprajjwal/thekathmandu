@@ -41,6 +41,12 @@
       "reference": "https://ntb.gov.np/main-temple-complex",
       "evidence": "pipeline/nandi-shape.mjs, pipeline/nandi-detail.py, source_assets/nandi-detail.blend; reference prose only, no third-party image textures",
       "status": "New project-authored asset; inherited dimensions and placement remain unsurveyed"
+    },
+    {
+      "assetFamily": "Guardian sculptures, rounded shrine caps and closed-prong vajra refinements",
+      "source": "Project-authored procedural geometry; positions inherited from existing master",
+      "evidence": "src/modules/guardian-detail.js, generated guardian-placements.js and pipeline inventory scripts",
+      "status": "Artistic inferred refinement; no external model or reference image redistributed; not survey-certified"
     }
   ]
 }
