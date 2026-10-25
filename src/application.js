@@ -13677,9 +13677,26 @@ async function od() {
   const as = new In();
   let Qe = 0,
     pa;
+  // Opt-in CPU timings; normal visits do not collect per-system profiles.
+  const frameProfile = new URLSearchParams(location.search).has("diagnostics") ? {
+    samples:0,totals:{},max:{},last:0,
+    start(){this.last=performance.now();},
+    mark(name){
+      const now=performance.now(),ms=now-this.last;this.last=now;
+      this.totals[name]=(this.totals[name]||0)+ms;
+      this.max[name]=Math.max(this.max[name]||0,ms);
+    },
+    summary(){
+      return Object.fromEntries(Object.entries(this.totals).map(([name,ms])=>[
+        name,{mean:Math.round(ms/Math.max(1,this.samples)*100)/100,max:Math.round(this.max[name]*100)/100}
+      ]));
+    }
+  } : null;
+  Te.frameProfile=frameProfile;
   const Ps = Ts.rect,
     ma = rawDelta => {
       const T=Math.min(rawDelta,.05)*(getPreferences().calmScene?.5:1);
+      frameProfile?.start();
       Te.collision?.refresh();
       t.info.reset(), Qe += T, $.uTime.value = Qe, Be.active || f.sample(rawDelta);
       const be = z.get("time");
@@ -13701,6 +13718,7 @@ async function od() {
       const me = w.controls.target,
         Ft = w.altitude(),
         Vt = u.update(T, me);
+      frameProfile?.mark("environmentCamera");
       x.update(T, me, Ft);
       const Qs = x.zoneAt(me);
       Qs !== pa && (pa = Qs, z.emit("zone:current", Qs && Qs.url ? Qs : {
@@ -13711,6 +13729,7 @@ async function od() {
       } catch (Xa) {
         Mt.warned?.[dt] || ((Mt.warned || (Mt.warned = {}))[dt] = 1, console.error(dt, Xa));
       }
+      frameProfile?.mark("streamingFestivals");
       const Ys = k.level,
         Va = ue.lerp(1, .4, Vt.night) * (1 - .25 * Ys);
       K.focus=me, K.setDensity(Va), Q.setDensity(ue.lerp(1, .35, Vt.night) * (1 - .55 * Ys)), K.update(T), Ce.setDensity(Va);
@@ -13719,7 +13738,10 @@ async function od() {
       } catch (dt) {
         Mt.warnedRL || (Mt.warnedRL = 1, console.error("roads", dt));
       }
-      Q.setFocus(me), Q.update(T, Qe, a), m.update(a, w.controls.target), v.update(w.controls.target, a), _.update(T, me), ze.update(T, Qe, (1 - Vt.night) * (1 - Ys)), Ve.update(T), Oe.update(T, Vt.day * (1 - .6 * Ys), .32 + .6 * Ys, Vt.sunDir, Vt.dusk, a), F.update(T, Qe, a.position), D.update();
+      frameProfile?.mark("traffic");
+      Q.setFocus(me);Q.update(T,Qe,a);frameProfile?.mark("pedestrians");
+      m.update(a,w.controls.target);v.update(w.controls.target,a);_.update(T,me);ze.update(T,Qe,(1-Vt.night)*(1-Ys));Ve.update(T);Oe.update(T,Vt.day*(1-.6*Ys),.32+.6*Ys,Vt.sunDir,Vt.dusk,a);F.update(T,Qe,a.position);D.update();
+      frameProfile?.mark("cityWildlifeLabels");
       const zo = Math.hypot(Math.max(Ps.minX - me.x, 0, me.x - Ps.maxX), Math.max(Ps.minZ - me.z, 0, me.z - Ps.maxZ));
       let Ka = 0;
       for (const dt of F.points) Ka = Math.max(Ka, 1 - Math.min(1, dt.position.distanceTo(me) / 12));
@@ -13729,7 +13751,9 @@ async function od() {
         templeProx: Ka,
         night: Vt.night,
         traffic: Va
-      }), Wt.enabled || Xe.enabled || Be.active ? Ge.render() : t.render(s, a), z.emit("frame");
+      });frameProfile?.mark("audio");
+      Wt.enabled || Xe.enabled || Be.active ? Ge.render() : t.render(s,a);
+      frameProfile?.mark("render");if(frameProfile)frameProfile.samples++;z.emit("frame");
     },
     Mt = () => {
       const T = as.getDelta();

@@ -1,0 +1,10 @@
+{
+  "buildings": 447679,
+  "queries": 12000,
+  "beforeMs": 271.95,
+  "afterMs": 7.4,
+  "speedup": 36.74,
+  "differences": 0,
+  "indexedChunks": 16,
+  "cells": 9291
+}

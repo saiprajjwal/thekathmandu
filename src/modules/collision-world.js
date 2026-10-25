@@ -17,19 +17,48 @@ export function diskTouchesBox(cx,cz,r,minX,minZ,maxX,maxZ){
   return dx*dx+dz*dz<=r*r;
 }
 export class CollisionWorld {
-  constructor(city,streamer,walkMasks,terrain){this.city=city;this.streamer=streamer;this.walkMasks=walkMasks;this.terrain=terrain;this.chunkGrid=null;this.loadedRects=[];this.lastRefresh=0;this.cache=new Map();this.detailedGrid=new Map();this.surfaceGrid=new Map();this.revision=0;}
+  constructor(city,streamer,walkMasks,terrain){this.city=city;this.streamer=streamer;this.walkMasks=walkMasks;this.terrain=terrain;this.chunkGrid=null;this.loadedRects=[];this.lastRefresh=0;this.cache=new Map();this.detailedGrid=new Map();this.surfaceGrid=new Map();this.revision=0;this.buildingGrid=new Map();this.indexedChunks=new Set();this.indexedNeighborhoods=new Set();this.indexedData=null;this.emptyCandidates=[];}
   loadSurfaces(triangles){for(const t of triangles){const xs=[t[0],t[3],t[6]],zs=[t[1],t[4],t[7]];for(let x=Math.floor(Math.min(...xs)/4);x<=Math.floor(Math.max(...xs)/4);x++)for(let z=Math.floor(Math.min(...zs)/4);z<=Math.floor(Math.max(...zs)/4);z++){const key=x+','+z;if(!this.surfaceGrid.has(key))this.surfaceGrid.set(key,[]);this.surfaceGrid.get(key).push(t);}}}
   surfaceHeight(x,z,ceiling=Infinity){let height=this.terrain.heightAt(x,z);for(const triangle of this.surfaceGrid.get(Math.floor(x/4)+','+Math.floor(z/4))||[]){const y=triangleHeight(x,z,triangle);if(y!==null&&y<=ceiling&&y>height)height=y;}return height;}
   loadDetailed(records){this.revision++;for(const item of records){const b=item.bounds;for(let x=Math.floor(b[0]/4);x<=Math.floor(b[3]/4);x++)for(let z=Math.floor(b[1]/4);z<=Math.floor(b[4]/4);z++){const key=x+','+z;if(!this.detailedGrid.has(key))this.detailedGrid.set(key,[]);this.detailedGrid.get(key).push(item);}}this.cache.clear();}
   refresh(){
     if(!this.city.H||!this.city.meta)return;
-    const now=performance.now();if(this.chunkGrid&&now-this.lastRefresh<750)return;this.lastRefresh=now;
+    const now=performance.now();if(this.chunkGrid&&this.indexedData===this.city.H&&now-this.lastRefresh<750)return;this.lastRefresh=now;
+    if(this.indexedData!==this.city.H){this.chunkGrid=null;this.buildingGrid.clear();this.indexedChunks.clear();this.indexedNeighborhoods.clear();this.indexedData=this.city.H;this.cache.clear();}
     if(!this.chunkGrid){this.revision++;this.chunkGrid=new Map();for(const c of this.city.meta.chunks){const key=Math.floor(c.cx/50)+','+Math.floor(c.cz/50);if(!this.chunkGrid.has(key))this.chunkGrid.set(key,[]);this.chunkGrid.get(key).push(c);}}
     this.loadedRects=this.streamer.loadedRects();
     this.cache.clear();
   }
+  // Lazily subdivide the existing broad phase. Every rotated footprint is
+  // inserted into all cells it touches, so edges and clearance margins survive.
+  buildingCandidates(x,z){
+    if(!this.chunkGrid)return this.emptyCandidates;
+    const data=this.city.H,cx=Math.floor(x/50),cz=Math.floor(z/50);
+    const neighborhood=cx+','+cz;
+    if(!this.indexedNeighborhoods.has(neighborhood)){
+      this.indexedNeighborhoods.add(neighborhood);
+      for(let gx=cx-1;gx<=cx+1;gx++)for(let gz=cz-1;gz<=cz+1;gz++)for(const chunk of this.chunkGrid.get(gx+','+gz)||[]){
+        if(this.indexedChunks.has(chunk))continue;
+        this.indexedChunks.add(chunk);
+        for(let i=chunk.offset;i<chunk.offset+chunk.count;i++){
+          const k=i*8,w=data[k+2],d=data[k+3];if(w<=0||d<=0)continue;
+          const c=Math.abs(Math.cos(data[k+4])),s=Math.abs(Math.sin(data[k+4]));
+          const ex=c*(w/2+.16)+s*(d/2+.16),ez=s*(w/2+.16)+c*(d/2+.16);
+          for(let bx=Math.floor((data[k]-ex)/2);bx<=Math.floor((data[k]+ex)/2);bx++)for(let bz=Math.floor((data[k+1]-ez)/2);bz<=Math.floor((data[k+1]+ez)/2);bz++){
+            const key=bx+','+bz;let cell=this.buildingGrid.get(key);if(!cell)this.buildingGrid.set(key,cell=[]);cell.push(i);
+          }
+        }
+      }
+    }
+    return this.buildingGrid.get(Math.floor(x/2)+','+Math.floor(z/2))||this.emptyCandidates;
+  }
   blocked(x,z,y){
-    const key=Math.round(x*40)+','+Math.round(z*40)+','+Math.round(y*10);
+    const qx=Math.round(x*40),qz=Math.round(z*40),qy=Math.round(y*10);
+    // Exact 53-bit packing of the existing quantized key avoids strings in the
+    // hottest footprint-sampling path. Unbounded coordinates retain the fallback.
+    const key=qx>=-1048576&&qx<1048576&&qz>=-1048576&&qz<1048576&&qy>=-1024&&qy<1024
+      ?(qx+1048576)*4294967296+(qz+1048576)*2048+qy+1024
+      :qx+','+qz+','+qy;
     if(this.cache.has(key))return this.cache.get(key);
     const result=this.query(x,z,y);if(this.cache.size>50000)this.cache.clear();this.cache.set(key,result);return result;
   }
@@ -39,13 +68,11 @@ export class CollisionWorld {
     for(const item of this.detailedGrid.get(Math.floor(x/4)+','+Math.floor(z/4))||[]){const b=item.bounds;if(x>b[0]-.02&&x<b[3]+.02&&z>b[1]-.02&&z<b[4]+.02&&y>b[2]-.02&&y<b[5]+.04)return true;}
     if(detailed&&y<ground+.7&&this.walkMasks.blocked(x,z))return true;
     if(!this.chunkGrid)return false;
-    const data=this.city.H,cx=Math.floor(x/50),cz=Math.floor(z/50);
-    for(let gx=cx-1;gx<=cx+1;gx++)for(let gz=cz-1;gz<=cz+1;gz++)for(const chunk of this.chunkGrid.get(gx+','+gz)||[]){
-      for(let i=chunk.offset;i<chunk.offset+chunk.count;i++){
-        const k=i*8,w=data[k+2],d=data[k+3];if(w<=0||d<=0||Math.abs(data[k]-x)>w+d+1||Math.abs(data[k+1]-z)>w+d+1)continue;
-        const dx=x-data[k],dz=z-data[k+1],cos=Math.cos(data[k+4]),sin=Math.sin(data[k+4]);
-        if(Math.abs(cos*dx-sin*dz)<w*.5+.025&&Math.abs(sin*dx+cos*dz)<d*.5+.025&&y>data[k+6]-.02&&y<data[k+6]+data[k+5]+.025)return true;
-      }
+    const data=this.city.H;
+    for(const i of this.buildingCandidates(x,z)){
+      const k=i*8,w=data[k+2],d=data[k+3];if(w<=0||d<=0)continue;
+      const dx=x-data[k],dz=z-data[k+1],cos=Math.cos(data[k+4]),sin=Math.sin(data[k+4]);
+      if(Math.abs(cos*dx-sin*dz)<w*.5+.025&&Math.abs(sin*dx+cos*dz)<d*.5+.025&&y>data[k+6]-.02&&y<data[k+6]+data[k+5]+.025)return true;
     }
     return false;
   }
@@ -53,8 +80,8 @@ export class CollisionWorld {
     let height=Math.max(minimum,this.terrain.heightAt(x,z)+.25);
     for(const item of this.detailedGrid.get(Math.floor(x/4)+','+Math.floor(z/4))||[]){const b=item.bounds;if(x>b[0]-.15&&x<b[3]+.15&&z>b[1]-.15&&z<b[4]+.15)height=Math.max(height,b[5]+.25);}
     if(this.chunkGrid){
-      const data=this.city.H,cx=Math.floor(x/50),cz=Math.floor(z/50);
-      for(let gx=cx-1;gx<=cx+1;gx++)for(let gz=cz-1;gz<=cz+1;gz++)for(const chunk of this.chunkGrid.get(gx+','+gz)||[])for(let i=chunk.offset;i<chunk.offset+chunk.count;i++){
+      const data=this.city.H;
+      for(const i of this.buildingCandidates(x,z)){
         const k=i*8,dx=x-data[k],dz=z-data[k+1],c=Math.cos(data[k+4]),s=Math.sin(data[k+4]);if(data[k+2]>0&&data[k+3]>0&&Math.abs(c*dx-s*dz)<data[k+2]/2+.15&&Math.abs(s*dx+c*dz)<data[k+3]/2+.15)height=Math.max(height,data[k+6]+data[k+5]+.25);
       }
     }return height;
