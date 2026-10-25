@@ -1,0 +1,33 @@
+import {af as Material} from './assets/three-BRjHDDbF.js';
+// A physical stone course size (60 x 40 cm) replaces the stretched legacy UVs.
+// Explicit paving materials only: temple roof tiles and carved statues are retained.
+export function finishHeritagePaving(root,site){
+  if(!['pashupatinath','swayambhu'].includes(site))return;
+  const replacements=new Map();
+  root.traverse(mesh=>{if(!mesh.isMesh)return;const array=Array.isArray(mesh.material);const materials=[].concat(mesh.material).map(old=>{
+    if(!/^PBR_(?:Paving|Stone)(?:\.\d+)?$|^W_Knit_DurbarPave(?:\.\d+)?$/.test(old.name||''))return old;
+    if(replacements.has(old))return replacements.get(old);
+    const stone=/^PBR_Stone/.test(old.name);
+    const material=stone?old.clone():new Material({name:site+'_AshlarPaving',color:'#aaa397',roughness:.96,metalness:0});
+    material.onBeforeCompile=shader=>{
+      shader.vertexShader='varying vec3 vHeritageFloor;\n'+shader.vertexShader;
+      shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>','vHeritageFloor=(modelMatrix*vec4(transformed,1.0)).xyz;\n#include <project_vertex>');
+      shader.fragmentShader='varying vec3 vHeritageFloor;\n'+shader.fragmentShader;
+      shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+        float groundNormalMask=smoothstep(.90,.98,abs(normalize(cross(dFdx(vHeritageFloor),dFdy(vHeritageFloor))).y));
+        normal=normalize(mix(normal,normalize(mat3(viewMatrix)*vec3(0.0,1.0,0.0)),groundNormalMask));
+      `);
+      shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+        vec2 p=vHeritageFloor.xz/vec2(.050,.0333333);p.x+=mod(floor(p.y),2.0)*.5;
+        vec2 cell=floor(p),edge=min(fract(p),1.0-fract(p)),pixel=max(fwidth(p),vec2(.0001));
+        float grain=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453);
+        vec2 seams=smoothstep(vec2(.012)-pixel,vec2(.012)+pixel,edge);
+        float mortar=min(seams.x,seams.y),fade=1.0-smoothstep(.25,.8,max(pixel.x,pixel.y));
+        float course=mix(.98,mix(.80,.95+grain*.08,mortar),fade);
+        float horizontal=smoothstep(.90,.98,abs(normalize(cross(dFdx(vHeritageFloor),dFdy(vHeritageFloor))).y));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.38,.34)*course,horizontal);
+      `);
+    };
+    material.customProgramCacheKey=()=>site+'-ashlar-floor-v2-'+(stone?'stone':'paving');replacements.set(old,material);return material;
+  });mesh.material=array?materials:materials[0];});
+}

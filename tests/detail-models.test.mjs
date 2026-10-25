@@ -21,5 +21,5 @@ test('macaque model includes separate eye parts and smooth finite surfaces for c
  const {createMacaqueModel}=await model('macaque-model.js'),m=createMacaqueModel(5),p=m.geometry.attributes.position,n=m.geometry.attributes.normal,parts=m.geometry.attributes.aMacaquePart;
  assert.ok(p.count>10000);assert.equal(p.count,n.count);let eyes=0;
  for(let i=0;i<p.count;i++){assert.ok([p.getX(i),p.getY(i),p.getZ(i),n.getX(i),n.getY(i),n.getZ(i)].every(Number.isFinite));if(parts.getX(i)===7)eyes++;}
- assert.ok(eyes>0);assert.equal(m.geometry.attributes.aMacaquePhase.count,5);assert.equal(m.material.customProgramCacheKey(),'rhesus-macaque-v2');
+ assert.ok(eyes>0);assert.equal(m.geometry.attributes.aMacaquePhase.count,5);assert.equal(m.material.customProgramCacheKey(),'rhesus-macaque-v3');
 });

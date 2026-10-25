@@ -17,9 +17,42 @@ export function diskTouchesBox(cx,cz,r,minX,minZ,maxX,maxZ){
   return dx*dx+dz*dz<=r*r;
 }
 export class CollisionWorld {
-  constructor(city,streamer,walkMasks,terrain){this.city=city;this.streamer=streamer;this.walkMasks=walkMasks;this.terrain=terrain;this.chunkGrid=null;this.loadedRects=[];this.lastRefresh=0;this.cache=new Map();this.detailedGrid=new Map();this.surfaceGrid=new Map();this.revision=0;this.buildingGrid=new Map();this.indexedChunks=new Set();this.indexedNeighborhoods=new Set();this.indexedData=null;this.emptyCandidates=[];}
+  constructor(city,streamer,walkMasks,terrain){this.city=city;this.streamer=streamer;this.walkMasks=walkMasks;this.terrain=terrain;this.chunkGrid=null;this.loadedRects=[];this.lastRefresh=0;this.cache=new Map();this.detailedGrid=new Map();this.surfaceGrid=new Map();this.revision=0;this.buildingGrid=new Map();this.indexedChunks=new Set();this.indexedNeighborhoods=new Set();this.indexedData=null;this.emptyCandidates=[];this.walkGrid=new Map();}
+  loadWalkSurfaces(records){
+    this.walkGrid.clear();
+    for(const record of records)for(const triangle of record.triangles){
+      const xs=[triangle[0],triangle[3],triangle[6]],zs=[triangle[1],triangle[4],triangle[7]],item={triangle,source:record.source};
+      for(let x=Math.floor(Math.min(...xs)/2);x<=Math.floor(Math.max(...xs)/2);x++)for(let z=Math.floor(Math.min(...zs)/2);z<=Math.floor(Math.max(...zs)/2);z++){
+        const key=x+','+z;if(!this.walkGrid.has(key))this.walkGrid.set(key,[]);this.walkGrid.get(key).push(item);
+      }
+    }
+  }
+  walkSurfaceAt(x,z,ceiling=Infinity){
+    let best=null;
+    for(const item of this.walkGrid.get(Math.floor(x/2)+','+Math.floor(z/2))||[]){const y=triangleHeight(x,z,item.triangle);if(y!==null&&y<=ceiling&&(!best||y>best.height))best={height:y,source:item.source};}
+    return best;
+  }
+  findWalkStart(source,preferred){
+    const seen=new Set();let best=null,distance=Infinity;
+    for(const cell of this.walkGrid.values())for(const item of cell){
+      if(seen.has(item)||item.source!==source)continue;seen.add(item);const t=item.triangle;
+      const x=(t[0]+t[3]+t[6])/3,z=(t[1]+t[4]+t[7])/3,y=(t[2]+t[5]+t[8])/3;
+      const d=(x-preferred[0])**2+(z-preferred[1])**2;if(d>=distance)continue;
+      if([[0,0],[.025,0],[-.025,0],[0,.025],[0,-.025]].some(([dx,dz])=>this.walkBlocked(x+dx,z+dz,y+.15,y)))continue;
+      best={x,z,y};distance=d;
+    }return best;
+  }
+  walkHeight(x,z,ceiling=Infinity){const support=this.walkSurfaceAt(x,z,ceiling);return support? support.height:this.surfaceHeight(x,z,ceiling);}
+  walkBlocked(x,z,y,feet){return this.query(x,z,y,this.walkSurfaceAt(x,z,feet+.045));}
+  walkClearSegment(from,to,margin=.025,eyeHeight=.15){
+    const steps=Math.max(1,Math.ceil(Math.hypot(to.x-from.x,to.y-from.y,to.z-from.z)/.02));
+    for(let i=0;i<=steps;i++){
+      const t=i/steps,x=from.x+(to.x-from.x)*t,y=from.y+(to.y-from.y)*t,z=from.z+(to.z-from.z)*t;
+      for(const [dx,dz]of [[0,0],[margin,0],[-margin,0],[0,margin],[0,-margin]])if(this.walkBlocked(x+dx,z+dz,y,y-eyeHeight))return false;
+    }return true;
+  }
   loadSurfaces(triangles){for(const t of triangles){const xs=[t[0],t[3],t[6]],zs=[t[1],t[4],t[7]];for(let x=Math.floor(Math.min(...xs)/4);x<=Math.floor(Math.max(...xs)/4);x++)for(let z=Math.floor(Math.min(...zs)/4);z<=Math.floor(Math.max(...zs)/4);z++){const key=x+','+z;if(!this.surfaceGrid.has(key))this.surfaceGrid.set(key,[]);this.surfaceGrid.get(key).push(t);}}}
-  surfaceHeight(x,z,ceiling=Infinity){let height=this.terrain.heightAt(x,z);for(const triangle of this.surfaceGrid.get(Math.floor(x/4)+','+Math.floor(z/4))||[]){const y=triangleHeight(x,z,triangle);if(y!==null&&y<=ceiling&&y>height)height=y;}return height;}
+  surfaceHeight(x,z,ceiling=Infinity){let height=this.terrain.heightAt(x,z);for(const triangle of this.surfaceGrid.get(Math.floor(x/4)+','+Math.floor(z/4))||[]){const y=triangleHeight(x,z,triangle);if(y!==null&&y<=ceiling&&y>height)height=y;}const support=this.walkSurfaceAt(x,z,ceiling);return support?Math.max(height,support.height):height;}
   loadDetailed(records){this.revision++;for(const item of records){const b=item.bounds;for(let x=Math.floor(b[0]/4);x<=Math.floor(b[3]/4);x++)for(let z=Math.floor(b[1]/4);z<=Math.floor(b[4]/4);z++){const key=x+','+z;if(!this.detailedGrid.has(key))this.detailedGrid.set(key,[]);this.detailedGrid.get(key).push(item);}}this.cache.clear();}
   refresh(){
     if(!this.city.H||!this.city.meta)return;
@@ -62,11 +95,11 @@ export class CollisionWorld {
     if(this.cache.has(key))return this.cache.get(key);
     const result=this.query(x,z,y);if(this.cache.size>50000)this.cache.clear();this.cache.set(key,result);return result;
   }
-  query(x,z,y){
+  query(x,z,y,walkSurface=null){
     const ground=this.terrain.heightAt(x,z);
     const detailed=this.loadedRects.some(r=>x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ);
-    for(const item of this.detailedGrid.get(Math.floor(x/4)+','+Math.floor(z/4))||[]){const b=item.bounds;if(x>b[0]-.02&&x<b[3]+.02&&z>b[1]-.02&&z<b[4]+.02&&y>b[2]-.02&&y<b[5]+.04)return true;}
-    if(detailed&&y<ground+.7&&this.walkMasks.blocked(x,z))return true;
+    for(const item of this.detailedGrid.get(Math.floor(x/4)+','+Math.floor(z/4))||[]){const b=item.bounds;if(x>b[0]-.02&&x<b[3]+.02&&z>b[1]-.02&&z<b[4]+.02&&y>b[2]-.02&&y<b[5]+.04&&!(walkSurface?.source===item.id&&y>walkSurface.height+.025))return true;}
+    if(!walkSurface&&detailed&&y<ground+.7&&this.walkMasks.blocked(x,z))return true;
     if(!this.chunkGrid)return false;
     const data=this.city.H;
     for(const i of this.buildingCandidates(x,z)){

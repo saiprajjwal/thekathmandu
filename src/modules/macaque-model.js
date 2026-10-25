@@ -31,11 +31,15 @@ export function createMacaqueModel(count){
     ellipsoid([.006,.010,.005],[-.026,.014,sign*.013],light,hind);
     ellipsoid([.009,.004,.005],[-.020,.004,sign*.014],dark,hind);
   }
-  // Short, tapering rhesus tail, with overlapping rounded sections.
-  for(let i=0;i<9;i++){
-    const u=i/8,r=.0038*(1-u*.76);
-    ellipsoid([r*1.45,r,r],[-.027-u*.033,.036+.014*Math.sin(u*Math.PI*.85),.003*Math.sin(u*Math.PI)],fur,5,8);
+  // A continuous short rhesus tail replaces disconnected shrinking spheres.
+  const rings=18,sides=10,tail=[];
+  for(let j=0;j<=rings;j++){
+    const u=j/rings,center=[-.027-u*.033,.036+.014*Math.sin(u*Math.PI*.85),.003*Math.sin(u*Math.PI)],r=.0038*(1-u*.84);
+    const tangent=[-.033,.014*Math.PI*.85*Math.cos(u*Math.PI*.85),.003*Math.PI*Math.cos(u*Math.PI)],length=Math.hypot(...tangent);tangent.forEach((v,i)=>tangent[i]/=length);
+    const a=[-tangent[1],tangent[0],0],al=Math.hypot(...a);a.forEach((v,i)=>a[i]/=al);const b=[-tangent[2]*a[1],tangent[2]*a[0],tangent[0]*a[1]-tangent[1]*a[0]];
+    tail.push(Array.from({length:sides},(_,k)=>{const angle=k/sides*Math.PI*2,n=a.map((v,i)=>v*Math.cos(angle)+b[i]*Math.sin(angle));return{p:center.map((v,i)=>v+n[i]*r),n};}));
   }
+  for(let j=0;j<rings;j++)for(let k=0;k<sides;k++)for(const ids of [[[j,k],[j+1,(k+1)%sides],[j+1,k]],[[j,k],[j,(k+1)%sides],[j+1,(k+1)%sides]]])for(const [a,b]of ids){positions.push(...tail[a][b].p);normals.push(...tail[a][b].n);colors.push(...fur);parts.push(5);}
   const geometry=new BufferGeometry();
   geometry.setAttribute('position',new Float32BufferAttribute(positions,3));
   geometry.setAttribute('normal',new Float32BufferAttribute(normals,3));
@@ -51,13 +55,14 @@ export function createMacaqueModel(count){
       float macaqueLook(){return sin(uMacaqueTime*.55+aMacaquePhase)*.18*(1.0-aMacaqueWalk);}
       vec3 macaqueHead(vec3 p,float a){return vec3(cos(a)*p.x+sin(a)*p.z,p.y,-sin(a)*p.x+cos(a)*p.z);}
       float macaqueAngle(){float side=(aMacaquePart==1.0||aMacaquePart==4.0)?0.0:3.14159265;return sin(uMacaqueTime*9.0+aMacaquePhase+side)*0.38*aMacaqueWalk;}
+      float macaqueFlex(){return max(0.0,sin(uMacaqueTime*9.0+aMacaquePhase+((aMacaquePart==1.0||aMacaquePart==4.0)?0.0:3.14159265)))*.40*aMacaqueWalk;}
       vec3 macaqueRotate(vec3 p,float a){return vec3(cos(a)*p.x-sin(a)*p.y,sin(a)*p.x+cos(a)*p.y,p.z);}
       `+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
-      if(aMacaquePart>0.5&&aMacaquePart<4.5)objectNormal=macaqueRotate(objectNormal,macaqueAngle());
+      if(aMacaquePart>0.5&&aMacaquePart<4.5)objectNormal=macaqueRotate(objectNormal,macaqueAngle()+macaqueFlex()*(1.0-smoothstep(.014,.022,position.y)));
       if(aMacaquePart>5.5)objectNormal=macaqueHead(objectNormal,macaqueLook());`);
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-      if(aMacaquePart>0.5&&aMacaquePart<4.5){vec3 pivot=vec3(aMacaquePart<2.5?0.015:-0.022,0.034,0.0);transformed=macaqueRotate(transformed-pivot,macaqueAngle())+pivot;}
+      if(aMacaquePart>0.5&&aMacaquePart<4.5){vec3 pivot=vec3(aMacaquePart<2.5?0.015:-0.022,0.034,0.0);vec3 joint=vec3(aMacaquePart<2.5?.020:-.026,.020,position.z);float lower=1.0-smoothstep(.014,.022,position.y);transformed=mix(transformed,macaqueRotate(transformed-joint,macaqueFlex())+joint,lower);transformed=macaqueRotate(transformed-pivot,macaqueAngle())+pivot;}
       if(aMacaquePart>4.5&&aMacaquePart<5.5)transformed.z+=sin(uMacaqueTime*1.4+aMacaquePhase)*0.003*(1.0-smoothstep(-0.060,-0.027,position.x));
       if(aMacaquePart>6.5){float blink=pow(max(0.0,sin(uMacaqueTime*.85+aMacaquePhase)),48.0);transformed.y=.061+(transformed.y-.061)*(1.0-.85*blink);}
       if(aMacaquePart>5.5){vec3 pivot=vec3(.018,.046,0.0);transformed=macaqueHead(transformed-pivot,macaqueLook())+pivot;}
@@ -71,6 +76,6 @@ export function createMacaqueModel(count){
       diffuseColor.rgb *= 0.98+furGrain*.025;
     `);
   };
-  material.customProgramCacheKey=()=> 'rhesus-macaque-v2';
+  material.customProgramCacheKey=()=> 'rhesus-macaque-v3';
   return{geometry,material,time,walk};
 }

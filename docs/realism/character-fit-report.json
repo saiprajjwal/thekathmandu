@@ -1,0 +1,39 @@
+{
+  "restVerticesMoved": 166,
+  "vertices": 1151,
+  "sampleFrames": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    28,
+    32
+  ],
+  "initialPenetratingVertices": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "finalPenetratingVertices": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "maxRemainingDepthMetres": 0.0,
+  "accepted": true
+}

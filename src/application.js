@@ -12,6 +12,9 @@ import { refineMajuPinnacle } from "../basantapur-geometry.js";
 import { cleanHeritageGround } from "../basantapur-cleanup.js";
 import { refinePashupati } from "../pashupati-heritage.js";
 import { PedestrianSpacing } from "../pedestrian-spacing.js";
+import { stepMacaque } from "../macaque-motion.js";
+import { finishHeritagePaving } from "../heritage-paving.js";
+import { calibrateFeet, footCorrection } from "../character-grounding.js";
 import { AssetQueue, prepareAsset, disposeAsset } from "../asset-preparation.js";
 import { refineNandi } from "../nandi-detail.js";
 import { refineSiteMaterials } from "../site-materials.js";
@@ -4248,7 +4251,7 @@ class Zl {
           maxZ: s.max.z + 2
         });
       }
-      refineSiteMaterials(e.root,e.id);
+      refineSiteMaterials(e.root,e.id);finishHeritagePaving(e.root,e.id);
       if(this.prepare)await this.prepare(e.root);
       if(e.reliefData&&this.terrain)this.terrain.addPatch(e.id,e.reliefData);
       this.group.add(e.root), e.state = "loaded", z.emit("zone:loaded", e);
@@ -4280,7 +4283,7 @@ class Zl {
         try{const detail=await Hs("assets/valley/nandi-detail.glb");if(!refineNandi(a.scene,detail.scene))disposeAsset(detail.scene);}
         catch(error){console.warn("Nandi detail unavailable; retaining the existing sculpture",error);}
       }
-      refineSiteMaterials(a.scene,e.id);
+      refineSiteMaterials(a.scene,e.id);finishHeritagePaving(a.scene,e.id);
       if(this.prepare)await this.prepare(a.scene);
       if(e.root!==s){disposeAsset(a.scene);return;}
       s.add(a.scene);z.emit("hero:loaded", {
@@ -5469,7 +5472,7 @@ class Tc {
       }
       t.update();
     }
-    if (this.terrain) {
+    if (this.terrain&&!this.walkMode) {
       const s = this.walkMode&&this.surfaceHeight?this.surfaceHeight(t.target.x,t.target.z):this.terrain.heightAt(t.target.x, t.target.z);
       this.flight || (t.target.y += (s + (this.walkMode?.15:(this.targetElevation??0)) - t.target.y) * Math.min(1, e * 3));
       const a = (this.walkMode&&this.surfaceHeight?this.surfaceHeight(this.camera.position.x,this.camera.position.z):this.terrain.heightAt(this.camera.position.x, this.camera.position.z)) + (this.walkMode?.15:.18);
@@ -5990,6 +5993,9 @@ class CharacterLodSystem {
   async load() {
     const e = await Hs("assets/people/people.glb"),
       t = new Map(e.animations.map(s => [s.name, s]));
+    const fitted = await Hs("assets/people/young-woman-fixed.glb");
+    for (const clip of fitted.animations) t.set(clip.name, clip);
+    e.scene.add(...[...fitted.scene.children]);
     for (const s of [...e.scene.children]) {
       if (!s.getObjectByProperty("type", "SkinnedMesh") && !s.isSkinnedMesh) continue;
       const a = s.name;
@@ -6047,6 +6053,7 @@ class CharacterLodSystem {
       if(/shirt|sweater|casualsuit|worksuit|shift_dress|halter_dress/.test(name))mat.color.set(shade);
       else if(/pants|cargo/.test(name))mat.color.set(["#29384a","#44433c","#383b42","#54504a"][(e.vi||0)%4]);
     }});
+    t.feet||=(calibrateFeet(t.obj,()=>new Vector3()));
     return t.walk?.setEffectiveWeight(1), t.idle?.setEffectiveWeight(0), t.walk && (t.walk.time = Math.random() * t.walk.getClip().duration), t.obj.visible = !0, this.group.add(t.obj), t;
   }
   release(e) {
@@ -6113,7 +6120,9 @@ class CharacterLodSystem {
   }
   pose(e, t, s, a, i, n) {
     const o = e.real;
-    o.obj.position.copy(t), o.obj.rotation.set(0, s, 0), o.obj.scale.setScalar(1 / 12), o.walk && o.idle && (o.walk.setEffectiveWeight(a), o.idle.setEffectiveWeight(1 - a), o.walk.timeScale = Math.max(.6, i / Dc)), o.mixer.update(n);
+    o.obj.position.copy(t), o.obj.rotation.set(0, s, 0), o.obj.scale.setScalar(1 / 12), o.walk && o.idle && (o.walk.setEffectiveWeight(a), o.idle.setEffectiveWeight(1 - a), o.walk.timeScale = ue.clamp(i/Dc,.15,1.8)), o.mixer.update(n);
+    o.obj.updateMatrixWorld(true);
+    o.obj.position.y+=footCorrection(o.feet||[],1/12,this.ground,t.y);
   }
 }
 function Lc(l) {
@@ -6963,7 +6972,7 @@ class PedestrianSystem {
         continue;
       }
       if (o.real) {
-        this.real.pose(o, o.show, o.yaw, o.gait, o.speed, e), this.m.makeScale(0, 0, 0), r.setMatrixAt(o.idx, this.m);
+        this.real.pose(o, o.show, o.yaw, o.gait, e>1e-4?spaced.travelled/e:o.speed, e), this.m.makeScale(0, 0, 0), r.setMatrixAt(o.idx, this.m);
         continue;
       }
       this.q.setFromAxisAngle(this.up, o.yaw), this.m.compose(o.show, this.q, this.one), r.setMatrixAt(o.idx, this.m);
@@ -9608,12 +9617,9 @@ class PashupatiLifeSystem {
         g = new Vector3(1, 1, 1),
         b = new Vector3();
       this.monkeyData.forEach((v, x) => {
-        if (v.wait > 0) v.wait -= e;else {
-          b.subVectors(v.goal, v.pos).setY(0);
-          const w = b.length();
-          w < .03 ? (v.wait = qe(1, 8), v.goal = v.home.clone().add(new Vector3(qe(-.6, .6), 0, qe(-.6, .6)))) : (b.multiplyScalar(1 / w), v.pos.addScaledVector(b, Math.min(w, .25 * e)), v.yaw = Math.atan2(-b.z, b.x), v.hop += e * 14);
-        }
-        v.pos.y = this.h(v.pos.x, v.pos.z), this.monkeyModel.time.value += x === 0 ? e : 0, this.monkeyModel.walk.setX(x, v.wait > 0 || v.pos.distanceTo(v.goal) < .03 ? 0 : 1), g.setScalar(.86 + x % 7 * .035), p.setFromAxisAngle(m, v.yaw), u.compose(v.pos, p, g), this.monkeys.setMatrixAt(x, u);
+        const gait=stepMacaque(v,e,{world:this.collision,ground:(x,z)=>this.h(x,z),speed:.25,
+          chooseGoal:()=>v.home.clone().add(new Vector3(qe(-.6,.6),0,qe(-.6,.6)))});
+        this.monkeyModel.time.value+=x===0?e:0;this.monkeyModel.walk.setX(x,gait);g.setScalar(.86 + x % 7 * .035), p.setFromAxisAngle(m, v.yaw), u.compose(v.pos, p, g), this.monkeys.setMatrixAt(x, u);
       }), this.monkeys.instanceMatrix.needsUpdate = !0, this.monkeyModel.walk.needsUpdate = !0;
     }
   }
@@ -9693,22 +9699,9 @@ class SiteLifeSystem {
       n = new Vector3(1, 1, 1),
       o = new Vector3();
     e.data.forEach((r, c) => {
-      if (r.wait > 0) r.wait -= t;else {
-        o.subVectors(r.goal, r.pos).setY(0);
-        const h = o.length();
-        if (h < .03) {
-          r.wait = st(1.5, 9);
-          for (let d = 0; d < 8; d++) {
-            const f = Math.random() < .2 ? e.spots[Math.random() * e.spots.length | 0] : r.home,
-              u = f.clone().add(new Vector3(st(-.5, .5), 0, st(-.5, .5)));
-            if (!this.M.blocked(u.x, u.z) && this.M.clear(r.pos.x, r.pos.z, u.x, u.z, .08)) {
-              r.goal = u, f !== r.home && Math.random() < .5 && (r.home = f);
-              break;
-            }
-          }
-        } else o.multiplyScalar(1 / h), r.pos.addScaledVector(o, Math.min(h, .3 * t)), r.yaw = Math.atan2(-o.z, o.x), r.hop += t * 14;
-      }
-      r.pos.y = this.h(r.pos.x, r.pos.z), e.model.time.value += c === 0 ? t : 0, e.model.walk.setX(c, r.wait > 0 || r.pos.distanceTo(r.goal) < .03 ? 0 : 1), n.setScalar(.86 + c % 7 * .035), a.setFromAxisAngle(i, r.yaw), s.compose(r.pos, a, n), e.mesh.setMatrixAt(c, s);
+      const gait=stepMacaque(r,t,{world:this.collision,ground:(x,z)=>this.h(x,z),speed:.3,
+        chooseGoal:()=>{const home=Math.random()<.2?e.spots[Math.random()*e.spots.length|0]:r.home;return home.clone().add(new Vector3(st(-.5,.5),0,st(-.5,.5)));}});
+      e.model.time.value+=c===0?t:0;e.model.walk.setX(c,gait);n.setScalar(.86 + c % 7 * .035), a.setFromAxisAngle(i, r.yaw), s.compose(r.pos, a, n), e.mesh.setMatrixAt(c, s);
     }), e.mesh.instanceMatrix.needsUpdate = !0, e.model.walk.needsUpdate = !0;
   }
   pigeons(e, t, s, a) {
@@ -13822,7 +13815,9 @@ async function od() {
   Te.traffic = K, Te.pedestrians = Q, Te.pigeons=ze, Te.weather = k, Te.dashain = P, Te.tihar = je, Te.indra = we, Te.pashupati = ye, Te.holi = L, Te.sindoor = te, Te.shivaratri = Pe, Te.sitesLife = Me, Te.staticPeople = _, window.__ek = Te, Te.THREE_V = Vector3, Te.cityLod = m, Te.himalaya = b, Te.roadLife = Ce;
   const originalMaskBlocked=Q.masks.blocked.bind(Q.masks);Te.collision=new CollisionWorld(m,x,{blocked:originalMaskBlocked},p);Te.collision.refresh();Q.masks.blocked=(px,pz)=>Te.collision.blocked(px,pz,Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+1)+.08);
   ze.collision=Te.collision;Me.collision=Te.collision;ye.collision=Te.collision;
+  Q.real.ground=(px,pz,ceiling)=>Te.collision.walkHeight(px,pz,ceiling);
   Q.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+1);w.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz);K.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+1);
+  fetch("data/heritage-walk-surfaces.json").then(r=>r.json()).then(data=>Te.collision.loadWalkSurfaces(data.surfaces)).catch(error=>console.warn("Heritage walking data unavailable",error.message));
   fetch("data/walk-surfaces.json").then(r=>r.json()).then(data=>Te.collision.loadSurfaces(data.triangles)).catch(error=>console.warn("Walk surface data unavailable",error.message));
   fetch("data/detailed-colliders.json").then(r=>r.json()).then(data=>Te.collision.loadDetailed(data.colliders)).catch(error=>console.warn("Detailed collision data unavailable",error.message));
   K.masks={masks:Q.masks.masks,hasCoverage:(px,pz)=>!!Te.collision.chunkGrid||Q.masks.masks.some(mask=>px>=mask.x0&&px<mask.x1&&pz>=mask.z0&&pz<mask.z1),blocked:(px,pz,py)=>Te.collision.blocked(px,pz,py??p.heightAt(px,pz)+.035)};
