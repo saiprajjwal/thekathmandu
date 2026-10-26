@@ -164,7 +164,7 @@
         748.07
       ],
       "url": "assets/valley/budhanilkantha.glb",
-      "bytes": 129860,
+      "bytes": 18064,
       "relief": "data/relief-budhanilkantha.json"
     },
     {
@@ -184,7 +184,7 @@
         369.16
       ],
       "url": "assets/valley/gokarna.glb",
-      "bytes": 329068
+      "bytes": 75060
     },
     {
       "id": "dakshinkali",
@@ -203,7 +203,7 @@
         -813.77
       ],
       "url": "assets/valley/dakshinkali.glb",
-      "bytes": 2012416,
+      "bytes": 324324,
       "relief": "data/relief-dakshinkali.json"
     },
     {
@@ -223,7 +223,7 @@
         165.85
       ],
       "url": "assets/valley/changunarayan.glb",
-      "bytes": 2262820,
+      "bytes": 787836,
       "relief": "data/relief-changunarayan.json"
     },
     {
@@ -243,7 +243,7 @@
         -180.7
       ],
       "url": "assets/valley/kirtipur.glb",
-      "bytes": 906224,
+      "bytes": 523968,
       "relief": "data/relief-kirtipur.json"
     },
     {
@@ -263,7 +263,7 @@
         -162.23
       ],
       "url": "assets/valley/thimi.glb",
-      "bytes": 371640
+      "bytes": 63552
     }
   ],
   "heroes": [
@@ -300,7 +300,7 @@
       "zone": "pashupatinath",
       "name": "Pashupatinath temples, ghats and shrines (realism pass)",
       "url": "assets/valley/hero-pashupatinath.glb",
-      "bytes": 5527532
+      "bytes": 5528544
     },
     {
       "id": "boudha",
@@ -315,6 +315,48 @@
       "name": "Swayambhu stupa, shrines and stairs (realism pass)",
       "url": "assets/valley/hero-swayambhu.glb",
       "bytes": 2281416
+    },
+    {
+      "id": "changunarayan",
+      "zone": "changunarayan",
+      "name": "Changu Narayan temple, its courtyard shrines and gilded roofs (realism pass)",
+      "url": "assets/valley/hero-changunarayan.glb",
+      "bytes": 2680900
+    },
+    {
+      "id": "kirtipur",
+      "zone": "kirtipur",
+      "name": "Kirtipur: Bagh Bhairab, Chilancho stupa and the old town (realism pass)",
+      "url": "assets/valley/hero-kirtipur.glb",
+      "bytes": 3074640
+    },
+    {
+      "id": "thimi",
+      "zone": "thimi",
+      "name": "Madhyapur Thimi: Balkumari, the potters' square and Newar houses (realism pass)",
+      "url": "assets/valley/hero-thimi.glb",
+      "bytes": 2570308
+    },
+    {
+      "id": "gokarna",
+      "zone": "gokarna",
+      "name": "Gokarna Mahadev temple, sattals and ghats (realism pass)",
+      "url": "assets/valley/hero-gokarna.glb",
+      "bytes": 2405636
+    },
+    {
+      "id": "dakshinkali",
+      "zone": "dakshinkali",
+      "name": "Dakshinkali temple, stair and stalls (realism pass)",
+      "url": "assets/valley/hero-dakshinkali.glb",
+      "bytes": 1635688
+    },
+    {
+      "id": "budhanilkantha",
+      "zone": "budhanilkantha",
+      "name": "Budhanilkantha: the sleeping Vishnu and his compound (realism pass)",
+      "url": "assets/valley/hero-budhanilkantha.glb",
+      "bytes": 1522748
     }
   ]
 }
