@@ -1,3 +1,4 @@
+import {finishRiverWater} from './river-water.js';
 // Material-only refinements: preserve footprints, stair surfaces and dimensions.
 // NTB: white dome / thirteen-level spire / eastern gilded Vajra at Swayambhu;
 // PADT: gilt roofs, silver doors and carved timber at Pashupatinath.
@@ -19,7 +20,7 @@ export function finishGilding(root){
   }});
 }
 export function refineSiteMaterials(root,site){
-  finishGilding(root);
+  finishGilding(root);finishRiverWater(root);
   if(site!=='swayambhu'&&site!=='pashupatinath')return;
   const seen=new Set();
   root.traverse(node=>{if(!node.isMesh)return;for(const material of [].concat(node.material)){

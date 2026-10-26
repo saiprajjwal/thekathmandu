@@ -5,7 +5,9 @@ export function finishHeritagePaving(root,site){
   if(!['pashupatinath','swayambhu'].includes(site))return;
   const replacements=new Map();
   root.traverse(mesh=>{if(!mesh.isMesh)return;const array=Array.isArray(mesh.material);const materials=[].concat(mesh.material).map(old=>{
-    if(!/^PBR_(?:Paving|Stone)(?:\.\d+)?$|^W_Knit_DurbarPave(?:\.\d+)?$/.test(old.name||''))return old;
+    // At Pashupatinath the ghats and river embankments were still knit; they are stone steps and walls.
+    const ghat=site==='pashupatinath'&&/^W_Knit_(?:StoneGrey|RiverBank)(?:\.\d+)?$/.test(old.name||'');
+    if(!ghat&&!/^PBR_(?:Paving|Stone)(?:\.\d+)?$|^W_Knit_DurbarPave(?:\.\d+)?$/.test(old.name||''))return old;
     if(replacements.has(old))return replacements.get(old);
     const stone=/^PBR_Stone/.test(old.name);
     const material=stone?old.clone():new Material({name:site+'_AshlarPaving',color:'#aaa397',roughness:.96,metalness:0});
