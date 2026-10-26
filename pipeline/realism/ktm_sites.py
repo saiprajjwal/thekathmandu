@@ -13,6 +13,12 @@ SITES = {
     'pashupatinath': [261.43, -37.47, 409.27, 128.88],
     'boudha': [376.42, 91.91, 540.68, 239.78],
     'swayambhu': [-214.94, 17.98, -50.68, 165.85],
+    'changunarayan': [943.14, 54.95, 1058.12, 165.85],
+    'kirtipur': [-299.5, -305.5, -178.0, -180.7],
+    'thimi': [614.6, -296.24, 700.84, -162.23],
+    'gokarna': [622.82, 258.26, 737.8, 369.16],
+    'dakshinkali': [-461.34, -998.6, -280.65, -813.77],
+    'budhanilkantha': [384.63, 618.69, 532.47, 748.07],
 }
 SKIP_COLL = ('OSM', 'Roofs', 'City', 'Valley', 'Terrain', 'Atmos', 'KTM_ReplacedGeneric', 'Veh', 'People', 'Traffic', 'KTM_CityGround')
 STUPA_MAP = {   # whitewashed domes and drums, ochre/saffron trims stay as they are
@@ -41,7 +47,7 @@ def candidates():
         if any(c.name.startswith(SKIP_COLL) for c in o.users_collection): continue
         if o.name.startswith(('Veh', 'Bike', 'Ped', 'Person', 'Crowd', 'Offerings')) or 'Flag' in o.name: continue
         ms = [s.material.name for s in o.material_slots if s.material]
-        stupa = any(k in o.name for k in ('Stupa', 'Dome', 'Harmika', 'Chaitya'))
+        stupa = any(k in o.name for k in ('Stupa', 'Dome', 'Harmika', 'Chaitya', 'Chilancho'))
         if not any(m in MAP or (stupa and m in STUPA_MAP) for m in ms): continue
         s = site_of(o)
         if s: out[s].append(o)
@@ -55,7 +61,7 @@ def build(dry=False):
         res[sid] = dict(n=len(objs), polys=sum(len(o.data.polygons) for o in objs))
         if dry or not objs: continue
         for o in objs:
-            if any(k in o.name for k in ('Stupa', 'Dome', 'Harmika', 'Chaitya')):
+            if any(k in o.name for k in ('Stupa', 'Dome', 'Harmika', 'Chaitya', 'Chilancho')):
                 for s in o.material_slots:
                     if s.material and s.material.name in STUPA_MAP:
                         s.material = bpy.data.materials[STUPA_MAP[s.material.name]]

@@ -12,6 +12,12 @@ SITES = {
     'pashupatinath': [261.43, -37.47, 409.27, 128.88],
     'boudha': [376.42, 91.91, 540.68, 239.78],
     'swayambhu': [-214.94, 17.98, -50.68, 165.85],
+    'changunarayan': [943.14, 54.95, 1058.12, 165.85],
+    'kirtipur': [-299.5, -305.5, -178.0, -180.7],
+    'thimi': [614.6, -296.24, 700.84, -162.23],
+    'gokarna': [622.82, 258.26, 737.8, 369.16],
+    'dakshinkali': [-461.34, -998.6, -280.65, -813.77],
+    'budhanilkantha': [384.63, 618.69, 532.47, 748.07],
 }
 CANOPY = re.compile(r'Pipal|Leaf|Foliage|Canopy')
 TREEMAT = re.compile(r'Pipal|Leaf|Foliage|Canopy|Tree|Bark|Forest')
@@ -27,7 +33,7 @@ def site_at(c):
 
 def run(trees_json, dry=False):
     data = json.load(open(trees_json))
-    trees = [t for t in data['trees'] if len(t) < 5 or t[4] == 'kathmandu-core']
+    trees = list(data['trees'])                              # keep every tree already placed (their sources are retired)
     per, moved = {}, []
     for o in list(bpy.data.objects):
         if o.type != 'MESH' or not o.users_collection or o.get('hero'): continue

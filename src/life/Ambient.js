@@ -112,33 +112,67 @@ function buildPlane() {
 }
 
 export class Clouds {
+  /** A real cloud layer over the valley (realism pass): one dome around the camera whose shader projects the view
+   *  ray onto a cloud deck ~2.5 km up and draws drifting fair-weather cumulus from layered noise: flat dark bases,
+   *  bright sunlit tops, silver edges toward the sun, warm at dawn and dusk, grey and closing in with the monsoon. */
   constructor(scene) {
-    this.scene = scene; this.group = new THREE.Group(); scene.add(this.group);
-    const c = document.createElement('canvas'); c.width = c.height = 128;
-    const x = c.getContext('2d');
-    for (let i = 0; i < 14; i++) {
-      const px = 30 + Math.random() * 68, py = 44 + Math.random() * 40, r = 18 + Math.random() * 26;
-      const gr = x.createRadialGradient(px, py, 0, px, py, r);
-      gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-      x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
-    }
-    this.tex = new THREE.CanvasTexture(c); this.tex.colorSpace = THREE.SRGBColorSpace;
+    this.scene = scene;
+    this.uniforms = {
+      uTime: { value: 0 }, uCover: { value: 0.3 }, uDay: { value: 1 }, uDusk: { value: 0 },
+      uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color('#fff4e6') }, uBright: { value: 2.4 },
+    };
+    const mat = new THREE.ShaderMaterial({
+      uniforms: this.uniforms, side: THREE.BackSide, transparent: true, depthWrite: false, fog: false,
+      vertexShader: /* glsl */`
+        varying vec3 vDir;
+        void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: /* glsl */`
+        uniform float uTime, uCover, uDay, uDusk, uBright; uniform vec3 uSun, uSunCol; varying vec3 vDir;
+        float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+        float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+          return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+        float fbm(vec2 p){ float a = 0.5, s = 0.0; mat2 r = mat2(1.6, 1.2, -1.2, 1.6);
+          for (int i = 0; i < 6; i++) { s += a * n(p); p = r * p; a *= 0.5; } return s; }
+        float dens(vec2 p){
+          float base = fbm(p * 0.9 + vec2(uTime * 0.012, 0.0));
+          float detail = fbm(p * 3.1 - vec2(uTime * 0.02, uTime * 0.006));
+          float c = base * 0.75 + detail * 0.35;
+          return smoothstep(1.02 - uCover * 0.62, 1.2 - uCover * 0.5, c);
+        }
+        void main(){
+          vec3 d = normalize(vDir);
+          if (d.y < 0.015) discard;
+          vec2 p = d.xz / d.y * 2.2;                                   // cloud deck: ~2.5 km over a 12 m world unit
+          float a = dens(p);
+          if (a < 0.003) discard;
+          // light: march a little toward the sun through the deck (self-shadow), forward scattering at the edges
+          vec2 sd = normalize(uSun.xz + 1e-4) * 0.16;
+          float occ = dens(p + sd) * 0.6 + dens(p + sd * 2.0) * 0.4;
+          float lit = exp(-occ * 2.2);
+          float mu = dot(d, normalize(uSun));
+          float silver = pow(max(mu, 0.0), 8.0) * (1.0 - a) * 1.5;
+          vec3 sunC = uSunCol * (0.75 + 0.6 * lit) + silver * uSunCol;
+          vec3 base = mix(vec3(0.42, 0.45, 0.52), vec3(0.55, 0.5, 0.52), uDusk);        // bluish-grey bases
+          vec3 col = mix(base, sunC, lit * 0.85 + 0.15);
+          col = mix(col, vec3(0.36, 0.39, 0.43), smoothstep(0.55, 1.0, uCover) * 0.6);   // monsoon: heavy and grey
+          col *= 0.18 + 0.82 * uDay;
+          float fade = smoothstep(0.015, 0.16, d.y);                    // thin out into the haze at the horizon
+          gl_FragColor = vec4(col * uBright, a * fade * (0.55 + 0.45 * uDay));
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    });
+    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(7000, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.5), mat);
+    this.mesh.frustumCulled = false; this.mesh.renderOrder = -1;
+    scene.add(this.mesh);
+    this.group = this.mesh;
   }
-  setQuality(p) {
-    this.group.clear();
-    for (let i = 0; i < p.clouds; i++) {
-      const m = new THREE.SpriteMaterial({ map: this.tex, transparent: true, depthWrite: false, opacity: 0.8, color: 0xffffff, fog: false });
-      const s = new THREE.Sprite(m);
-      s.position.set(THREE.MathUtils.randFloatSpread(3000), 260 + Math.random() * 160, THREE.MathUtils.randFloatSpread(3000));
-      s.scale.set(220 + Math.random() * 200, 80 + Math.random() * 60, 1);
-      this.group.add(s);
-    }
-  }
-  update(dt, day, cover = 0.2) {
-    for (const s of this.group.children) {
-      s.position.x += dt * 2.2; if (s.position.x > 1400) s.position.x = -1400;
-      s.material.opacity = cover * (0.4 + 0.6 * day) + 0.05;
-      s.material.color.setScalar(0.25 + 0.75 * day);
-    }
+  setQuality(p) { this.mesh.visible = p.clouds !== 0; }
+  update(dt, day, cover = 0.2, sunDir, dusk = 0, camera) {
+    const u = this.uniforms;
+    u.uTime.value += dt; u.uDay.value = day; u.uCover.value = cover; u.uDusk.value = dusk;
+    if (sunDir) u.uSun.value.copy(sunDir);
+    u.uSunCol.value.setRGB(1, 0.96 - 0.25 * dusk, 0.9 - 0.45 * dusk);
+    if (camera) this.mesh.position.copy(camera.position);
   }
 }

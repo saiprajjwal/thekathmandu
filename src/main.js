@@ -301,7 +301,7 @@ async function boot() {
     staticPeople.update(dt, focus);
     pigeons.update(dt, elapsed, (1 - e.night) * (1 - wl));
     aircraft.update(dt);
-    clouds.update(dt, e.day * (1 - 0.6 * wl), 0.2 + 0.6 * wl);
+    clouds.update(dt, e.day * (1 - 0.6 * wl), 0.32 + 0.6 * wl, e.sunDir, e.dusk, camera);
     discovery.update(dt, elapsed, camera.position);
     labels.update();
 
