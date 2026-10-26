@@ -1,5 +1,5 @@
 {
-  "glbSha256": "cc777aac6c406e8d906a569bb72a4dc5c23c86916238c8bc68753f69478a3f9f",
+  "glbSha256": "d052b5d17c0f315175408108e6f6a2e3e457a670c43daebfa3c29f6423fe59c9",
   "rules": {
     "rule_version": "2026-10-25.3",
     "excluded_objects": 1995,
@@ -22,8 +22,8 @@
       "footprintSource": "https://www.openstreetmap.org/way/913170315"
     }
   },
-  "sourceMaster": "/Users/prajjwalpandey/Documents/Kathmandu_Valley_3D/web_export/six_source.blend",
-  "glbBytes": 5528544,
+  "sourceMaster": "/Users/prajjwalpandey/Documents/Kathmandu_Valley_3D/web_export/gold_source.blend",
+  "glbBytes": 5528788,
   "objects": [
     {
       "name": "Charumati_Harmika",

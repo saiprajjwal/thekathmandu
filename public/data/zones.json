@@ -300,7 +300,7 @@
       "zone": "pashupatinath",
       "name": "Pashupatinath temples, ghats and shrines (realism pass)",
       "url": "assets/valley/hero-pashupatinath.glb",
-      "bytes": 5528544
+      "bytes": 5528788
     },
     {
       "id": "boudha",
@@ -321,7 +321,7 @@
       "zone": "changunarayan",
       "name": "Changu Narayan temple, its courtyard shrines and gilded roofs (realism pass)",
       "url": "assets/valley/hero-changunarayan.glb",
-      "bytes": 2680900
+      "bytes": 2679628
     },
     {
       "id": "kirtipur",
@@ -342,7 +342,7 @@
       "zone": "gokarna",
       "name": "Gokarna Mahadev temple, sattals and ghats (realism pass)",
       "url": "assets/valley/hero-gokarna.glb",
-      "bytes": 2405636
+      "bytes": 2405596
     },
     {
       "id": "dakshinkali",
