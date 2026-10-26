@@ -1,3 +1,4 @@
+import {installCityLife} from '../city-life.js';
 import {refineGuardians,refineVajra,refineShrineCaps} from '../guardian-detail.js';
 import {cameraKey,allowsSceneShortcut} from '../navigation-input.js';
 const STATIC_ASSETS=Object.freeze(await fetch("/asset-map.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}));
@@ -11751,6 +11752,7 @@ class $h {
       s: s.subtitle,
       go: () => e.landmarks.select(s.id)
     });
+    for(const p of e.cityLife?.places||[])t.push({kind:p.category==='area'?'Neighbourhood':p.category==='food'?'Food':p.category==='shop'?'Shop':p.category==='bridge'?'Footbridge':'Cinema / theatre',t:p.name,local:p.local,s:[p.kind,...(p.aliases||[])].filter(Boolean).join(' · '),go:()=>e.cityLife.visit(p)});
     for (const s of e.streamer.zones) s.url && t.push({
       kind: "Area",
       t: s.name,
@@ -13715,7 +13717,7 @@ async function od() {
     const T = parseFloat(Fe.get("t"));
     z.set("time", T), z.set("timeTarget", T);
   }
-  (Fe.has("skipintro") || Fe.has("landmark") || getPreferences().reducedMotion) && (Dt(!1), w.cancelFlight(), w.controls.target.copy(He), a.position.copy(w.poseFor(He, +(Fe.get("d") || 46), +(Fe.get("el") || 30), +(Fe.get("az") || 205))), Fe.has("landmark") && R.select(Fe.get("landmark")));
+  (Fe.has("skipintro") || Fe.has("landmark") || Fe.has("place") || getPreferences().reducedMotion) && (Dt(!1), w.cancelFlight(), w.controls.target.copy(He), a.position.copy(w.poseFor(He, +(Fe.get("d") || 46), +(Fe.get("el") || 30), +(Fe.get("az") || 205))), Fe.has("landmark") && R.select(Fe.get("landmark")));
   if(reviewPose&&!Fe.has("landmark"))w.targetElevation=reviewPose[2];
   if(Fe.get("focus")==="nandi")w.controls.minDistance=.6;
   const as = new In();
@@ -13834,6 +13836,7 @@ async function od() {
   K.masks={masks:Q.masks.masks,hasCoverage:(px,pz)=>!!Te.collision.chunkGrid||Q.masks.masks.some(mask=>px>=mask.x0&&px<mask.x1&&pz>=mask.z0&&pz<mask.z1),blocked:(px,pz,py)=>Te.collision.blocked(px,pz,py??p.heightAt(px,pz)+.035)};
   if(Ce.cars)Ce.cars.masks=K.masks;
   Te.platform=installPlatform(Te,z);
+  Te.cityLife=installCityLife(Te,z);
 }
 od().catch(l => {
   console.error(l), ot("#loader-status").textContent = "Something went wrong while loading the valley. Please refresh.";

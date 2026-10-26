@@ -22,6 +22,13 @@
       0.2,
       "Gaddi Baithak main hall and open southern forecourt; prevents generic buildings intersecting the modeled facade",
       "footprint"
+    ],
+    [
+      69.1775,
+      42.99,
+      69.1975,
+      43.01,
+      "Single obsolete generic footprint centred on the mapped Jamal footbridge junction; OSM ways 112116410/112116412"
     ]
   ]
 }
