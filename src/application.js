@@ -13318,15 +13318,29 @@ class nd {
     } = e;
     this.frameCanvas(a);
     const i = await this.encoderFor(this.w, this.h),
+      // Stream the MP4 out in pieces instead of holding the whole film as one buffer: a long film
+      // (100 s+ at 1080x1920) could fail to allocate at the very end. Later writes patch earlier bytes
+      // (the mdat size), so keep the pieces in order and apply overlaps in place.
+      pieces = [],
+      write = (data, at) => {
+        const bytes = data.slice();
+        let end = pieces.length ? pieces[pieces.length - 1].at + pieces[pieces.length - 1].bytes.length : 0;
+        if (at >= end) { pieces.push({ at, bytes }); return; }
+        for (const piece of pieces) {
+          const from = Math.max(at, piece.at), to = Math.min(at + bytes.length, piece.at + piece.bytes.length);
+          if (from < to) piece.bytes.set(bytes.subarray(from - at, to - at), from - piece.at);
+        }
+        if (at + bytes.length > end) pieces.push({ at: end, bytes: bytes.subarray(end - at) });
+      },
       n = new td({
-        target: new xo(),
+        target: new yo({ onData: (data, at) => write(data, at), chunked: !0, chunkSize: 16 * 1024 * 1024 }),
         video: {
           codec: "avc",
           width: this.w,
           height: this.h,
           frameRate: this.fps
         },
-        fastStart: "in-memory"
+        fastStart: !1
       });
     let o = null;
     const r = new VideoEncoder({
@@ -13366,7 +13380,7 @@ class nd {
         })), b % 15 === 0 && (this.say(`Rendering ${t} · <b>${this.data.places[u].name}</b> · ${p.title || p.id} · ${a}<br>frame ${b + 1} / ${g}`), await Ca(0));
       }
     }
-    return await r.flush(), r.close(), this.grade.uniforms.uFade.value = 0, n.finalize(), new Blob([n.target.buffer], {
+    return await r.flush(), r.close(), this.grade.uniforms.uFade.value = 0, n.finalize(), new Blob(pieces.map(piece => piece.bytes), {
       type: "video/mp4"
     });
   }
