@@ -15,3 +15,5 @@
 Before/after screenshot pairs and night/phone proof images are in the task outputs `film-20261027` directory. Full per-shot results are in `Film_clearance_report.json`; phone diagnostics and protected hashes accompany this review.
 
 Release gate: `npm run check`, `npm test` (110 passing), `node scripts/build.mjs`, `npm run verify-release` and the no-argument film audit all passed. All 43 shots have zero flagged samples.
+
+Integrated concurrent main through `edc9521` (Studio, promo short and landmark-ready film rendering), preserving those changes. Corrected the new readiness fallback to inspect the queue array length. Re-ran all four required release checks and the 43-shot audit after merging: 110 tests, 0 flagged samples.

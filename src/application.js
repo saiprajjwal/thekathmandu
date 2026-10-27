@@ -13204,7 +13204,7 @@ class nd {
       const o = t.zones.some(c => c.state === "loading"),
         r = t.zones.filter(c => c.url && t.dist(c.rect, a.controls.target) < 40),
         // landmark models load after their zone; wait for them too (or for an idle queue, if one failed)
-        q = t.queue, idle = !q || (q.running === 0 && q.pending === 0),
+        q = t.queue, idle = !q || (q.running === 0 && q.pending.length === 0),
         heroes = r.every(c => (t.heroes || []).filter(h => h.zone === c.id).every(h => c.root?.children.some(k => k.name === "hero:" + h.id))) || idle && performance.now() - i > 6e3;
       if (!o && r.every(c => c.state === "loaded") && heroes && performance.now() - i > 1500 || performance.now() - i > 9e4) break;
       await Ca(30);
