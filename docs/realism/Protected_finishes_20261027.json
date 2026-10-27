@@ -1,0 +1,27 @@
+[
+  {
+    "path": "src/modules/site-materials.js",
+    "sha256": "0459237b02260101bb6d7a48a83cee7cd8bec923b9a252ad620ab90b132f06a5",
+    "unchangedFrom": "3b373fd"
+  },
+  {
+    "path": "src/modules/heritage-paving.js",
+    "sha256": "71f3c8df9eb6f6c6bab94b0a6b26dc33b5e6609cff94aa89ff65d720ab79059f",
+    "unchangedFrom": "3b373fd"
+  },
+  {
+    "path": "public/assets/valley/hero-changunarayan.glb",
+    "sha256": "131f0ce65b89761b8ebce5264762ced4aff25a136009976689c160dbc29ad23a",
+    "unchangedFrom": "3b373fd"
+  },
+  {
+    "path": "public/assets/valley/hero-gokarna.glb",
+    "sha256": "c9140b3d217d2e0bc8dbed3b2a4000c584c34e552e55ac95d9fd11b88f110b7e",
+    "unchangedFrom": "3b373fd"
+  },
+  {
+    "path": "public/assets/valley/hero-pashupatinath.glb",
+    "sha256": "d052b5d17c0f315175408108e6f6a2e3e457a670c43daebfa3c29f6423fe59c9",
+    "unchangedFrom": "3b373fd"
+  }
+]

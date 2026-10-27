@@ -89,7 +89,7 @@ for f, zz in enumerate((base + 0.42, base + 0.66, base + 0.88)):
 B.box(blen + 0.1, 0.14, 0.03, v3(bc - nR * (bdep / 2 + 0.07), base + 0.27), TIN, rz=ra)   # tin awning over the arcade
 B.box(blen, 0.12, 0.012, v3(bc - nR * (bdep / 2 + 0.06), base + 0.76), WST, rz=ra)                # balcony
 for k in range(26): B.box(0.012, 0.012, 0.06, v3(bc + alongN * (-blen / 2 + k * blen / 25) - nR * (bdep / 2 + 0.11), base + 0.795), WST)
-B.pyramid(blen / 2 + 0.05, blen / 2 - 0.5, top, top + 0.1, v3(bc, 0), TIN, rz=ra)
+B.pyramid(blen / 2 + 0.05, blen / 2 - 0.5, top, top + 0.1, v3(bc, 0), TIN, rz=ra, scale_y=(bdep / 2 + 0.09) / (blen / 2 + 0.05))
 # second wing to the north
 bc2 = Vector((352.39, 61.39)); B.box(1.5, 1.4, 0.55 - base, v3(bc2, (0.55 + base) / 2), CREAM, rz=ra)
 B.pyramid(0.78, 0.2, 0.55, 0.7, v3(bc2, 0), TIN, rz=ra)

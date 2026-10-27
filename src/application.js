@@ -1,3 +1,6 @@
+import {setRiverAaratiLights} from '../river-water.js';
+import {createChanguNightLight} from '../night-fixtures.js';
+import {refineRiversideRoofs} from '../riverside-roofs.js';
 import {naturalSurface,earthShader,stoneShader,asphaltShader} from '../natural-surfaces.js';
 import {insideFootprint} from '../district-layout.js';
 import {installCityLife} from '../city-life.js';
@@ -3350,7 +3353,7 @@ class Cl {
     const e = matchMedia("(pointer: coarse)").matches,
       t = Math.min(screen.width, screen.height) < 820,
       s = navigator.userAgent;
-    if (e && t || /Android|iPhone|iPad|Mobile/i.test(s)) return "mobile";
+    if (e && t || innerWidth <= 600 || /Android|iPhone|iPad|Mobile/i.test(s)) return "mobile";
     let a = "";
     try {
       const i = this.renderer.getContext(),
@@ -4215,6 +4218,7 @@ class Zl {
     return this.zones.find(t => this.dist(t.rect, e) === 0) || null;
   }
   update(e, t, s) {
+    if(this.nightFixtures)for(const fixture of [...this.nightFixtures]){if(fixture.zone.root!==fixture.root){this.nightFixtures.delete(fixture);continue;}fixture.light.visible=$.uNight.value>.05;fixture.light.intensity=3.0*$.uNight.value;}
     if (this.prev && this.vel.lerp(t.clone().sub(this.prev).divideScalar(Math.max(e, .001)), .1), this.prev = t.clone(), this.timer -= e, this.timer > 0) return;
     this.timer = .5, this.pred.copy(t).addScaledVector(this.vel, 2.5);
     const a = Math.min(s * .6, this.boostMax ?? 400);
@@ -4257,6 +4261,7 @@ class Zl {
           maxZ: s.max.z + 2
         });
       }
+      if(e.id==="pashupatinath")refineRiversideRoofs(Ar,e.root);
       refineSiteMaterials(e.root,e.id);finishHeritagePaving(e.root,e.id);
       if(this.prepare)await this.prepare(e.root);
       if(e.reliefData&&this.terrain)this.terrain.addPatch(e.id,e.reliefData);
@@ -4285,12 +4290,13 @@ class Zl {
       t.id==="majudega"&&refineMajuPinnacle(a.scene);
       a.scene.name = "hero:" + t.id; $l(a.scene);cleanHeritageGround(a.scene,e.id);polishHeritage(a.scene);
       if(e.id==="pashupatinath"){
-        refinePashupati(a.scene);
+        refinePashupati(a.scene);refineRiversideRoofs(Ar,a.scene);
         try{const detail=await Hs("assets/valley/nandi-detail.glb");if(!refineNandi(a.scene,detail.scene))disposeAsset(detail.scene);}
         catch(error){console.warn("Nandi detail unavailable; retaining the existing sculpture",error);}
       }
       refineGuardians(a.scene,e.id);refineVajra(a.scene,e.id);refineShrineCaps(a.scene,e.id);
       refineSiteMaterials(a.scene,e.id);finishHeritagePaving(a.scene,e.id);
+      const flood=createChanguNightLight(Ar,a.scene,e.id);if(flood){this.nightFixtures||=new Set();this.nightFixtures.add({light:flood,zone:e,root:s});}
       if(this.prepare)await this.prepare(a.scene);
       if(e.root!==s){disposeAsset(a.scene);return;}
       s.add(a.scene);z.emit("hero:loaded", {
@@ -9282,13 +9288,13 @@ class PashupatiLifeSystem {
     a(s * 70, 70, .3, `
       uniform float uNight; varying float vT; varying float vOn;
       void main(){ float d = length(gl_PointCoord - 0.5); vec3 c = mix(vec3(1.0, 0.85, 0.4), vec3(1.0, 0.25, 0.05), vT);
-        gl_FragColor = vec4(c * (2.2 + uNight * 1.5), smoothstep(0.5, 0.0, d) * (1.0 - vT) * vOn * 0.9); }`, `float t = fract(uTime * (0.9 + aSeed * 0.8) + aSeed * 13.0); vT = t;
+        gl_FragColor = vec4(c * (2.2 + uNight * 1.5), smoothstep(0.5, 0.0, d) * (1.0 - vT) * vOn * 0.14); }`, `float t = fract(uTime * (0.9 + aSeed * 0.8) + aSeed * 13.0); vT = t;
         float id2 = floor(uTime * (0.9 + aSeed * 0.8) + aSeed * 13.0) + aSeed * 50.0;
         vec3 p = position + vec3((h(id2) - 0.5) * 0.12, t * 0.22, (h(id2 + 3.0) - 0.5) * 0.12);
         float sz = 1.0 - t * 0.6;`, $e), a(s * 46, 46, .5, `
       uniform float uNight; varying float vT; varying float vOn;
       void main(){ float d = length(gl_PointCoord - 0.5); vec3 c = mix(vec3(0.62, 0.6, 0.58), vec3(0.2, 0.2, 0.22), uNight);
-        gl_FragColor = vec4(c, smoothstep(0.5, 0.1, d) * (1.0 - vT) * smoothstep(0.0, 0.08, vT) * vOn * 0.35); }`, `float t = fract(uTime * (0.05 + aSeed * 0.04) + aSeed * 7.0); vT = t;
+        gl_FragColor = vec4(c, smoothstep(0.5, 0.1, d) * (1.0 - vT) * smoothstep(0.0, 0.08, vT) * vOn * 0.08); }`, `float t = fract(uTime * (0.05 + aSeed * 0.04) + aSeed * 7.0); vT = t;
         vec3 p = position + vec3(t * 0.9 + sin(uTime * 0.3 + aSeed * 20.0) * 0.08 * t, 0.15 + t * 2.2, -t * 0.4 + cos(uTime * 0.27 + aSeed * 9.0) * 0.08 * t);
         float sz = 0.5 + t * 2.5;`, io);
   }
@@ -9322,7 +9328,7 @@ class PashupatiLifeSystem {
         void main(){ vHalo = aKind >= 0.0 ? 1.0 : 0.0; float on = aKind >= 0.0 ? uBurn[int(aKind + 0.5)] : 1.0;
           vA = on * (0.8 + 0.2 * sin(uTime * (vHalo > 0.5 ? 7.0 : 13.0) + aSeed * 30.0));
           vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
-          gl_PointSize = clamp(uScale * (vHalo > 0.5 ? 1.6 : 0.12) / -mv.z, 1.0, 400.0); }`,
+          gl_PointSize = clamp(uScale * (vHalo > 0.5 ? 0.32 : 0.045) / -mv.z, 1.0, 120.0); }`,
         fragmentShader: `uniform float uNight; varying float vA; varying float vHalo;
         void main(){ float d = length(gl_PointCoord - 0.5);
           float a = vHalo > 0.5 ? pow(smoothstep(0.5, 0.0, d), 2.2) * 0.55 : smoothstep(0.5, 0.0, d);
@@ -9342,7 +9348,7 @@ class PashupatiLifeSystem {
       a = new Vector3(t.along[0], 0, -t.along[1]).normalize(),
       i = new Vector3(t.east[0], 0, -t.east[1]).normalize(),
       n = this.temple.clone().sub(s).setY(0).normalize();
-    this.priests = [], new I({
+    this.riverLampPositions=new Float32Array(9);this.priests = [], new I({
       color: 15918792,
       roughness: .9
     }), new I({
@@ -9400,7 +9406,9 @@ class PashupatiLifeSystem {
         F.position.y = .012 + R * .018, C.add(F);
       }
       const D = new E(new CylinderGeometry(.004, .004, .05, 4), o);
-      D.position.y = -.015, C.add(D), C.visible = !1, this.group.add(C), w.lamp = C;
+      D.position.y = -.015, C.add(D);
+      const lampLight=new Ar.PointLight(0xffb86b,.12,1.8,2);lampLight.position.y=.07;C.add(lampLight);w.light=lampLight;
+      C.visible = !1, this.group.add(C), w.lamp = C;
     });
     const f = r * 24,
       u = new Float32Array(f * 3),
@@ -9418,10 +9426,12 @@ class PashupatiLifeSystem {
       blending: $e,
       vertexShader: `uniform float uTime; uniform float uScale; attribute float aSeed; varying float vB;
         void main(){ vB = 0.7 + 0.3 * sin(uTime * 17.0 + aSeed * 40.0); vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
-          gl_PointSize = clamp(uScale * 0.2 / -mv.z, 1.0, 40.0); }`,
+          gl_PointSize = clamp(uScale * 0.035 / -mv.z, 1.0, 14.0); }`,
       fragmentShader: `uniform float uA; varying float vB; void main(){ float d = length(gl_PointCoord - 0.5);
         gl_FragColor = vec4(vec3(1.0, 0.7, 0.3) * 3.0 * vB, smoothstep(0.5, 0.0, d) * uA); }`
     })), this.lampFlames.frustumCulled = !1, this.group.add(this.lampFlames), this.aaratiCentre = s;
+    this.platformLight=new Ar.PointLight(0xffc58b,.8,4,2);this.platformLight.position.copy(s);this.platformLight.position.y=this.h(s.x,s.z)+1.3;this.group.add(this.platformLight);
+    this.templeLight=new Ar.PointLight(0xffdcad,2.4,7,2);this.templeLight.position.copy(this.temple).add(new Vector3(1.6,2.8,1.0));this.group.add(this.templeLight);
     const g = [],
       b = [];
     for (let w = 0; w < 7; w++) {
@@ -9578,6 +9588,7 @@ class PashupatiLifeSystem {
     this.stallCount = t;
   }
   update(e, t, s, a) {
+    if(this.riverLampPositions)setRiverAaratiLights(this.riverLampPositions,0);
     const i = this.streamer.zones.find(u => u.id === "pashupatinath");
     if (!(i && i.state === "loaded" && i.reliefData)) {
       this.group.visible = !1;
@@ -9604,16 +9615,17 @@ class PashupatiLifeSystem {
     const h = this.lampFlames.geometry.attributes.position,
       d = new Vector3();
     this.priestGrp?.setVisible(this.group.visible && this.aarati > .05);
+    this.platformLight.visible=this.aarati>.05;this.platformLight.intensity=.8*this.aarati;this.templeLight.visible=$.uNight.value>.05;this.templeLight.intensity=2.4*$.uNight.value;
     const f = this.pedestrians.uTime.value;
     if (this.priests.forEach((u, p) => {
       const m = Hc(f, u.phase);
-      u.lamp.position.set(u.pos.x + Math.sin(u.yaw) * m.z, u.pos.y + m.y, u.pos.z + Math.cos(u.yaw) * m.z), u.lamp.visible = this.aarati > .05, u.lamp.getWorldPosition(d);
+      u.lamp.position.set(u.pos.x + Math.sin(u.yaw) * m.z, u.pos.y + m.y, u.pos.z + Math.cos(u.yaw) * m.z), u.lamp.visible = this.aarati > .05, u.light.intensity=.12*this.aarati*(.94+.06*Math.sin(f*7+p)), u.lamp.getWorldPosition(d);this.riverLampPositions.set([d.x,d.y,d.z],p*3);
       for (let g = 0; g < 24; g++) {
         const b = g % 8 / 8 * Math.PI * 2,
           v = Math.floor(g / 8);
         h.setXYZ(p * 24 + g, d.x + Math.cos(b) * (.028 - v * .008), d.y + .03 + v * .025, d.z + Math.sin(b) * (.028 - v * .008));
       }
-    }), h.needsUpdate = !0, this.audio?.ctx && this.audio.enabled && this.aarati > .5 && o < 40 && (this.beat -= e, this.beat <= 0 && (this.beat = .42, this.step = ((this.step || 0) + 1) % 4, this.audio.dhime?.(this.step === 0 ? .5 : .25), this.step % 2 === 0 && this.audio.bell?.(this.audio.ctx.currentTime))), this.audio?.ctx && this.audio.enabled && o < 25 && (this.bellT -= e, this.bellT <= 0 && (this.bellT = qe(2, 7), this.audio.bell?.(this.audio.ctx.currentTime))), this.queueGrp) {
+    }), h.needsUpdate = !0, setRiverAaratiLights(this.riverLampPositions,this.aarati), this.audio?.ctx && this.audio.enabled && this.aarati > .5 && o < 40 && (this.beat -= e, this.beat <= 0 && (this.beat = .42, this.step = ((this.step || 0) + 1) % 4, this.audio.dhime?.(this.step === 0 ? .5 : .25), this.step % 2 === 0 && this.audio.bell?.(this.audio.ctx.currentTime))), this.audio?.ctx && this.audio.enabled && o < 25 && (this.bellT -= e, this.bellT <= 0 && (this.bellT = qe(2, 7), this.audio.bell?.(this.audio.ctx.currentTime))), this.queueGrp) {
       const u = this.queuePath,
         p = this.queueCum,
         m = t * .04 % .12,
@@ -13224,7 +13236,7 @@ class nd {
         store: t,
         experiences: s
       } = this.app,
-      a = e.time ?? .42;
+      a = this.qp.has("t") ? ue.clamp(Number(this.qp.get("t")),0,1) : e.time ?? .42;
     t.set("time", a), t.set("timeTarget", a);
     const i = e.exp || null;
     s.active.festival !== i && (s.deactivate("festival"), i && s.activate(i), t.set("time", a), t.set("timeTarget", a)), (e.weather !== void 0 || s.active.weather) && s.active.weather !== (e.weather || null) && (s.deactivate("weather"), e.weather && s.activate(e.weather));

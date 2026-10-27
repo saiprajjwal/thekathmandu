@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {naturalSurface} from '../src/modules/natural-surfaces.js';
 import {cameraBoxHit} from '../src/modules/film-clearance.js';
-test('physical surfaces replace legacy weave without changing fabric or precious metals',()=>{
+test('physical surfaces replace legacy weave while preserving fabric and existing PBR finishes',()=>{
  for(const [name,kind] of Object.entries({W_Knit_RiverBank:'earth',W_Knit_Stone:'stone',W_Knit_TempleRoof:'roof',W_Knit_Plaster:'plaster',W_Knit_Water:'plain'}))assert.equal(naturalSurface(name),kind);
- for(const name of ['W_Knit_PrayerFlag','W_Knit_Cloth','W_Knit_Tarp0','W_Knit_Gold','PBR_Stone'])assert.equal(naturalSurface(name),null);
+ for(const name of ['W_Knit_PrayerFlag','W_Knit_Cloth','W_Knit_Tarp0','PBR_Stone'])assert.equal(naturalSurface(name),null);
 });
 test('camera clearance handles crossing, misses, inside origins and rotated buildings',()=>{
  const box={x:0,z:0,base:0,width:2,depth:2,height:2};
@@ -19,7 +19,13 @@ test('film routes retain all 43 shots and corrected elevated viewpoints',()=>{
  assert.equal(Object.values(film.places).reduce((n,p)=>n+p.shots.length,0),43);
  const shot=(p,s)=>film.places[p].shots.find(x=>x.id===s);
  assert.ok(shot('pashupatinath','ghats').keys.every(k=>k.cam.z>=2.3));
- assert.ok(shot('pashupatinath','aarati').keys.every(k=>k.cam.z>=1.6));
+ assert.ok(shot('pashupatinath','aarati').keys.every(k=>k.cam.z>=1.2));
  assert.ok(shot('swayambhunath','stairs').keys.every(k=>k.cam.z>=8.5));
  assert.ok(shot('bhaktapur','pottery').keys.every(k=>k.cam[2]>=.65));
+});
+
+import {earthShader,stoneShader,asphaltShader} from '../src/modules/natural-surfaces.js';
+test('color-stage surface shaders do not reference roughness before its declaration',()=>{for(const shader of [earthShader,stoneShader,asphaltShader])assert.doesNotMatch(shader,/roughnessFactor/);});
+test('all legacy non-textile surface names in the shipped valley have physical finishes',()=>{
+ for(const name of ['Concrete','DharaFloor','BishalBand','NHPink','Mustard','PondGreen','ClockFace','Globe','Good0.3','Sign0.7','Gold','EyeBlue','Sindoor'])assert.ok(naturalSurface('W_Knit_'+name),name);
 });

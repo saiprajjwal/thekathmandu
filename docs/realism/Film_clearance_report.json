@@ -1,134 +1,14 @@
 {
   "schema": 1,
-  "method": "25 samples of original runtime Catmull-Rom trajectories; decoded static zone and hero meshes. Foreground hits before 60% of target distance are review flags, not automatic errors. Includes decoded generic city OBBs with current exclusions. Moving actors and final screen composition require browser review.",
+  "method": "25 samples of original runtime Catmull-Rom trajectories; decoded static zone and hero meshes. Foreground hits before 60% of target distance and near hits below .08 units fail this audit. Includes decoded generic city OBBs with current exclusions. Moving actors and final screen composition require browser review.",
   "shots": [
     {
       "place": "boudhanath",
       "shot": "eyes",
       "samples": 25,
-      "worstFraction": 0.515,
-      "nearHit": 1.397,
-      "warnings": [
-        {
-          "t": 0,
-          "fraction": 0.523,
-          "distance": 1.406,
-          "material": "PBR_Whitewash",
-          "group": "BDH_Stupa",
-          "cam": [
-            457.87619833244173,
-            0.13650000037625432,
-            -156.2114917959924
-          ],
-          "look": [
-            458.13602285711863,
-            0.9875733982771635,
-            -158.74932197812635
-          ]
-        },
-        {
-          "t": 0.042,
-          "fraction": 0.523,
-          "distance": 1.406,
-          "material": "PBR_Whitewash",
-          "group": "BDH_Stupa",
-          "cam": [
-            457.87597025693316,
-            0.13718284902285327,
-            -156.21161962094678
-          ],
-          "look": [
-            458.136239613125,
-            0.9882100655153044,
-            -158.74985846806797
-          ]
-        },
-        {
-          "t": 0.083,
-          "fraction": 0.522,
-          "distance": 1.405,
-          "material": "PBR_Whitewash",
-          "group": "BDH_Stupa",
-          "cam": [
-            457.87437129701334,
-            0.14196157865319578,
-            -156.2125133051729
-          ],
-          "look": [
-            458.13775522087076,
-            0.9926719292024069,
-            -158.7536097288746
-          ]
-        },
-        {
-          "t": 0.125,
-          "fraction": 0.519,
-          "distance": 1.402,
-          "material": "PBR_Whitewash",
-          "group": "BDH_Stupa",
-          "cam": [
-            457.8700101517544,
-            0.15492190216747373,
-            -156.21492955122565
-          ],
-          "look": [
-            458.14185438877655,
-            1.0048277923968805,
-            -158.7637555254681
-          ]
-        },
-        {
-          "t": 0.167,
-          "fraction": 0.515,
-          "distance": 1.397,
-          "material": "PBR_Whitewash",
-          "group": "BDH_Stupa",
-          "cam": [
-            457.86143214483167,
-            0.18011796947382627,
-            -156.21959663807542
-          ],
-          "look": [
-            458.14977792264654,
-            1.0286818184795106,
-            -158.7833669599824
-          ]
-        },
-        {
-          "t": 0.208,
-          "fraction": 0.553,
-          "distance": 1.516,
-          "material": "PBR_Whitewash",
-          "group": "BDH_Stupa",
-          "cam": [
-            457.8470617320346,
-            0.2215437343751761,
-            -156.22718863598237
-          ],
-          "look": [
-            458.16268289837484,
-            1.068496326464558,
-            -158.8153078957511
-          ]
-        },
-        {
-          "t": 0.25,
-          "fraction": 0.587,
-          "distance": 1.631,
-          "material": "PBR_Whitewash",
-          "group": "BDH_Stupa",
-          "cam": [
-            457.8251617027878,
-            0.2831126356100703,
-            -156.2383071085592
-          ],
-          "look": [
-            458.1816143992421,
-            1.128878930421063,
-            -158.86216500466307
-          ]
-        }
-      ]
+      "worstFraction": 0.795,
+      "nearHit": 9.573,
+      "warnings": []
     },
     {
       "place": "boudhanath",
@@ -190,8 +70,8 @@
       "place": "pashupatinath",
       "shot": "roofs",
       "samples": 25,
-      "worstFraction": 1,
-      "nearHit": null,
+      "worstFraction": 0.781,
+      "nearHit": 3.49,
       "warnings": []
     },
     {

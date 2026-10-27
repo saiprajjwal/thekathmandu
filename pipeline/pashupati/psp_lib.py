@@ -104,10 +104,10 @@ class Builder:
     def sphere(self, r, loc, m, sub=2, scale=(1, 1, 1), rz=0.0):
         t = bmesh.new(); bmesh.ops.create_icosphere(t, subdivisions=sub, radius=r)
         self._add(t, m, Matrix.Translation(loc) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Diagonal((*scale, 1.0)))
-    def pyramid(self, hb, ht, z0, z1, loc, m, rz=0.0):
+    def pyramid(self, hb, ht, z0, z1, loc, m, rz=0.0, scale_y=1.0):
         t = bmesh.new()
-        b = [t.verts.new((sx * hb, sy * hb, z0)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        u = [t.verts.new((sx * ht, sy * ht, z1)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        b = [t.verts.new((sx * hb, sy * hb * scale_y, z0)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        u = [t.verts.new((sx * ht, sy * ht * scale_y, z1)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         for i in range(4):
             j = (i + 1) % 4; t.faces.new((b[i], b[j], u[j], u[i]))
         t.faces.new(u); t.faces.new(list(reversed(b)))

@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "interactiveReadyMs": 1801,
+  "durationSeconds": 53,
+  "frames": 2767,
+  "frameTimeMs": {
+    "median": 15.7,
+    "p95": 39.4,
+    "p99": 57.3
+  },
+  "renderer": {
+    "calls": 369,
+    "triangles": 3293942,
+    "geometries": 377,
+    "textures": 100
+  },
+  "quality": "mobile",
+  "camera": {
+    "position": [
+      -0.8651987077040384,
+      9.355401830490502,
+      8.545834524526686
+    ],
+    "target": [
+      3.531733333403888,
+      -0.01242665853351355,
+      -0.8834166666394863
+    ],
+    "walking": false,
+    "surfaceHeight": -0.012426658533513546
+  },
+  "lighting": {
+    "exposure": 0.5,
+    "toneMapping": 4,
+    "environment": false,
+    "environmentIntensity": 1
+  },
+  "contextLost": false,
+  "recovery": {
+    "losses": 0,
+    "restores": 0,
+    "lastDurationMs": null
+  },
+  "failures": [],
+  "zones": [
+    {
+      "id": "swayambhu",
+      "state": "loaded",
+      "at": 2323
+    }
+  ],
+  "traffic": {
+    "active": 17,
+    "waiting": 9,
+    "recycled": 29,
+    "blocked": 23
+  },
+  "pedestrians": {
+    "checked": 180,
+    "yielded": 97,
+    "adjusted": 4
+  },
+  "birds": {
+    "count": 9,
+    "flight": "continuous varied paths; conservative area clearance"
+  },
+  "streaming": {
+    "active": 0,
+    "queued": 0,
+    "completed": 5
+  },
+  "cpuSectionsMs": {
+    "environmentCamera": {
+      "mean": 0.04,
+      "max": 0.4
+    },
+    "streamingFestivals": {
+      "mean": 0.05,
+      "max": 25
+    },
+    "traffic": {
+      "mean": 1.63,
+      "max": 24.3
+    },
+    "pedestrians": {
+      "mean": 1.86,
+      "max": 13.3
+    },
+    "cityWildlifeLabels": {
+      "mean": 0.07,
+      "max": 11.3
+    },
+    "audio": {
+      "mean": 0,
+      "max": 0.1
+    },
+    "render": {
+      "mean": 3.81,
+      "max": 131.7
+    }
+  },
+  "heritage": {
+    "durbar": {
+      "guardians": 0,
+      "roundedShrines": 0,
+      "vajraTrianglesReplaced": 0
+    },
+    "majudega": {
+      "guardians": 0,
+      "roundedShrines": 0,
+      "vajraTrianglesReplaced": 0
+    },
+    "swayambhu": {
+      "guardians": 20,
+      "roundedShrines": 72,
+      "vajraTrianglesReplaced": 260
+    }
+  },
+  "cityLife": {
+    "places": 3653,
+    "storefronts": 480,
+    "bridge": true,
+    "palaceReplacementTriangles": 0,
+    "civicSites": 2,
+    "commercialAnchors": 2,
+    "streets": {
+      "sidewalkPieces": 1735,
+      "crossings": 13,
+      "busStops": 3,
+      "lights": 59
+    },
+    "districtTraffic": {
+      "addedLanes": 301,
+      "restrictedLanes": 0
+    },
+    "error": null
+  },
+  "accuracy": "Unsurveyed reconstruction; see reference register"
+}

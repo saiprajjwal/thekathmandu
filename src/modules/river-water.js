@@ -6,7 +6,8 @@ const NOISE=`float riverHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*
 float riverNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
   return mix(mix(riverHash(i),riverHash(i+vec2(1,0)),f.x),mix(riverHash(i+vec2(0,1)),riverHash(i+vec2(1,1)),f.x),f.y);}
 `;
-const time={value:0};let ticking=false;
+const time={value:0},aarati={value:0},lamps={value:new Float32Array(9)};let ticking=false;
+export function setRiverAaratiLights(positions,amount){lamps.value.set(positions);aarati.value=amount;}
 function tick(now){time.value=now/1000;requestAnimationFrame(tick);}
 export const RIVER_PATTERN=/^(?:W_)?Knit_RiverWater(?:\.\d+)?$/;
 export function riverWaterParameters(){return {color:'#4f5443',roughness:.16,metalness:0,envMapIntensity:.9};}
@@ -21,9 +22,9 @@ export function finishRiverWater(root){
     const previous=material.onBeforeCompile,previousKey=material.customProgramCacheKey?.bind(material);
     material.onBeforeCompile=(shader,renderer)=>{
       previous?.call(material,shader,renderer);
-      shader.uniforms.uRiverTime=time;
+      shader.uniforms.uRiverTime=time;shader.uniforms.uRiverLamps=lamps;shader.uniforms.uRiverAarati=aarati;
       shader.vertexShader='varying vec3 vRiverW;\n'+shader.vertexShader.replace('#include <project_vertex>','vRiverW=(modelMatrix*vec4(transformed,1.0)).xyz;\n#include <project_vertex>');
-      shader.fragmentShader='uniform float uRiverTime;\nvarying vec3 vRiverW;\n'+NOISE+shader.fragmentShader
+      shader.fragmentShader='uniform float uRiverTime; uniform float uRiverAarati; uniform vec3 uRiverLamps[3]; vec3 riverNormalW;\nvarying vec3 vRiverW;\n'+NOISE+shader.fragmentShader
         .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
         {
           // 1 unit = 12 m. Two octaves of drifting value noise (about 1 m and 3 m across): irregular wind
@@ -37,7 +38,7 @@ export function finishRiverWater(root){
             float c=riverNoise(p),cx=riverNoise(p+vec2(e*f,0.0)),cz=riverNoise(p+vec2(0.0,e*f));
             g+=vec2(cx-c,cz-c)/(e)*amp/f;
           }
-          vec3 wn=normalize(vec3(-g.x,1.0,-g.y));
+          vec3 wn=normalize(vec3(-g.x,1.0,-g.y));riverNormalW=wn;
           vec3 geomW=normalize(cross(dFdx(vRiverW),dFdy(vRiverW)));
           float flat_=smoothstep(.85,.97,abs(geomW.y));
           normal=normalize(mix(normal,normalize((viewMatrix*vec4(wn,0.0)).xyz),flat_));
@@ -47,9 +48,24 @@ export function finishRiverWater(root){
           // silt streaks along the current
           float s=sin(dot(vRiverW.xz,vec2(9.,23.))+sin(vRiverW.x*3.1)*1.7-uRiverTime*.15)*.5+.5;
           diffuseColor.rgb*=mix(.9,1.08,s);
-        }`);
+        }`)
+        .replace('#include <opaque_fragment>',`// Analytic lamp highlights on the same rippled normal. No constant glow:
+        // changing the view or turning the ceremony off removes the highlights.
+        {
+          if(uRiverAarati>.001){
+          vec3 V=normalize(cameraPosition-vRiverW);
+          for(int lamp=0;lamp<3;lamp++){
+            vec3 delta=uRiverLamps[lamp]-vRiverW;
+            vec3 H=normalize(normalize(delta)+V+vec3(.000001));
+            float spec=pow(max(dot(riverNormalW,H),0.0),140.0);
+            float flicker=.9+.1*sin(uRiverTime*8.0+float(lamp)*2.1);
+            outgoingLight+=vec3(1.0,.51,.16)*spec*uRiverAarati*flicker*2.2/(1.0+dot(delta,delta));
+          }
+        }
+        }
+        #include <opaque_fragment>`);
     };
-    material.customProgramCacheKey=()=>(previousKey?previousKey():'')+'|river-v2';
+    material.customProgramCacheKey=()=>(previousKey?previousKey():'')+'|river-v3-lamp-highlights';
     material.needsUpdate=true;
   }});
   if(!ticking&&typeof requestAnimationFrame==='function'){ticking=true;requestAnimationFrame(tick);}
