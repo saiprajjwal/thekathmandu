@@ -1,7 +1,26 @@
+import {finishRiverWater} from './river-water.js';
 // Material-only refinements: preserve footprints, stair surfaces and dimensions.
 // NTB: white dome / thirteen-level spire / eastern gilded Vajra at Swayambhu;
 // PADT: gilt roofs, silver doors and carved timber at Pashupatinath.
+// Gilt and gilt copper: a fully metallic yellow mirrors the grey-blue valley sky and reads olive.
+// Warmer leaf, part metallic, with a faint warm lift so roofs, finials and doors read as gold everywhere.
+const GILDING=[
+  [/^(?:RefinedShrine_)?PBR_Gilt(?:\.\d+)?$/,'#d29a3a',.55,.35,'#2a1600',1],
+  [/^(?:PBR_GildedRoof|PSP_GildedCopper(?:_Heritage)?)(?:\.\d+)?$/,'#b8802c',.5,.42,'#1e1000',.6],
+  [/^PBR_Brass(?:\.\d+)?$/,'#b8893f',.6,.4,'#160c00',.8],
+];
+export function finishGilding(root){
+  const seen=new Set();
+  root.traverse(node=>{if(!node.isMesh)return;for(const material of [].concat(node.material)){
+    if(!material?.color||seen.has(material)||material.userData.gilding)continue;seen.add(material);
+    const rule=GILDING.find(([pattern])=>pattern.test(material.name||''));if(!rule)continue;
+    const [,color,metalness,roughness,emissive,env]=rule;
+    material.color.set(color);material.metalness=metalness;material.roughness=roughness;material.envMapIntensity=env;
+    material.emissive?.set(emissive);material.userData.gilding='20261026';material.needsUpdate=true;
+  }});
+}
 export function refineSiteMaterials(root,site){
+  finishGilding(root);finishRiverWater(root);
   if(site!=='swayambhu'&&site!=='pashupatinath')return;
   const seen=new Set();
   root.traverse(node=>{if(!node.isMesh)return;for(const material of [].concat(node.material)){
