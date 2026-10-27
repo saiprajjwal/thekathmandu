@@ -13297,19 +13297,23 @@ class nd {
     for (let s = 0; s < e.length; s++) {
       const a = e[s];
       try {
-        const i = await this.renderJob(a, `${s + 1}/${e.length}`),
-          n = `${a.film ? a.film + "-film" : a.place + (a.reel ? "-reel" : "-" + a.clips[0].shot.id)}_${a.aspect.replace(":", "x")}.mp4`,
-          o = Object.assign(document.createElement("a"), {
+        const n = `${a.film ? a.film + "-film" : a.place + (a.reel ? "-reel" : "-" + a.clips[0].shot.id)}_${a.aspect.replace(":", "x")}.mp4`;
+        a.fileName = n;
+        const i = await this.renderJob(a, `${s + 1}/${e.length}`);
+        if (!this.saveDir) {
+          const o = Object.assign(document.createElement("a"), {
             href: URL.createObjectURL(i),
             download: n
           });
-        document.body.appendChild(o), o.click(), o.remove(), t.push(`${n} (${(i.size / 1e6).toFixed(1)} MB)`), this.lastBlob = i, this.lastName = n;
+          document.body.appendChild(o), o.click(), o.remove();
+        }
+        t.push(`${n} (${(i.size / 1e6).toFixed(1)} MB)`), this.lastBlob = i, this.lastName = n;
       } catch (i) {
         console.error(i), t.push(`${a.film || a.place} ${a.aspect}: failed – ${i.message}`);
       }
       await Ca(400);
     }
-    this.say(`<h3>Done</h3>${t.join("<br>")}<br><span class="muted">The films are in your Downloads folder.</span>`), this.app.film.driving = !1, window.__filmDone = t;
+    this.say(`<h3>Done</h3>${t.join("<br>")}<br><span class="muted">${this.saveDir ? `Saved to the “${this.saveDir.name}” folder.` : "The films are in your Downloads folder."}</span>`), this.app.film.driving = !1, window.__filmDone = t;
   }
   async renderJob(e, t) {
     const {
@@ -13322,8 +13326,11 @@ class nd {
       // (100 s+ at 1080x1920) could fail to allocate at the very end. Later writes patch earlier bytes
       // (the mdat size), so keep the pieces in order and apply overlaps in place.
       pieces = [],
+      disk = this.saveDir ? await this.saveDir.getFileHandle(e.fileName || "film.mp4", { create: !0 }).then(h => h.createWritable().then(w => ({ h, w }))) : null,
+      diskWrites = [],
       write = (data, at) => {
         const bytes = data.slice();
+        if (disk) { diskWrites.push(disk.w.write({ type: "write", position: at, data: bytes })); return; }
         let end = pieces.length ? pieces[pieces.length - 1].at + pieces[pieces.length - 1].bytes.length : 0;
         if (at >= end) { pieces.push({ at, bytes }); return; }
         for (const piece of pieces) {
@@ -13380,7 +13387,7 @@ class nd {
         })), b % 15 === 0 && (this.say(`Rendering ${t} · <b>${this.data.places[u].name}</b> · ${p.title || p.id} · ${a}<br>frame ${b + 1} / ${g}`), await Ca(0));
       }
     }
-    return await r.flush(), r.close(), this.grade.uniforms.uFade.value = 0, n.finalize(), new Blob(pieces.map(piece => piece.bytes), {
+    return await r.flush(), r.close(), this.grade.uniforms.uFade.value = 0, n.finalize(), disk ? (await Promise.all(diskWrites), await disk.w.close(), await disk.h.getFile()) : new Blob(pieces.map(piece => piece.bytes), {
       type: "video/mp4"
     });
   }

@@ -180,6 +180,13 @@ export function installStudio(film) {
   };
   async function render(jobs) {
     if (!jobs.length || state.busy) { if (!jobs.length) status.textContent = 'Select at least one shot or film.'; return; }
+    // Chrome: write the MP4 straight into a folder the person picks. Large films then never go through a
+    // browser download (which can fail at the end with a network error). Elsewhere: a normal download.
+    film.saveDir = null;
+    if (typeof window.showDirectoryPicker === 'function') {
+      try { film.saveDir = await window.showDirectoryPicker({id: 'kathmandu-films', mode: 'readwrite', startIn: 'videos'}); }
+      catch (error) { if (error?.name === 'AbortError') { status.textContent = 'Pick a folder to save the video in.'; return; } }
+    }
     settings(); stop(); state.busy = true; $$('.ks-btn').forEach(b => b.disabled = true);
     bar.style.display = 'block'; fill.style.width = '0';
     now.hidden = false; now.innerHTML = '<i></i>Rendering · keep this tab in front';
@@ -187,7 +194,7 @@ export function installStudio(film) {
     finally {
       state.busy = false; $$('.ks-btn').forEach(b => b.disabled = false); fill.style.width = '100%'; now.hidden = true;
       const done = window.__filmDone || [];
-      status.innerHTML = `<b>Done.</b> ${done.map(esc).join(' · ')} — saved to your Downloads folder.`;
+      status.innerHTML = `<b>Done.</b> ${done.map(esc).join(' · ')} — saved to ${film.saveDir ? 'the “' + esc(film.saveDir.name) + '” folder' : 'your Downloads folder'}.`;
     }
   }
   if (promo) {
