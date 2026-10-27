@@ -1,0 +1,207 @@
+// Kathmandu Studio: the ?film=studio page. A preview stage on the left (or top on phones) and a panel with
+// the one-click promo short, ready-made films and every shot, each previewable before rendering to MP4.
+// Drives the existing film renderer (frameCanvas / setScene / ready / applyCamera / renderJobs) and never
+// changes how a frame is drawn, so studio renders and ?film= URL renders are identical.
+const CSS = `
+body.film.studio{--panel:420px;--ink:#f4efe6;--mute:#a59d90;--line:rgba(255,255,255,.09);--card:#15130f;--gold:#e7b551;--gold2:#c98a2b;background:#0b0a08}
+body.film.studio #scene{inset:0 var(--panel) 0 0!important;margin:auto!important;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06)}
+body.film.studio .film-ui{display:none!important}
+.ks{position:fixed;z-index:60;top:0;right:0;bottom:0;width:var(--panel);display:flex;flex-direction:column;background:linear-gradient(180deg,#14110d,#0d0b09);border-left:1px solid var(--line);color:var(--ink);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+.ks *{box-sizing:border-box}
+.ks-head{padding:22px 22px 14px;border-bottom:1px solid var(--line)}
+.ks-brand{display:flex;align-items:center;gap:10px}
+.ks-logo{width:34px;height:34px;border-radius:9px;background:radial-gradient(circle at 30% 30%,#ffd98a,#c98a2b 60%,#7a4a12);box-shadow:0 0 18px rgba(231,181,81,.35)}
+.ks-title{font:600 19px/1.1 Georgia,'Times New Roman',serif;letter-spacing:.2px}
+.ks-sub{color:var(--mute);font-size:12.5px;margin-top:3px}
+.ks-body{flex:1;overflow:auto;padding:16px 18px 24px;scrollbar-width:thin}
+.ks-hero{position:relative;border-radius:16px;padding:18px;background:linear-gradient(135deg,rgba(231,181,81,.18),rgba(160,40,30,.16) 60%,rgba(20,18,15,.2)),#17140f;border:1px solid rgba(231,181,81,.28);overflow:hidden}
+.ks-hero h2{margin:0 0 4px;font:600 21px/1.15 Georgia,serif}
+.ks-hero p{margin:0 0 12px;color:#d8cfbf;font-size:13px}
+.ks-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;margin:0 6px 6px 0;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font-size:12.5px;cursor:pointer;user-select:none}
+.ks-chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a1209;font-weight:600}
+.ks-field{display:block;margin:8px 0 0}
+.ks-field span{display:block;color:var(--mute);font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;margin-bottom:4px}
+.ks-field input{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:#0e0c0a;color:var(--ink);font:14px system-ui,sans-serif}
+.ks-field input:focus{outline:2px solid rgba(231,181,81,.5);border-color:transparent}
+.ks-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:12px;border:0;cursor:pointer;font:600 14px system-ui,sans-serif;color:#1a1209;background:linear-gradient(180deg,#f2c76a,#d39634);box-shadow:0 6px 20px rgba(211,150,52,.3)}
+.ks-btn:hover{filter:brightness(1.07)}.ks-btn:disabled{opacity:.45;cursor:default;filter:none}
+.ks-btn.ghost{background:rgba(255,255,255,.06);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.ks-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.ks-sec{margin:22px 2px 8px;color:var(--mute);font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase}
+.ks-film,.ks-place{border:1px solid var(--line);background:var(--card);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.ks-film{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.ks-film b{font:600 15px Georgia,serif}.ks-film small{display:block;color:var(--mute)}
+.ks-ph{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.ks-ph .dev{font-family:'Noto Sans Devanagari','Kohinoor Devanagari',sans-serif;color:var(--gold);font-size:12.5px}
+.ks-ph b{font:600 15px Georgia,serif;display:block}
+.ks-ph .n{margin-left:auto;color:var(--mute);font-size:12px}
+.ks-shots{display:none;padding:0 10px 10px}
+.ks-place.open .ks-shots{display:block}
+.ks-shot{display:flex;align-items:center;gap:10px;padding:8px 8px;border-radius:10px}
+.ks-shot:hover{background:rgba(255,255,255,.04)}
+.ks-shot.playing{background:rgba(231,181,81,.12)}
+.ks-shot label{flex:1;display:flex;gap:9px;align-items:center;cursor:pointer}
+.ks-shot input,.ks-film input{accent-color:var(--gold);width:16px;height:16px}
+.ks-shot .d{color:var(--mute);font-size:12px}
+.ks-play{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);cursor:pointer;display:grid;place-items:center;font-size:11px}
+.ks-play:hover{background:var(--gold);color:#1a1209}
+.ks-foot{padding:14px 18px 18px;border-top:1px solid var(--line);background:rgba(0,0,0,.25)}
+.ks-set{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ks-set select{background:#0e0c0a;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12.5px}
+.ks-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 6px;display:none}
+.ks-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d39634,#f2c76a);transition:width .25s}
+.ks-status{color:var(--mute);font-size:12.5px;min-height:18px}
+.ks-status b{color:var(--ink)}
+.ks-now{position:fixed;z-index:61;left:18px;top:16px;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);color:#f4efe6;font:12.5px system-ui,sans-serif;border:1px solid rgba(255,255,255,.08)}
+.ks-now i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e04b3a;margin-right:7px;vertical-align:1px;box-shadow:0 0 8px #e04b3a}
+@media (max-width:820px){
+ body.film.studio{--panel:0px}
+ body.film.studio #scene{inset:0 0 56vh 0!important;border-radius:0 0 14px 14px}
+ .ks{top:auto;left:0;width:auto;height:56vh;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0}
+}`;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clipLength = (data, clips) => clips.reduce((t, c) => t + (c[2] || data.places[c[0]]?.shots.find(s => s.id === c[1])?.dur || 0), 0);
+
+export function installStudio(film) {
+  const {data} = film, places = data.places, films = data.films || {};
+  document.body.classList.add('studio');
+  const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
+  const panelWidth = () => (innerWidth <= 820 ? 0 : 420);
+  // keep the frame inside the stage, not under the panel
+  const original = film.frameCanvas.bind(film);
+  film.frameCanvas = aspect => {
+    original(aspect);
+    const {w, h} = film.size(aspect), mobile = innerWidth <= 820;
+    const aw = innerWidth - panelWidth() - (mobile ? 16 : 56), ah = (mobile ? innerHeight * .44 : innerHeight) - (mobile ? 16 : 56);
+    const k = Math.min(aw / w, ah / h);
+    Object.assign(film.app.renderer.domElement.style, {width: `${Math.floor(w * k)}px`, height: `${Math.floor(h * k)}px`});
+  };
+
+  const el = document.createElement('aside'); el.className = 'ks';
+  const now = document.createElement('div'); now.className = 'ks-now'; now.hidden = true;
+  const promo = films.promo;
+  const state = {aspects: new Set(['9:16']), playing: null, token: 0, busy: false};
+  el.innerHTML = `
+  <div class="ks-head"><div class="ks-brand"><div class="ks-logo"></div><div><div class="ks-title">Kathmandu Studio</div>
+  <div class="ks-sub">Cinematic shots of the valley, rendered to MP4</div></div></div></div>
+  <div class="ks-body">
+   ${promo ? `<section class="ks-hero">
+     <h2>Promo short</h2>
+     <p>${promo.clips.length} fast cuts · ${Math.round(clipLength(data, promo.clips))}s · made for Reels, TikTok and Shorts</p>
+     <label class="ks-field"><span>Opening hook</span><input id="ks-hook" maxlength="60" value="${esc(promo.name)}"></label>
+     <label class="ks-field"><span>Under the hook</span><input id="ks-tag" maxlength="60" value="${esc(promo.tagline)}"></label>
+     <label class="ks-field"><span>End card</span><input id="ks-end" maxlength="60" value="${esc(data.endcard?.title)}"></label>
+     <label class="ks-field"><span>End card line (your handle)</span><input id="ks-endsub" maxlength="60" value="${esc(data.endcard?.sub)}" placeholder="Follow for the full tour"></label>
+     <div class="ks-row"><button class="ks-btn" id="ks-promo">Render promo short</button><button class="ks-btn ghost" id="ks-promo-play">▶ Preview cuts</button></div>
+   </section>` : ''}
+   <div class="ks-sec">Films</div>
+   ${Object.entries(films).filter(([k]) => k !== 'promo').map(([k, f]) => `<div class="ks-film"><input type="checkbox" class="ks-f" data-f="${esc(k)}" id="ksf-${esc(k)}">
+     <label for="ksf-${esc(k)}" style="flex:1;cursor:pointer"><b>${esc(f.name)}</b><small>${f.clips.length} shots · ${Math.round(clipLength(data, f.clips))}s · ${esc(f.tagline || '')}</small></label></div>`).join('')}
+   <div class="ks-sec">Places &amp; shots</div>
+   ${Object.entries(places).map(([k, p]) => `<div class="ks-place" data-p="${esc(k)}">
+     <div class="ks-ph"><div><b>${esc(p.name)}</b><span class="dev">${esc(p.local || '')}</span></div><span class="n">${p.shots.length} shot${p.shots.length > 1 ? 's' : ''} ▾</span></div>
+     <div class="ks-shots">${p.shots.map(s => `<div class="ks-shot" data-p="${esc(k)}" data-s="${esc(s.id)}">
+       <button class="ks-play" title="Preview">▶</button>
+       <label><input type="checkbox" class="ks-s" data-p="${esc(k)}" data-s="${esc(s.id)}"> ${esc(s.title || s.id)}</label><span class="d">${s.dur}s</span></div>`).join('')}</div></div>`).join('')}
+  </div>
+  <div class="ks-foot">
+   <div class="ks-set">
+    <span class="ks-chip" data-a="9:16" aria-pressed="true">▯ 9:16 Reels</span><span class="ks-chip" data-a="16:9" aria-pressed="false">▭ 16:9 YouTube</span>
+    <select id="ks-fps" title="Frame rate"><option value="30">30 fps</option><option value="60">60 fps</option></select>
+    <select id="ks-slow" title="Pace"><option value="1">normal pace</option><option value="1.5">slower ×1.5</option></select>
+    <span class="ks-chip" id="ks-titles" aria-pressed="${film.titles ? 'true' : 'false'}">Aa titles</span>
+   </div>
+   <button class="ks-btn" id="ks-go" style="width:100%">Render selected</button>
+   <div class="ks-bar"><i></i></div><div class="ks-status">Pick a shot to preview it, or render the promo short.</div>
+  </div>`;
+  document.body.append(el, now);
+  const $ = s => el.querySelector(s), $$ = s => [...el.querySelectorAll(s)];
+  const status = $('.ks-status'), bar = $('.ks-bar'), fill = $('.ks-bar i');
+
+  // the renderer reports progress through film.say(): show it in the panel, with a progress bar
+  film.say = html => {
+    status.innerHTML = html.replace(/<h3>|<\/h3>/g, ' ').replace(/<br>/g, ' · ');
+    const m = /frame (\d+) \/ (\d+)/.exec(html), c = /clip (\d+)\/(\d+)/.exec(html);
+    if (m) { bar.style.display = 'block'; const clip = c ? (+c[1] - 1) / +c[2] : 0, span = c ? 1 / +c[2] : 1; fill.style.width = `${Math.min(100, (clip + span * (+m[1] / +m[2])) * 100)}%`; }
+  };
+
+  const aspect = () => [...state.aspects][0] || '9:16';
+  async function preview(place, shots, label) {
+    const token = ++state.token; state.playing = label;
+    $$('.ks-shot').forEach(r => r.classList.toggle('playing', `${r.dataset.p}:${r.dataset.s}` === label));
+    film.frameCanvas(aspect());
+    let i = 0;
+    while (token === state.token) {
+      const {place: pl, shot} = shots[i % shots.length];
+      film.place = places[pl]; shot._cam = null; shot._look = null; film.setScene(shot); film.app.film.driving = true;
+      now.hidden = false; now.innerHTML = `<i></i>${esc(places[pl].name)} · ${esc(shot.title || shot.id)}`;
+      await film.ready(shot);
+      if (token !== state.token) return;
+      const dur = shot.dur; let t = 0, last = performance.now();
+      await new Promise(done => {
+        const step = () => {
+          if (token !== state.token) return done();
+          const n = performance.now(), dt = Math.min(.1, (n - last) / 1000); last = n; t += dt;
+          const u = shot.cut ? shot.cut[0] + (shot.cut[1] - shot.cut[0]) * Math.min(1, t / dur) : Math.min(1, t / dur);
+          film.applyCamera(shot, u); film.app.frame(dt);
+          if (t >= dur && shots.length > 1) return done();
+          if (t >= dur) { t = 0; }
+          requestAnimationFrame(step);
+        };
+        step();
+      });
+      i++;
+    }
+  }
+  const stop = () => { state.token++; now.hidden = true; $$('.ks-shot').forEach(r => r.classList.remove('playing')); };
+
+  $$('.ks-ph').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
+  $$('.ks-play').forEach(b => b.onclick = e => {
+    e.stopPropagation(); const r = b.closest('.ks-shot');
+    preview(r.dataset.p, [{place: r.dataset.p, shot: places[r.dataset.p].shots.find(s => s.id === r.dataset.s)}], `${r.dataset.p}:${r.dataset.s}`);
+  });
+  $$('.ks-chip[data-a]').forEach(c => c.onclick = () => {
+    const on = c.getAttribute('aria-pressed') !== 'true';
+    if (!on && state.aspects.size === 1) return;
+    c.setAttribute('aria-pressed', on); on ? state.aspects.add(c.dataset.a) : state.aspects.delete(c.dataset.a);
+    if (state.playing && !state.busy) film.frameCanvas(aspect());
+  });
+  $('#ks-titles').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); };
+
+  const settings = () => {
+    film.fps = +$('#ks-fps').value; film.slow = +$('#ks-slow').value; film.titles = $('#ks-titles').getAttribute('aria-pressed') === 'true';
+    if (promo) {
+      promo.name = $('#ks-hook').value.trim() || promo.name; promo.tagline = $('#ks-tag').value.trim();
+      data.endcard = {...(data.endcard || {}), title: $('#ks-end').value.trim(), sub: $('#ks-endsub').value.trim()};
+    }
+  };
+  async function render(jobs) {
+    if (!jobs.length || state.busy) { if (!jobs.length) status.textContent = 'Select at least one shot or film.'; return; }
+    settings(); stop(); state.busy = true; $$('.ks-btn').forEach(b => b.disabled = true);
+    bar.style.display = 'block'; fill.style.width = '0';
+    now.hidden = false; now.innerHTML = '<i></i>Rendering · keep this tab in front';
+    try { await film.renderJobs(jobs); }
+    finally {
+      state.busy = false; $$('.ks-btn').forEach(b => b.disabled = false); fill.style.width = '100%'; now.hidden = true;
+      const done = window.__filmDone || [];
+      status.innerHTML = `<b>Done.</b> ${done.map(esc).join(' · ')} — saved to your Downloads folder.`;
+    }
+  }
+  if (promo) {
+    $('#ks-promo').onclick = () => render([...state.aspects].map(a => ({film: 'promo', clips: film.clipsOf(promo), aspect: a})));
+    $('#ks-promo-play').onclick = () => { settings(); preview(null, film.clipsOf(promo), 'promo'); };
+  }
+  $('#ks-go').onclick = () => {
+    const jobs = [];
+    for (const a of state.aspects) {
+      for (const c of $$('.ks-s:checked')) jobs.push({place: c.dataset.p, clips: [{place: c.dataset.p, shot: places[c.dataset.p].shots.find(s => s.id === c.dataset.s)}], aspect: a});
+      for (const c of $$('.ks-f:checked')) jobs.push({film: c.dataset.f, clips: film.clipsOf(films[c.dataset.f]), aspect: a});
+    }
+    render(jobs);
+  };
+  addEventListener('resize', () => { if (!state.busy) film.frameCanvas(aspect()); });
+  // open on a moving shot rather than an empty stage
+  const first = promo ? film.clipsOf(promo) : [{place: 'valley', shot: places.valley?.shots[0]}];
+  if (first[0]?.shot) preview(null, first, 'promo');
+}

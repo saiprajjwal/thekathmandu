@@ -1,6 +1,7 @@
 import {naturalSurface,earthShader,stoneShader,asphaltShader} from '../natural-surfaces.js';
 import {insideFootprint} from '../district-layout.js';
 import {installCityLife} from '../city-life.js';
+import {installStudio} from '../film-studio.js';
 import {refineGuardians,refineVajra,refineShrineCaps} from '../guardian-detail.js';
 import {cameraKey,allowsSceneShortcut} from '../navigation-input.js';
 const STATIC_ASSETS=Object.freeze(await fetch("/asset-map.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}));
@@ -13023,7 +13024,7 @@ class nd {
         _look: null
       };
       if (a && a < i.dur) {
-        const o = (1 - a / i.dur) / 2;
+        const o = (1 - Math.min(1, a * (e.speed || 1) / i.dur)) / 2;   // speed > 1: a wider slice of the move in the same time
         n.dur = a, n.cut = [o, 1 - o];
       }
       return {
@@ -13036,58 +13037,7 @@ class nd {
     this.ui.innerHTML = e;
   }
   studio() {
-    const e = this.data.places;
-    let t = `<h3>Film studio</h3><div class="muted">Pick shots and formats, then Render. Each film downloads as an MP4. Keep this tab in front while it renders.</div>
-      <label><input type="checkbox" id="fa916" checked> Reels 9:16 (1080×1920)</label><label><input type="checkbox" id="fa169" checked> YouTube 16:9 (1920×1080)</label><br>
-      <label><input type="checkbox" id="freel"> join each place's shots into one film</label><label><input type="checkbox" id="ftitles" ${this.titles ? "checked" : ""}> titles</label>
-      <label>fps <select id="ffps"><option>30</option><option>60</option></select></label>
-      <label>length <select id="fslow"><option value="1">normal</option><option value="1.5">long ×1.5</option><option value="2">extra long ×2</option></select></label>`;
-    for (const [n, o] of Object.entries(e)) {
-      t += `<div class="place"><label><input type="checkbox" class="fplace" data-p="${n}"> ${o.name}</label></div>`;
-      for (const r of o.shots) t += `<label class="muted"><input type="checkbox" class="fshot" data-p="${n}" data-s="${r.id}"> ${r.title || r.id} (${r.dur}s)</label>`;
-    }
-    const s = Object.entries(this.data.films || {});
-    if (s.length) {
-      t += '<div class="place">Films (many places in one)</div>';
-      for (const [n, o] of s) t += `<label><input type="checkbox" class="ffilm" data-f="${n}"> ${o.name} (${o.clips.reduce((r, c) => r + (c[2] || this.data.places[c[0]].shots.find(h => h.id === c[1]).dur), 0)}s)</label>`;
-    }
-    t += '<br><button id="fgo">Render selected</button><button id="fall">Select all</button><div id="fstat" class="muted"></div>', this.say(t);
-    const a = n => this.ui.querySelector(n),
-      i = n => [...this.ui.querySelectorAll(n)];
-    i(".fplace").forEach(n => n.onchange = () => i(`.fshot[data-p="${n.dataset.p}"]`).forEach(o => {
-      o.checked = n.checked;
-    })), a("#fall").onclick = () => i(".fplace,.fshot,.ffilm").forEach(n => {
-      n.checked = !0;
-    }), a("#fgo").onclick = async () => {
-      this.fps = +a("#ffps").value, this.titles = a("#ftitles").checked, this.slow = +a("#fslow").value;
-      const n = [a("#fa916").checked && "9:16", a("#fa169").checked && "16:9"].filter(Boolean),
-        o = i(".fshot:checked").map(h => [h.dataset.p, h.dataset.s]),
-        r = [],
-        c = new Map();
-      for (const [h, d] of o) c.has(h) || c.set(h, []), c.get(h).push(e[h].shots.find(f => f.id === d));
-      for (const h of n) for (const [d, f] of c) if (a("#freel").checked) r.push({
-        place: d,
-        clips: f.map(u => ({
-          place: d,
-          shot: u
-        })),
-        aspect: h,
-        reel: !0
-      });else for (const u of f) r.push({
-        place: d,
-        clips: [{
-          place: d,
-          shot: u
-        }],
-        aspect: h
-      });
-      for (const h of n) for (const d of i(".ffilm:checked")) r.push({
-        film: d.dataset.f,
-        clips: this.clipsOf(this.data.films[d.dataset.f]),
-        aspect: h
-      });
-      await this.renderJobs(r);
-    };
+    return installStudio(this);
   }
   size(e) {
     const [t, s] = e === "9:16" ? [1080, 1920] : [1920, 1080];
@@ -13292,7 +13242,7 @@ class nd {
       m = a / this.fps,
       g = (b, v, x = .6) => Math.max(0, Math.min(1, (p - b) / x, (v - p) / x));
     if (r.save(), r.textAlign = "center", r.shadowColor = "rgba(0,0,0,0.55)", r.shadowBlur = 18 * u, i) {
-      const b = g(.6, 4.2);
+      const b = g(d.hookAt ?? .6, d.hookUntil ?? 4.2, d.hookAt != null ? .25 : .6);
       if (b > 0) {
         r.globalAlpha = b, r.fillStyle = "#fff";
         const v = f ? h * .2 : h * .16,
@@ -13300,7 +13250,7 @@ class nd {
         this.fit(r, d.name, "600 {}px Georgia, 'Times New Roman', serif", x * u, c * .86), r.fillText(d.name, c / 2, v), d.local && (r.font = `${Math.round(46 * u)}px 'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif`, r.fillText(d.local, c / 2, v + 64 * u)), r.globalAlpha = b * .85, r.font = `${Math.round(30 * u)}px system-ui, sans-serif`, r.fillText((d.tagline || "").toUpperCase(), c / 2, v + (d.local ? 118 : 60) * u);
       }
     } else if (e.film && o) {
-      const b = g(.7, 3.6),
+      const b = g(Math.min(.7, m * .12), Math.min(3.6, m - .25), Math.min(.6, m * .15)),
         v = this.data.places[t];
       if (b > 0) {
         r.globalAlpha = b * .92, r.fillStyle = "#fff", r.textAlign = f ? "center" : "left";
@@ -13372,7 +13322,7 @@ class nd {
     });
     r.configure(i), this.app.film.driving = !0;
     let c = 0;
-    const h = Math.round(.5 * this.fps),
+    const h = Math.max(1, Math.round((e.film && this.data.films[e.film]?.fade != null ? this.data.films[e.film].fade : .5) * this.fps)),
       d = s.map(f => f.shot);
     for (let f = 0; f < s.length; f++) {
       const {
