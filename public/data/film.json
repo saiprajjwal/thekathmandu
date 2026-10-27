@@ -2053,19 +2053,14 @@
       "local": "काठमाडौं",
       "tagline": "Every temple. Every street. Explorable.",
       "hookAt": 0.1,
-      "hookUntil": 3.0,
+      "hookUntil": 2.8,
       "fade": 0.1,
       "speed": 1.8,
       "clips": [
         [
-          "valley",
-          "himalaya",
-          3.2
-        ],
-        [
           "boudhanath",
           "eyes",
-          2.6
+          3.0
         ],
         [
           "pashupatinath",
@@ -2074,13 +2069,8 @@
         ],
         [
           "kathmandu-durbar",
-          "aerial",
-          2.8
-        ],
-        [
-          "swayambhunath",
-          "dusk",
-          2.6
+          "taleju",
+          2.4
         ],
         [
           "bhaktapur",
@@ -2088,9 +2078,24 @@
           2.4
         ],
         [
-          "patan-durbar",
-          "krishna",
+          "swayambhunath",
+          "stairs",
+          2.6
+        ],
+        [
+          "kathmandu-durbar",
+          "aerial",
           2.4
+        ],
+        [
+          "festivals",
+          "indra",
+          2.4
+        ],
+        [
+          "kathmandu-durbar",
+          "majudega",
+          2.2
         ],
         [
           "festivals",
@@ -2098,24 +2103,19 @@
           2.2
         ],
         [
-          "festivals",
-          "indra",
-          2.2
+          "changunarayan",
+          "hill",
+          2.4
         ],
         [
-          "festivals",
-          "tihar",
-          2.4
+          "valley",
+          "himalaya",
+          2.6
         ],
         [
           "boudhanath",
           "dusk",
-          2.6
-        ],
-        [
-          "valley",
-          "night",
-          4.5
+          4.6
         ]
       ]
     }
