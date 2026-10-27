@@ -319,7 +319,7 @@
       "shot": "balkumari",
       "samples": 25,
       "worstFraction": 0.837,
-      "nearHit": 2.437,
+      "nearHit": 2.436,
       "warnings": []
     },
     {
@@ -327,7 +327,7 @@
       "shot": "sindoor",
       "samples": 25,
       "worstFraction": 0.885,
-      "nearHit": 4.591,
+      "nearHit": 4.593,
       "warnings": []
     },
     {
@@ -335,7 +335,7 @@
       "shot": "garuda",
       "samples": 25,
       "worstFraction": 0.87,
-      "nearHit": 2.666,
+      "nearHit": 2.663,
       "warnings": []
     },
     {
@@ -343,7 +343,7 @@
       "shot": "hill",
       "samples": 25,
       "worstFraction": 0.877,
-      "nearHit": 6.713,
+      "nearHit": 6.863,
       "warnings": []
     },
     {
