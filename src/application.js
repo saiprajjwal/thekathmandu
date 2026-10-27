@@ -1,3 +1,5 @@
+import {naturalSurface,earthShader,stoneShader,asphaltShader} from '../natural-surfaces.js';
+import {insideFootprint} from '../district-layout.js';
 import {installCityLife} from '../city-life.js';
 import {refineGuardians,refineVajra,refineShrineCaps} from '../guardian-detail.js';
 import {cameraKey,allowsSceneShortcut} from '../navigation-input.js';
@@ -3516,6 +3518,7 @@ float bhash(float n){ return fract(sin(n * 12.9898 + 78.233) * 43758.5453); }
 }
 `,
   Ol = {
+    earth:earthShader,stone:stoneShader,asphalt:asphaltShader,
     brick: ns + `
   vec2 b = uvW / vec2(0.024, 0.009); b.x += step(1.0, mod(b.y, 2.0)) * 0.5;
   vec2 f = fract(b), id = floor(b); vec2 w = fwidth(b) * 1.2;
@@ -3765,8 +3768,8 @@ function Kl(l) {
       if (e.has(o)) return o;
       e.add(o), o.flatShading = !1, o.envMapIntensity = .6;
       const r = o.name || "",
-        c = ho[r.replace(/^W_/, "")];
-      return c ? (o.userData.detail = c.k === "brick" ? "bbrick" : "bknit", o.userData.bp = c) : o.userData.detail = jl(r), /Lamp_Glow|Glow|Fountain_Jet/.test(r) ? na(o, 4) : /Glass_Window/.test(r) ? na(o, 1.5) : /Knit_Flag/.test(r) ? ql(o) : a === "buildings" && !/Roof|Solar|Rail|WaterTank|Steel/.test(r) ? Gl(o) : a === "landmarks" && !/Water|Asphalt|Sidewalk|Grass|Pave|Floor/.test(r) ? Hl(o) : (a === "ground" || /Asphalt|Pave|Sidewalk|Street|Floor/.test(r)) && Ul(o), /Water/.test(r) && (o.roughness = .12, o.metalness = 0, /Glow/.test(r) || (o.emissive?.setRGB(.05, .075, .11), na(o, 1.6))), o.userData.detail && !o.userData.patched && ys(o, "det", () => {}), /Gold|Bronze/.test(r) && (o.metalness = .55, o.roughness = .32, /Gold/.test(r) && (o.color.setRGB(.95, .66, .18), o.emissive?.setRGB(.16, .09, 0))), o;
+        c = ho[r.replace(/^W_/, "")],physical=naturalSurface(r);
+      return physical ? (o.userData.detail=physical==='plain'?null:physical,delete o.userData.bp,o.roughness=Math.max(o.roughness,physical==='plain'?.1:.85)) : c ? (o.userData.detail = c.k === "brick" ? "bbrick" : "bknit", o.userData.bp = c) : o.userData.detail = jl(r), /Lamp_Glow|Glow|Fountain_Jet/.test(r) ? na(o, 4) : /Glass_Window/.test(r) ? na(o, 1.5) : /Knit_Flag/.test(r) ? ql(o) : a === "buildings" && !/Roof|Solar|Rail|WaterTank|Steel/.test(r) ? Gl(o) : a === "landmarks" && !/Water|Asphalt|Sidewalk|Grass|Pave|Floor/.test(r) ? Hl(o) : (a === "ground" || /Asphalt|Pave|Sidewalk|Street|Floor/.test(r)) && Ul(o), /Water/.test(r) && (o.roughness = .12, o.metalness = 0, /Glow/.test(r) || (o.emissive?.setRGB(.05, .075, .11), na(o, 1.6))), o.userData.detail && !o.userData.patched && ys(o, "det", () => {}), /Gold|Bronze/.test(r) && (o.metalness = .55, o.roughness = .32, /Gold/.test(r) && (o.color.setRGB(.95, .66, .18), o.emissive?.setRGB(.16, .09, 0))), o;
     });
     s.material = Array.isArray(s.material) ? n : n[0];
   });
@@ -4756,9 +4759,9 @@ class lc {
     }
     a || (a = new ArrayBuffer(0), t.count = 0, t.chunks = []), this.meta = t, this.data = new Int16Array(a);
     try {
-      this.erase = (await fetch("/data/city-erase.json", {
+      const exclusions = (await fetch("/data/city-erase.json", {
         cache: "no-cache"
-      }).then(i => i.json())).rects;
+      }).then(i => i.json()));this.erase=exclusions.rects;this.erasePolygons=exclusions.polygons||[];
     } catch {
       this.erase = [];
     }
@@ -4785,6 +4788,7 @@ class lc {
         const overlaps=mode==="footprint"?boxesOverlap({x:r,z:c,yaw:a[o+4]/t.angle,size:{length:a[o+2]/t.size,width:a[o+3]/t.size}},{x:(f+p)/2,z:-(u+m)/2,yaw:0,size:{length:p-f,width:m-u}},0):r>f&&r<p&&-c>u&&-c<m;
         if(overlaps){this.H[n*8+2]=0;this.H[n*8+3]=0;this.H[n*8+5]=0;}
       }
+      for(const f of this.erasePolygons||[])if(r>=f.minX&&r<=f.maxX&&c>=f.minZ&&c<=f.maxZ&&insideFootprint(r,c,f)){this.H[n*8+2]=0;this.H[n*8+3]=0;this.H[n*8+5]=0;break;}
     }
   }
   refreshBases(e) {
@@ -13109,7 +13113,7 @@ class nd {
     }), this.ctx.imageSmoothingQuality = "high", this.w = i, this.h = n, this.aspect = e;
   }
   P(e, t) {
-    const s = Array.isArray(e) ? e : [t[0] + Math.cos(ue.degToRad(e.a || 0)) * (e.r || 0), t[1] + Math.sin(ue.degToRad(e.a || 0)) * (e.r || 0), e.h],
+    const s = Array.isArray(e) ? e : e.x!==undefined ? [e.x,e.y,e.h] : [t[0] + Math.cos(ue.degToRad(e.a || 0)) * (e.r || 0), t[1] + Math.sin(ue.degToRad(e.a || 0)) * (e.r || 0), e.h],
       a = yt(s[0], s[1], 0);
     return !Array.isArray(e) && e.z !== void 0 ? (a.y = e.z, a) : (a.y = this.groundAt(a.x, a.z) + (s[2] ?? e.h ?? 0), a);
   }

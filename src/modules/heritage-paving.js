@@ -31,10 +31,13 @@ export function finishHeritagePaving(root,site){
         float mortar=min(seams.x,seams.y),fade=1.0-smoothstep(.25,.8,max(pixel.x,pixel.y));
         float course=mix(.98,mix(.80,.95+grain*.08,mortar),fade);
         float horizontal=smoothstep(.90,.98,abs(normalize(cross(dFdx(vHeritageFloor),dFdy(vHeritageFloor))).y));
-        float damp=1.0-.12*(1.0-smoothstep(-.30,-.08,vHeritageFloor.y));
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.38,.34)*course*damp,max(horizontal,wallMask));
+        float riverfront=${site==='pashupatinath'?'1.0':'0.0'}*step(343.0,vHeritageFloor.x)*step(vHeritageFloor.x,357.0)*step(-62.0,vHeritageFloor.z)*step(vHeritageFloor.z,-43.0)*(1.0-smoothstep(.01,.08,vHeritageFloor.y));
+        float damp=riverfront*(1.0-smoothstep(-.60,-.12,vHeritageFloor.y));
+        vec3 dryStone=mix(vec3(.40,.38,.34),vec3(.255,.245,.225),riverfront);
+        diffuseColor.rgb=mix(diffuseColor.rgb,dryStone*course*(1.0-.34*damp),max(horizontal,wallMask));
+        roughnessFactor=mix(roughnessFactor,.42,damp*.85);
       `);
     };
-    material.customProgramCacheKey=()=>site+'-ashlar-floor-v3-'+(stone?'stone':'paving');replacements.set(old,material);return material;
+    material.customProgramCacheKey=()=>site+'-ashlar-floor-v4-'+(stone?'stone':'paving');replacements.set(old,material);return material;
   });mesh.material=array?materials:materials[0];});
 }

@@ -1,3 +1,4 @@
+import {insideFootprint,legacyPalaceGround} from './district-layout.js';
 export function insideRotatedBuilding(x,z,y,building,margin=.025){
   const dx=x-building.x,dz=z-building.z,c=Math.cos(building.angle),s=Math.sin(building.angle);
   return Math.abs(c*dx-s*dz)<building.width*.5+margin&&Math.abs(s*dx+c*dz)<building.depth*.5+margin&&y>building.base-.02&&y<building.base+building.height+margin;
@@ -16,6 +17,7 @@ export function diskTouchesBox(cx,cz,r,minX,minZ,maxX,maxZ){
   const dx=Math.max(minX-cx,0,cx-maxX),dz=Math.max(minZ-cz,0,cz-maxZ);
   return dx*dx+dz*dz<=r*r;
 }
+const legacyPalaceCollider=id=>/^Narayanhiti_(?!Main$|Wing_)/.test(id)||/^NH_Gate/.test(id);
 export class CollisionWorld {
   constructor(city,streamer,walkMasks,terrain){this.city=city;this.streamer=streamer;this.walkMasks=walkMasks;this.terrain=terrain;this.chunkGrid=null;this.loadedRects=[];this.lastRefresh=0;this.cache=new Map();this.detailedGrid=new Map();this.surfaceGrid=new Map();this.revision=0;this.buildingGrid=new Map();this.indexedChunks=new Set();this.indexedNeighborhoods=new Set();this.indexedData=null;this.emptyCandidates=[];this.walkGrid=new Map();}
   loadWalkSurfaces(records){
@@ -53,7 +55,8 @@ export class CollisionWorld {
   }
   loadSurfaces(triangles){for(const t of triangles){const xs=[t[0],t[3],t[6]],zs=[t[1],t[4],t[7]];for(let x=Math.floor(Math.min(...xs)/4);x<=Math.floor(Math.max(...xs)/4);x++)for(let z=Math.floor(Math.min(...zs)/4);z<=Math.floor(Math.max(...zs)/4);z++){const key=x+','+z;if(!this.surfaceGrid.has(key))this.surfaceGrid.set(key,[]);this.surfaceGrid.get(key).push(t);}}}
   surfaceHeight(x,z,ceiling=Infinity){let height=this.terrain.heightAt(x,z);for(const triangle of this.surfaceGrid.get(Math.floor(x/4)+','+Math.floor(z/4))||[]){const y=triangleHeight(x,z,triangle);if(y!==null&&y<=ceiling&&y>height)height=y;}const support=this.walkSurfaceAt(x,z,ceiling);return support?Math.max(height,support.height):height;}
-  loadDetailed(records){this.revision++;for(const item of records){const b=item.bounds;for(let x=Math.floor(b[0]/4);x<=Math.floor(b[3]/4);x++)for(let z=Math.floor(b[1]/4);z<=Math.floor(b[4]/4);z++){const key=x+','+z;if(!this.detailedGrid.has(key))this.detailedGrid.set(key,[]);this.detailedGrid.get(key).push(item);}}this.cache.clear();}
+  loadDetailed(records){this.revision++;for(const item of records){if(this.legacyPalaceReplaced&&legacyPalaceCollider(item.id))continue;const b=item.bounds;for(let x=Math.floor(b[0]/4);x<=Math.floor(b[3]/4);x++)for(let z=Math.floor(b[1]/4);z<=Math.floor(b[4]/4);z++){const key=x+','+z;if(!this.detailedGrid.has(key))this.detailedGrid.set(key,[]);this.detailedGrid.get(key).push(item);}}this.cache.clear();}
+  clearLegacyPalace(){this.legacyPalaceReplaced=true;for(const [key,items]of this.detailedGrid)this.detailedGrid.set(key,items.filter(item=>!legacyPalaceCollider(item.id)));this.revision++;this.cache.clear();}
   refresh(){
     if(!this.city.H||!this.city.meta)return;
     const now=performance.now();if(this.chunkGrid&&this.indexedData===this.city.H&&now-this.lastRefresh<750)return;this.lastRefresh=now;
@@ -98,8 +101,8 @@ export class CollisionWorld {
   query(x,z,y,walkSurface=null){
     const ground=this.terrain.heightAt(x,z);
     const detailed=this.loadedRects.some(r=>x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ);
-    for(const item of this.detailedGrid.get(Math.floor(x/4)+','+Math.floor(z/4))||[]){const b=item.bounds;if(x>b[0]-.02&&x<b[3]+.02&&z>b[1]-.02&&z<b[4]+.02&&y>b[2]-.02&&y<b[5]+.04&&!(walkSurface?.source===item.id&&y>walkSurface.height+.025))return true;}
-    if(!walkSurface&&detailed&&y<ground+.7&&this.walkMasks.blocked(x,z))return true;
+    for(const item of this.detailedGrid.get(Math.floor(x/4)+','+Math.floor(z/4))||[]){const b=item.bounds;if(x>b[0]-.02&&x<b[3]+.02&&z>b[1]-.02&&z<b[4]+.02&&y>b[2]-.02&&y<b[5]+.04&&(!item.footprint||insideFootprint(x,z,item.footprint))&&!(walkSurface?.source===item.id&&y>walkSurface.height+.025))return true;}
+    if(!walkSurface&&detailed&&y<ground+.7&&this.walkMasks.blocked(x,z)&&!(this.legacyPalaceReplaced&&legacyPalaceGround(x,z)))return true;
     if(!this.chunkGrid)return false;
     const data=this.city.H;
     for(const i of this.buildingCandidates(x,z)){

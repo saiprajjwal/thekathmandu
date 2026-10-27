@@ -1,0 +1,10 @@
+// Small repeated architectural parts share geometry and one instanced draw per material.
+export class ArchitectureBatch{
+ constructor(T,name){this.T=T;this.group=new T.Group();this.group.name=name;this.batches=new Map();this.materials={};this.geometries={box:new T.BoxGeometry(1,1,1),cylinder:new T.CylinderGeometry(1,1,1,24)};const arch=new T.Shape();arch.moveTo(-.5,-.5);arch.lineTo(.5,-.5);arch.lineTo(.5,0);arch.absarc(0,0,.5,0,Math.PI,false);arch.lineTo(-.5,-.5);this.geometries.arch=new T.ExtrudeGeometry(arch,{depth:1,bevelEnabled:false,curveSegments:12});}
+ material(name,colour,roughness=.85,metalness=0){return this.materials[name]??=new this.T.MeshStandardMaterial({color:colour,roughness,metalness});}
+ part(type,material,x,y,z,w,h,d,yaw=0){if(Math.min(w,h,d)<=0)return;const T=this.T,key=type+':'+material.uuid;let batch=this.batches.get(key);if(!batch){batch={geometry:this.geometries[type],material,matrices:[]};this.batches.set(key,batch);}const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw);batch.matrices.push(new T.Matrix4().compose(new T.Vector3(x,y,z),q,new T.Vector3(w,h,d)));}
+ box(material,x,y,z,w,h,d,yaw=0){this.part('box',material,x,y,z,w,h,d,yaw);}
+ column(material,x,y,z,r,h){this.part('cylinder',material,x,y,z,r,h,r);}
+ finish(){for(const b of this.batches.values()){const m=new this.T.InstancedMesh(b.geometry,b.material,b.matrices.length);b.matrices.forEach((matrix,i)=>m.setMatrixAt(i,matrix));m.castShadow=true;m.receiveShadow=true;m.computeBoundingSphere();this.group.add(m);}return this.group;}
+}
+export function footprintMesh(T,f,height,material,base=0){const shape=new T.Shape(f.outer.map(p=>new T.Vector2(p.x,-p.z)));for(const hole of f.holes||[])shape.holes.push(new T.Path(hole.map(p=>new T.Vector2(p.x,-p.z))));const geometry=new T.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,curveSegments:12});geometry.rotateX(-Math.PI/2);const mesh=new T.Mesh(geometry,material);mesh.position.y=base;mesh.castShadow=true;mesh.receiveShadow=true;return mesh;}

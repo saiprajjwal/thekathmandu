@@ -1,5 +1,7 @@
 # Central Kathmandu city life expansion — 25 October 2026
 
+Historical release notes. The civic models, mapped precincts and streets were subsequently expanded in [Four-district release](Four_district_release.md).
+
 This release improves central Kathmandu shopping streets and makes mapped businesses discoverable. It is not a survey, a complete valley inventory, or a claim that every storefront has been individually recreated.
 
 ## Delivered
