@@ -4826,7 +4826,7 @@ class lc {
       o = new ct(),
       r = new Map();
     for (const h of this.meta.chunks) {
-      const d = Math.floor(h.cx / 200) + "," + Math.floor(h.cz / 200);
+      const d = Math.floor(h.cx / 25) + "," + Math.floor(h.cz / 25);
       r.has(d) || r.set(d, []);
       for (let f = 0; f < h.count; f++) {
         const u = h.offset + f;
@@ -6063,7 +6063,7 @@ class CharacterLodSystem {
       else if(/pants|cargo/.test(name))mat.color.set(["#29384a","#44433c","#383b42","#54504a"][(e.vi||0)%4]);
     }});
     t.feet||=(calibrateFeet(t.obj,()=>new Vector3()));
-    return t.walk?.setEffectiveWeight(1), t.idle?.setEffectiveWeight(0), t.walk && (t.walk.time = Math.random() * t.walk.getClip().duration), t.obj.visible = !0, this.group.add(t.obj), t;
+    return t.deferredDelta=0,t.walk?.setEffectiveWeight(1), t.idle?.setEffectiveWeight(0), t.walk && (t.walk.time = Math.random() * t.walk.getClip().duration), t.obj.visible = !0, this.group.add(t.obj), t;
   }
   release(e) {
     const t = e.real;
@@ -6127,8 +6127,15 @@ class CharacterLodSystem {
     }
     return s;
   }
+  setView(camera){
+    if(!camera)return;camera.updateMatrixWorld();
+    this.viewFrustum ||= new Ar.Frustum();this.viewMatrix ||= new Matrix4();this.bodySphere ||= new Ar.Sphere(new Vector3(),.8);
+    this.viewFrustum.setFromProjectionMatrix(this.viewMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  }
   pose(e, t, s, a, i, n) {
     const o = e.real;
+    if(this.viewFrustum){this.bodySphere.center.copy(t);this.bodySphere.center.y+=.10;if(!this.viewFrustum.intersectsSphere(this.bodySphere)){o.obj.visible=false;o.deferredDelta=(o.deferredDelta||0)+n;return;}}
+    o.obj.visible=true;n+=(o.deferredDelta||0);o.deferredDelta=0;
     o.obj.position.copy(t), o.obj.rotation.set(0, s, 0), o.obj.scale.setScalar(1 / 12), o.walk && o.idle && (o.walk.setEffectiveWeight(a), o.idle.setEffectiveWeight(1 - a), o.walk.timeScale = ue.clamp(i/Dc,.15,1.8)), o.mixer.update(n);
     o.obj.updateMatrixWorld(true);
     o.obj.position.y+=footCorrection(o.feet||[],1/12,this.ground,t.y);
@@ -6650,6 +6657,7 @@ class PedestrianSystem {
     }, this.uSindoor = {
       value: 0
     }, this.mat = Gc(this.uTime, this.uHoli, this.uSindoor), this.geos = Object.fromEntries(Object.entries(Ic).map(([s, a]) => [s, Gr(a())])), this.m = new Matrix4(), this.q = new Quaternion(), this.p = new Vector3(), this.d = new Vector3(), this.up = new Vector3(0, 1, 0), this.one = new Vector3(1, 1, 1), this.focus = new Vector3(), this.reseedTimer = 0, this.stupas = jc.map(([s, a]) => Ae(s, a)), this.real = new CharacterLodSystem(e), this.masks = new WalkMaskSystem(), this.masks.onLoad(() => {
+      this.collision?.emptyCells.clear();
       for (const s of this.people) s.linger && s.sq && this.masks.blocked(s.pos.x, s.pos.z) && (s.pos = this.inSquare(s.sq), s.goal = s.pos.clone(), s.show = null);
     });
     this.spacing=new PedestrianSpacing();
@@ -6910,7 +6918,7 @@ class PedestrianSystem {
     e = Math.min(e, .1);
     const a = this.people.length,
       i = Math.round(a * this.density);
-    if (s && this.real.assign(this.people, i, s.position), this.reseedTimer -= e, this.reseedTimer <= 0 && s) {
+    if (s && (this.real.setView(s),this.real.assign(this.people, i, s.position)), this.reseedTimer -= e, this.reseedTimer <= 0 && s) {
       this.reseedTimer = .25;
       let n = 12;
       for (let o = 0; o < a && n > 0; o++) {
@@ -13747,7 +13755,7 @@ async function od() {
     ma = rawDelta => {
       const T=Math.min(rawDelta,.05)*(getPreferences().calmScene?.5:1);
       frameProfile?.start();
-      Te.collision?.refresh();
+      Te.collision?.beginFrame();Te.collision?.refresh();
       t.info.reset(), Qe += T, $.uTime.value = Qe, Be.active || f.sample(rawDelta);
       const be = z.get("time");
       let Ye = (z.get("timeTarget") - be + 1) % 1;
@@ -13830,8 +13838,8 @@ async function od() {
     }, 1e3);
   }
   Te.traffic = K, Te.pedestrians = Q, Te.pigeons=ze, Te.weather = k, Te.dashain = P, Te.tihar = je, Te.indra = we, Te.pashupati = ye, Te.holi = L, Te.sindoor = te, Te.shivaratri = Pe, Te.sitesLife = Me, Te.staticPeople = _, window.__ek = Te, Te.THREE_V = Vector3, Te.cityLod = m, Te.himalaya = b, Te.roadLife = Ce;
-  const originalMaskBlocked=Q.masks.blocked.bind(Q.masks);Te.collision=new CollisionWorld(m,x,{blocked:originalMaskBlocked},p);Te.collision.refresh();Q.masks.blocked=(px,pz)=>Te.collision.blocked(px,pz,Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+1)+.08);
-  ze.collision=Te.collision;Me.collision=Te.collision;ye.collision=Te.collision;
+  const originalMaskBlocked=Q.masks.blocked.bind(Q.masks);Te.collision=new CollisionWorld(m,x,{blocked:originalMaskBlocked,masks:Q.masks.masks},p);Te.collision.refresh();Q.masks.blocked=(px,pz)=>Te.collision.pedestrianBlocked(px,pz);
+  Q.collision=Te.collision;ze.collision=Te.collision;Me.collision=Te.collision;ye.collision=Te.collision;
   Q.real.ground=(px,pz,ceiling)=>Te.collision.walkHeight(px,pz,ceiling);
   Q.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+1);w.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz);K.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+1);
   fetch("data/heritage-walk-surfaces.json").then(r=>r.json()).then(data=>Te.collision.loadWalkSurfaces(data.surfaces)).catch(error=>console.warn("Heritage walking data unavailable",error.message));

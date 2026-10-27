@@ -1,3 +1,4 @@
+function cellKey(x,z){return x>=-1048576&&x<1048576&&z>=-1048576&&z<1048576?(x+1048576)*2097152+z+1048576:x+','+z;}
 // Local body clearance for displayed people, separate from their route goals.
 // Positions and radii use world units; 0.025 u is a 30 cm body radius.
 function segmentDistance2(px,pz,ax,az,bx,bz){
@@ -7,7 +8,7 @@ function segmentDistance2(px,pz,ax,az,bx,bz){
 }
 export class PedestrianSpacing{
   constructor(radius=.025){this.radius=radius;this.cell=.25;this.grid=new Map();this.entries=new Map();this.frame=0;this.metrics={checked:0,yielded:0,adjusted:0};}
-  key(x,z){return Math.floor(x/this.cell)+','+Math.floor(z/this.cell);}
+  key(x,z){return cellKey(Math.floor(x/this.cell),Math.floor(z/this.cell));}
   insert(person,x,z,stationary=false,y=0){
     const old=this.entries.get(person);if(old)this.grid.get(old.key)?.delete(old);
     const entry={person,x,y,z,stationary,key:this.key(x,z),order:this.entries.size};
@@ -22,7 +23,7 @@ export class PedestrianSpacing{
   }
   neighbors(x,z){
     const found=[],cx=Math.floor(x/this.cell),cz=Math.floor(z/this.cell);
-    for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(const entry of this.grid.get((cx+dx)+','+(cz+dz))||[])found.push(entry);
+    for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(const entry of this.grid.get(cellKey(cx+dx,cz+dz))||[])found.push(entry);
     return found;
   }
   move(entry,x,z){

@@ -1,0 +1,288 @@
+{
+  "before": {
+    "schema": 1,
+    "durationSeconds": 22,
+    "frames": 657,
+    "frameTimeMs": {
+      "median": 28.2,
+      "p95": 46.8,
+      "p99": 153.3
+    },
+    "renderer": {
+      "calls": 1210,
+      "triangles": 8136618,
+      "geometries": 542,
+      "textures": 312
+    },
+    "quality": "balanced",
+    "camera": {
+      "position": [
+        -0.8651987077040384,
+        9.355401830490502,
+        8.545834524526686
+      ],
+      "target": [
+        3.531733333403888,
+        -0.01242665853351355,
+        -0.8834166666394863
+      ],
+      "walking": false,
+      "surfaceHeight": -0.012426658533513546
+    },
+    "lighting": {
+      "exposure": 0.5,
+      "toneMapping": 4,
+      "environment": true,
+      "environmentIntensity": 0.45999999999999996
+    },
+    "contextLost": false,
+    "recovery": {
+      "losses": 0,
+      "restores": 0,
+      "lastDurationMs": null
+    },
+    "failures": [],
+    "zones": [
+      {
+        "id": "swayambhu",
+        "state": "loaded",
+        "at": 2961
+      },
+      {
+        "id": "thamel",
+        "state": "loaded",
+        "at": 2989
+      }
+    ],
+    "traffic": {
+      "active": 51,
+      "waiting": 20,
+      "recycled": 19,
+      "blocked": 49
+    },
+    "pedestrians": {
+      "checked": 500,
+      "yielded": 185,
+      "adjusted": 20
+    },
+    "birds": {
+      "count": 12,
+      "flight": "continuous varied paths; conservative area clearance"
+    },
+    "streaming": {
+      "active": 0,
+      "queued": 0,
+      "completed": 6
+    },
+    "cpuSectionsMs": {
+      "environmentCamera": {
+        "mean": 0.11,
+        "max": 10.7
+      },
+      "streamingFestivals": {
+        "mean": 0.09,
+        "max": 27.4
+      },
+      "traffic": {
+        "mean": 6.84,
+        "max": 56.5
+      },
+      "pedestrians": {
+        "mean": 9.21,
+        "max": 50.6
+      },
+      "cityWildlifeLabels": {
+        "mean": 0.19,
+        "max": 29
+      },
+      "audio": {
+        "mean": 0,
+        "max": 0.1
+      },
+      "render": {
+        "mean": 11.88,
+        "max": 437.6
+      }
+    },
+    "heritage": {
+      "majudega": {
+        "guardians": 0,
+        "roundedShrines": 0,
+        "vajraTrianglesReplaced": 0
+      },
+      "durbar": {
+        "guardians": 0,
+        "roundedShrines": 0,
+        "vajraTrianglesReplaced": 0
+      },
+      "swayambhu": {
+        "guardians": 20,
+        "roundedShrines": 72,
+        "vajraTrianglesReplaced": 260
+      }
+    },
+    "cityLife": {
+      "places": 3653,
+      "storefronts": 480,
+      "bridge": true,
+      "palaceReplacementTriangles": 25290,
+      "civicSites": 2,
+      "commercialAnchors": 2,
+      "streets": {
+        "sidewalkPieces": 1735,
+        "crossings": 13,
+        "busStops": 3,
+        "lights": 59
+      },
+      "districtTraffic": {
+        "addedLanes": 301,
+        "restrictedLanes": 0
+      },
+      "error": null
+    },
+    "accuracy": "Unsurveyed reconstruction; see reference register"
+  },
+  "after": {
+    "schema": 1,
+    "durationSeconds": 32,
+    "frames": 1106,
+    "frameTimeMs": {
+      "median": 25.8,
+      "p95": 36.3,
+      "p99": 89
+    },
+    "renderer": {
+      "calls": 1159,
+      "triangles": 6664316,
+      "geometries": 823,
+      "textures": 282
+    },
+    "quality": "balanced",
+    "camera": {
+      "position": [
+        -0.8651987077040388,
+        9.355401830490502,
+        8.545834524526686
+      ],
+      "target": [
+        3.5317333334038876,
+        -0.012426658533513548,
+        -0.8834166666394861
+      ],
+      "walking": false,
+      "surfaceHeight": -0.012426658533513546
+    },
+    "lighting": {
+      "exposure": 0.5,
+      "toneMapping": 4,
+      "environment": true,
+      "environmentIntensity": 0.45999999999999996
+    },
+    "contextLost": false,
+    "recovery": {
+      "losses": 0,
+      "restores": 0,
+      "lastDurationMs": null
+    },
+    "failures": [],
+    "zones": [
+      {
+        "id": "swayambhu",
+        "state": "loaded",
+        "at": 2719
+      },
+      {
+        "id": "thamel",
+        "state": "loaded",
+        "at": 2745
+      }
+    ],
+    "traffic": {
+      "active": 39,
+      "waiting": 19,
+      "recycled": 45,
+      "blocked": 61
+    },
+    "pedestrians": {
+      "checked": 500,
+      "yielded": 191,
+      "adjusted": 19
+    },
+    "birds": {
+      "count": 12,
+      "flight": "continuous varied paths; conservative area clearance"
+    },
+    "streaming": {
+      "active": 0,
+      "queued": 0,
+      "completed": 6
+    },
+    "cpuSectionsMs": {
+      "environmentCamera": {
+        "mean": 0.07,
+        "max": 11.4
+      },
+      "streamingFestivals": {
+        "mean": 0.07,
+        "max": 27.1
+      },
+      "traffic": {
+        "mean": 4.87,
+        "max": 42.3
+      },
+      "pedestrians": {
+        "mean": 7.43,
+        "max": 51.1
+      },
+      "cityWildlifeLabels": {
+        "mean": 0.14,
+        "max": 19.4
+      },
+      "audio": {
+        "mean": 0,
+        "max": 0.1
+      },
+      "render": {
+        "mean": 12.96,
+        "max": 439.9
+      }
+    },
+    "heritage": {
+      "majudega": {
+        "guardians": 0,
+        "roundedShrines": 0,
+        "vajraTrianglesReplaced": 0
+      },
+      "durbar": {
+        "guardians": 0,
+        "roundedShrines": 0,
+        "vajraTrianglesReplaced": 0
+      },
+      "swayambhu": {
+        "guardians": 20,
+        "roundedShrines": 72,
+        "vajraTrianglesReplaced": 260
+      }
+    },
+    "cityLife": {
+      "places": 3653,
+      "storefronts": 480,
+      "bridge": true,
+      "palaceReplacementTriangles": 25290,
+      "civicSites": 2,
+      "commercialAnchors": 2,
+      "streets": {
+        "sidewalkPieces": 1735,
+        "crossings": 13,
+        "busStops": 3,
+        "lights": 59
+      },
+      "districtTraffic": {
+        "addedLanes": 301,
+        "restrictedLanes": 0
+      },
+      "error": null
+    },
+    "accuracy": "Unsurveyed reconstruction; see reference register"
+  }
+}

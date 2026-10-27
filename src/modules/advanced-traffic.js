@@ -53,7 +53,8 @@ export function installTrafficSafety(Type,Vector3,Box3){
       v.lane.sample(Math.max(0,Math.min(v.s,v.lane.len)),proposed,direction);if(v.dir<0)direction.negate();this.side.crossVectors(direction,this.up).normalize();
       const roadOffset=v.lane.widthMetres?Math.max(0,(v.lane.widthMetres/12-size.width)*.5-.02):.18;
       const offset=v.lane.oneway?0:Math.min(v.lane.off??(.065+v.lane.w*.025),roadOffset);proposed.addScaledVector(this.side,offset);proposed.y=Math.max(this.surfaceHeight?this.surfaceHeight(proposed.x,proposed.z):this.terrain.heightAt(proposed.x,proposed.z),0)+.035;
-      const mask=this.masks,clearAt=()=>footprintClear(mask,proposed.x,proposed.z,direction.x,direction.z,size,proposed.y);
+      const mask=this.masks;let checkedX,checkedZ,checkedY,checkedResult;
+      const clearAt=()=>{if(proposed.x===checkedX&&proposed.z===checkedZ&&proposed.y===checkedY)return checkedResult;checkedX=proposed.x;checkedZ=proposed.z;checkedY=proposed.y;return checkedResult=footprintClear(mask,checkedX,checkedZ,direction.x,direction.z,size,checkedY);};
       if(!clearAt())proposed.addScaledVector(this.side,-offset);previous.copy(v.hasSafe?v.lastSafe:proposed);
       const target=Math.atan2(-direction.z,direction.x);if(v.yaw===undefined)v.yaw=target;
       const turn=Math.atan2(Math.sin(target-v.yaw),Math.cos(target-v.yaw)),yaw=v.yaw+Math.max(-dt*2.5,Math.min(dt*2.5,turn));

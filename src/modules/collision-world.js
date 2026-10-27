@@ -19,19 +19,19 @@ export function diskTouchesBox(cx,cz,r,minX,minZ,maxX,maxZ){
 }
 const legacyPalaceCollider=id=>/^Narayanhiti_(?!Main$|Wing_)/.test(id)||/^NH_Gate/.test(id);
 export class CollisionWorld {
-  constructor(city,streamer,walkMasks,terrain){this.city=city;this.streamer=streamer;this.walkMasks=walkMasks;this.terrain=terrain;this.chunkGrid=null;this.loadedRects=[];this.lastRefresh=0;this.cache=new Map();this.detailedGrid=new Map();this.surfaceGrid=new Map();this.revision=0;this.buildingGrid=new Map();this.indexedChunks=new Set();this.indexedNeighborhoods=new Set();this.indexedData=null;this.emptyCandidates=[];this.walkGrid=new Map();}
+  constructor(city,streamer,walkMasks,terrain){this.city=city;this.streamer=streamer;this.walkMasks=walkMasks;this.terrain=terrain;this.chunkGrid=null;this.loadedRects=[];this.lastRefresh=0;this.cache=new Map();this.detailedGrid=new Map();this.surfaceGrid=new Map();this.revision=0;this.buildingGrid=new Map();this.indexedChunks=new Set();this.indexedNeighborhoods=new Set();this.indexedData=null;this.emptyCandidates=[];this.walkGrid=new Map();this.pedestrianCache=new Map();this.emptyCells=new Map();}
   loadWalkSurfaces(records){
     this.walkGrid.clear();
     for(const record of records)for(const triangle of record.triangles){
       const xs=[triangle[0],triangle[3],triangle[6]],zs=[triangle[1],triangle[4],triangle[7]],item={triangle,source:record.source};
-      for(let x=Math.floor(Math.min(...xs)/2);x<=Math.floor(Math.max(...xs)/2);x++)for(let z=Math.floor(Math.min(...zs)/2);z<=Math.floor(Math.max(...zs)/2);z++){
+      for(let x=Math.floor(Math.min(...xs)/.5);x<=Math.floor(Math.max(...xs)/.5);x++)for(let z=Math.floor(Math.min(...zs)/.5);z<=Math.floor(Math.max(...zs)/.5);z++){
         const key=x+','+z;if(!this.walkGrid.has(key))this.walkGrid.set(key,[]);this.walkGrid.get(key).push(item);
       }
     }
   }
   walkSurfaceAt(x,z,ceiling=Infinity){
     let best=null;
-    for(const item of this.walkGrid.get(Math.floor(x/2)+','+Math.floor(z/2))||[]){const y=triangleHeight(x,z,item.triangle);if(y!==null&&y<=ceiling&&(!best||y>best.height))best={height:y,source:item.source};}
+    for(const item of this.walkGrid.get(Math.floor(x/.5)+','+Math.floor(z/.5))||[]){const y=triangleHeight(x,z,item.triangle);if(y!==null&&y<=ceiling&&(!best||y>best.height))best={height:y,source:item.source};}
     return best;
   }
   findWalkStart(source,preferred){
@@ -53,16 +53,49 @@ export class CollisionWorld {
       for(const [dx,dz]of [[0,0],[margin,0],[-margin,0],[0,margin],[0,-margin]])if(this.walkBlocked(x+dx,z+dz,y,y-eyeHeight))return false;
     }return true;
   }
-  loadSurfaces(triangles){for(const t of triangles){const xs=[t[0],t[3],t[6]],zs=[t[1],t[4],t[7]];for(let x=Math.floor(Math.min(...xs)/4);x<=Math.floor(Math.max(...xs)/4);x++)for(let z=Math.floor(Math.min(...zs)/4);z<=Math.floor(Math.max(...zs)/4);z++){const key=x+','+z;if(!this.surfaceGrid.has(key))this.surfaceGrid.set(key,[]);this.surfaceGrid.get(key).push(t);}}}
-  surfaceHeight(x,z,ceiling=Infinity){let height=this.terrain.heightAt(x,z);for(const triangle of this.surfaceGrid.get(Math.floor(x/4)+','+Math.floor(z/4))||[]){const y=triangleHeight(x,z,triangle);if(y!==null&&y<=ceiling&&y>height)height=y;}const support=this.walkSurfaceAt(x,z,ceiling);return support?Math.max(height,support.height):height;}
-  loadDetailed(records){this.revision++;for(const item of records){if(this.legacyPalaceReplaced&&legacyPalaceCollider(item.id))continue;const b=item.bounds;for(let x=Math.floor(b[0]/4);x<=Math.floor(b[3]/4);x++)for(let z=Math.floor(b[1]/4);z<=Math.floor(b[4]/4);z++){const key=x+','+z;if(!this.detailedGrid.has(key))this.detailedGrid.set(key,[]);this.detailedGrid.get(key).push(item);}}this.cache.clear();}
+  loadSurfaces(triangles){for(const t of triangles){const xs=[t[0],t[3],t[6]],zs=[t[1],t[4],t[7]];for(let x=Math.floor(Math.min(...xs)/.5);x<=Math.floor(Math.max(...xs)/.5);x++)for(let z=Math.floor(Math.min(...zs)/.5);z<=Math.floor(Math.max(...zs)/.5);z++){const key=x+','+z;if(!this.surfaceGrid.has(key))this.surfaceGrid.set(key,[]);this.surfaceGrid.get(key).push(t);}}}
+  surfaceHeight(x,z,ceiling=Infinity){let height=this.terrain.heightAt(x,z);for(const triangle of this.surfaceGrid.get(Math.floor(x/.5)+','+Math.floor(z/.5))||[]){const y=triangleHeight(x,z,triangle);if(y!==null&&y<=ceiling&&y>height)height=y;}const support=this.walkSurfaceAt(x,z,ceiling);return support?Math.max(height,support.height):height;}
+  loadDetailed(records){this.revision++;this.emptyCells.clear();for(const item of records){if(this.legacyPalaceReplaced&&legacyPalaceCollider(item.id))continue;const b=item.bounds;for(let x=Math.floor(b[0]/4);x<=Math.floor(b[3]/4);x++)for(let z=Math.floor(b[1]/4);z<=Math.floor(b[4]/4);z++){const key=x+','+z;if(!this.detailedGrid.has(key))this.detailedGrid.set(key,[]);this.detailedGrid.get(key).push(item);}}this.cache.clear();}
   clearLegacyPalace(){this.legacyPalaceReplaced=true;for(const [key,items]of this.detailedGrid)this.detailedGrid.set(key,items.filter(item=>!legacyPalaceCollider(item.id)));this.revision++;this.cache.clear();}
+  // A conservative empty-space proof. Occupied or uncertain cells fall back to
+  // the original detailed checks, including walk-mask pixels and vertical levels.
+  emptyCell(x,z){
+    if(!this.chunkGrid||!this.walkMasks.masks)return false;
+    const cx=Math.floor(x*4),cz=Math.floor(z*4),key=cx>=-1048576&&cx<1048576&&cz>=-1048576&&cz<1048576?(cx+1048576)*2097152+cz+1048576:cx+','+cz;
+    if(this.emptyCells.has(key))return this.emptyCells.get(key);
+    const minX=cx/4,minZ=cz/4,maxX=minX+.25,maxZ=minZ+.25;
+    let empty=true;
+    const overlaps=(a,b,c,d)=>maxX>=a&&minX<=c&&maxZ>=b&&minZ<=d;
+    const seen=new Set();
+    for(const px of [minX,maxX])for(const pz of [minZ,maxZ])for(const i of this.buildingCandidates(px,pz)){
+      if(seen.has(i))continue;seen.add(i);const k=i*8,h=this.city.H,w=h[k+2],d=h[k+3];if(w<=0||d<=0)continue;
+      const c=Math.abs(Math.cos(h[k+4])),s=Math.abs(Math.sin(h[k+4])),ex=c*(w/2+.025)+s*(d/2+.025),ez=s*(w/2+.025)+c*(d/2+.025);
+      if(overlaps(h[k]-ex,h[k+1]-ez,h[k]+ex,h[k+1]+ez)){empty=false;break;}
+    }
+    if(empty)for(let gx=Math.floor(minX/4);gx<=Math.floor(maxX/4);gx++)for(let gz=Math.floor(minZ/4);gz<=Math.floor(maxZ/4);gz++)for(const item of this.detailedGrid.get(gx+','+gz)||[]){const b=item.bounds;if(overlaps(b[0]-.02,b[1]-.02,b[3]+.02,b[4]+.02)){empty=false;break;}}
+    if(empty)for(const mask of this.walkMasks.masks){
+      if(!overlaps(mask.x0,mask.z0,mask.x1,mask.z1))continue;
+      // Include boundary pixels. Checking extra pixels is conservative.
+      const x0=Math.max(0,Math.floor((minX-mask.x0)/mask.res)),x1=Math.min(mask.w-1,Math.floor((maxX-mask.x0)/mask.res));
+      const z0=Math.max(0,Math.floor((minZ-mask.z0)/mask.res)),z1=Math.min(Math.ceil((mask.z1-mask.z0)/mask.res)-1,Math.floor((maxZ-mask.z0)/mask.res));
+      for(let rz=z0;rz<=z1&&empty;rz++)for(let rx=x0;rx<=x1;rx++){const i=rz*mask.w+rx;if((mask.bits[i>>3]>>(i&7))&1){empty=false;break;}}
+    }
+    if(this.emptyCells.size>100000)this.emptyCells.clear();this.emptyCells.set(key,empty);return empty;
+  }
+  beginFrame(){this.pedestrianCache.clear();}
+  pedestrianBlocked(x,z){
+    if(this.emptyCell(x,z))return false;
+    let row=this.pedestrianCache.get(x);if(!row)this.pedestrianCache.set(x,row=new Map());
+    if(row.has(z))return row.get(z);
+    const result=this.blocked(x,z,this.surfaceHeight(x,z,this.terrain.heightAt(x,z)+1)+.08);row.set(z,result);return result;
+  }
   refresh(){
     if(!this.city.H||!this.city.meta)return;
     const now=performance.now();if(this.chunkGrid&&this.indexedData===this.city.H&&now-this.lastRefresh<750)return;this.lastRefresh=now;
-    if(this.indexedData!==this.city.H){this.chunkGrid=null;this.buildingGrid.clear();this.indexedChunks.clear();this.indexedNeighborhoods.clear();this.indexedData=this.city.H;this.cache.clear();}
+    if(this.indexedData!==this.city.H){this.emptyCells.clear();this.chunkGrid=null;this.buildingGrid.clear();this.indexedChunks.clear();this.indexedNeighborhoods.clear();this.indexedData=this.city.H;this.cache.clear();}
     if(!this.chunkGrid){this.revision++;this.chunkGrid=new Map();for(const c of this.city.meta.chunks){const key=Math.floor(c.cx/50)+','+Math.floor(c.cz/50);if(!this.chunkGrid.has(key))this.chunkGrid.set(key,[]);this.chunkGrid.get(key).push(c);}}
     this.loadedRects=this.streamer.loadedRects();
+    const signature=JSON.stringify(this.loadedRects);if(signature!==this.emptyRectSignature){this.emptyCells.clear();this.emptyRectSignature=signature;}
     this.cache.clear();
   }
   // Lazily subdivide the existing broad phase. Every rotated footprint is
@@ -89,6 +122,7 @@ export class CollisionWorld {
     return this.buildingGrid.get(Math.floor(x/2)+','+Math.floor(z/2))||this.emptyCandidates;
   }
   blocked(x,z,y){
+    if(this.emptyCell(x,z))return false;
     const qx=Math.round(x*40),qz=Math.round(z*40),qy=Math.round(y*10);
     // Exact 53-bit packing of the existing quantized key avoids strings in the
     // hottest footprint-sampling path. Unbounded coordinates retain the fallback.
