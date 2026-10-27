@@ -3,9 +3,11 @@
 // Drives the existing film renderer (frameCanvas / setScene / ready / applyCamera / renderJobs) and never
 // changes how a frame is drawn, so studio renders and ?film= URL renders are identical.
 const CSS = `
-body.film.studio{--panel:420px;--ink:#f4efe6;--mute:#a59d90;--line:rgba(255,255,255,.09);--card:#15130f;--gold:#e7b551;--gold2:#c98a2b;background:#0b0a08}
+body.film.studio{--panel:clamp(330px,34vw,420px);--ink:#f4efe6;--mute:#a59d90;--line:rgba(255,255,255,.09);--card:#15130f;--gold:#e7b551;--gold2:#c98a2b;background:#0b0a08}
 body.film.studio #scene{inset:0 var(--panel) 0 0!important;margin:auto!important;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06)}
 body.film.studio .film-ui{display:none!important}
+/* film mode hides every body child but the canvas; the studio's own elements win by id */
+body.film.studio>#ks-panel{display:flex!important}body.film.studio>#ks-now{display:block!important}body.film.studio>#ks-now[hidden]{display:none!important}
 .ks{position:fixed;z-index:60;top:0;right:0;bottom:0;width:var(--panel);display:flex;flex-direction:column;background:linear-gradient(180deg,#14110d,#0d0b09);border-left:1px solid var(--line);color:var(--ink);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
 .ks *{box-sizing:border-box}
 .ks-head{padding:22px 22px 14px;border-bottom:1px solid var(--line)}
@@ -54,7 +56,7 @@ body.film.studio .film-ui{display:none!important}
 .ks-status b{color:var(--ink)}
 .ks-now{position:fixed;z-index:61;left:18px;top:16px;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);color:#f4efe6;font:12.5px system-ui,sans-serif;border:1px solid rgba(255,255,255,.08)}
 .ks-now i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e04b3a;margin-right:7px;vertical-align:1px;box-shadow:0 0 8px #e04b3a}
-@media (max-width:820px){
+@media (max-width:760px){
  body.film.studio{--panel:0px}
  body.film.studio #scene{inset:0 0 56vh 0!important;border-radius:0 0 14px 14px}
  .ks{top:auto;left:0;width:auto;height:56vh;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0}
@@ -67,19 +69,19 @@ export function installStudio(film) {
   const {data} = film, places = data.places, films = data.films || {};
   document.body.classList.add('studio');
   const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
-  const panelWidth = () => (innerWidth <= 820 ? 0 : 420);
+  const panelWidth = () => (innerWidth <= 760 ? 0 : Math.min(420, Math.max(330, innerWidth * .34)));
   // keep the frame inside the stage, not under the panel
   const original = film.frameCanvas.bind(film);
   film.frameCanvas = aspect => {
     original(aspect);
-    const {w, h} = film.size(aspect), mobile = innerWidth <= 820;
+    const {w, h} = film.size(aspect), mobile = innerWidth <= 760;
     const aw = innerWidth - panelWidth() - (mobile ? 16 : 56), ah = (mobile ? innerHeight * .44 : innerHeight) - (mobile ? 16 : 56);
     const k = Math.min(aw / w, ah / h);
     Object.assign(film.app.renderer.domElement.style, {width: `${Math.floor(w * k)}px`, height: `${Math.floor(h * k)}px`});
   };
 
-  const el = document.createElement('aside'); el.className = 'ks';
-  const now = document.createElement('div'); now.className = 'ks-now'; now.hidden = true;
+  const el = document.createElement('aside'); el.className = 'ks'; el.id = 'ks-panel';
+  const now = document.createElement('div'); now.className = 'ks-now'; now.id = 'ks-now'; now.hidden = true;
   const promo = films.promo;
   const state = {aspects: new Set(['9:16']), playing: null, token: 0, busy: false};
   el.innerHTML = `
