@@ -13843,6 +13843,9 @@ async function od() {
         night: Vt.night,
         traffic: Va
       });frameProfile?.mark("audio");
+      // Shadows: redraw every other frame while exploring (the sun barely moves between frames; this halves
+      // the shadow pass). Film renders update them every frame so videos stay frame-exact.
+      t.shadowMap.autoUpdate = !1, Mt.shadowTick = (Mt.shadowTick || 0) + 1, (Be.active || Mt.shadowTick % 2 === 0) && (t.shadowMap.needsUpdate = !0);
       Wt.enabled || Xe.enabled || Be.active ? Ge.render() : t.render(s,a);
       frameProfile?.mark("render");if(frameProfile)frameProfile.samples++;z.emit("frame");
     },
