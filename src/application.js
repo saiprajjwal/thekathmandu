@@ -13712,8 +13712,13 @@ async function od() {
   ot("#enter").addEventListener("click", () => Dt(!0)), ot("#enter-quiet").addEventListener("click", () => Dt(!1));
   const Fe = new URLSearchParams(location.search);
   if (Fe.get("weather") === "monsoon" && N.activate("monsoon"), Fe.has("festival") && N.activate(Fe.get("festival")), Fe.has("t")) {
-    const T = parseFloat(Fe.get("t"));
-    z.set("time", T), z.set("timeTarget", T);
+    // ?t= is the day fraction (0-1); accept hours too (?t=18 or ?t=18.5) and ignore anything else
+    let T = parseFloat(Fe.get("t"));
+    if (Number.isFinite(T)) {
+      T > 1 && T <= 24 && (T /= 24);
+      T = Math.min(1, Math.max(0, T)) % 1;
+      z.set("time", T), z.set("timeTarget", T);
+    }
   }
   (Fe.has("skipintro") || Fe.has("landmark") || Fe.has("place") || getPreferences().reducedMotion) && (Dt(!1), w.cancelFlight(), w.controls.target.copy(He), a.position.copy(w.poseFor(He, +(Fe.get("d") || 46), +(Fe.get("el") || 30), +(Fe.get("az") || 205))), Fe.has("landmark") && R.select(Fe.get("landmark")));
   if(reviewPose&&!Fe.has("landmark"))w.targetElevation=reviewPose[2];
