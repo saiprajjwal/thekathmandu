@@ -3329,6 +3329,8 @@ function ht(l) {
   const absolute=Al+l.replace(/^\//,""),parts=absolute.split("?");
   return (STATIC_ASSETS[parts[0]]||parts[0])+(parts.length>1?"?"+parts.slice(1).join("?"):"");
 }
+const loadSteps = new URLSearchParams(location.search).has("diagnostics") ? (window.__loadSteps = []) : null,
+  stepTimer = label => { if (!loadSteps) return () => {}; let t = performance.now(); return step => { const n = performance.now(); loadSteps.push([label, step, Math.round(n - t)]), t = n; }; };
 function Hs(l, e) {
   return new Promise((t, s) => co.load(ht(l), t, e, s));
 }
@@ -4239,8 +4241,10 @@ class Zl {
   async loadNow(e) {
     if(e.wanted===false){e.state="idle";return;}
     e.state = "loading", z.emit("zone:loading", e);
+    const lap = stepTimer("zone:" + e.id);
     try {
       const t = await Hs(e.url + (e.bytes ? `?v=${e.bytes}` : ""));
+      lap("fetch+parse");
       if (e.state !== "loading") return;
       if (e.root = t.scene, e.root.name = "zone:" + e.id, e.anchor) {
         const s = Ae(e.anchor[0], e.anchor[1]);
@@ -4251,7 +4255,8 @@ class Zl {
       } catch (s) {
         console.warn("relief", s);
       }
-      if (Kl(e.root), cleanHeritageGround(e.root, e.id), polishHeritage(e.root), e.anchor && (e.bytes || 0) < 1e6) {
+      lap("relief");
+      if (Kl(e.root), lap("materials"), cleanHeritageGround(e.root, e.id), polishHeritage(e.root), lap("ground+polish"), e.anchor && (e.bytes || 0) < 1e6) {
         const s = new ki();
         e.root.updateMatrixWorld(!0), e.root.traverse(a => {
           a.isMesh && a.userData.category === "landmarks" && s.expandByObject(a);
@@ -4263,10 +4268,10 @@ class Zl {
         });
       }
       if(e.id==="pashupatinath")refineRiversideRoofs(Ar,e.root);
-      refineSiteMaterials(e.root,e.id);finishHeritagePaving(e.root,e.id);
-      if(this.prepare)await this.prepare(e.root);
-      if(e.reliefData&&this.terrain)this.terrain.addPatch(e.id,e.reliefData);
-      this.group.add(e.root), e.state = "loaded", z.emit("zone:loaded", e);
+      refineSiteMaterials(e.root,e.id);finishHeritagePaving(e.root,e.id);lap("site materials");
+      if(this.prepare)await this.prepare(e.root);lap("prepare (textures+shaders)");
+      if(e.reliefData&&this.terrain)this.terrain.addPatch(e.id,e.reliefData);lap("terrain patch");
+      this.group.add(e.root), e.state = "loaded", z.emit("zone:loaded", e);lap("loaded listeners");
       for (const s of this.heroes) s.zone === e.id && this.loadHero(e, s);
     } catch (t) {
       if(e.root){disposeAsset(e.root);e.root=null;}
@@ -4276,9 +4281,11 @@ class Zl {
   loadHero(e,t){return this.queue.add(()=>this.loadHeroNow(e,t),this.prev?this.dist(e.rect,this.prev)-1:-1);}
   async loadHeroNow(e, t) {
     if(!e.root||e.state!=="loaded")return;
+    const lap = stepTimer("hero:" + t.id);
     try {
       const s = e.root,
         a = await Hs(t.url + (t.bytes ? `?v=${t.bytes}` : ""));
+      lap("fetch+parse");
       if (e.root !== s){disposeAsset(a.scene);return;}
       if(t.id==="durbar"&&a.scene.getObjectByName("GaddiBaithak_New")){
         try{
@@ -4289,18 +4296,18 @@ class Zl {
         }catch(error){console.warn("Gaddi Baithak replacement unavailable; retaining existing model",error);}
       }
       t.id==="majudega"&&refineMajuPinnacle(a.scene);
-      a.scene.name = "hero:" + t.id; $l(a.scene);cleanHeritageGround(a.scene,e.id);polishHeritage(a.scene);
+      a.scene.name = "hero:" + t.id; lap("replacements"); $l(a.scene);lap("materials");cleanHeritageGround(a.scene,e.id);polishHeritage(a.scene);lap("ground+polish");
       if(e.id==="pashupatinath"){
         refinePashupati(a.scene);refineRiversideRoofs(Ar,a.scene);
         try{const detail=await Hs("assets/valley/nandi-detail.glb");if(!refineNandi(a.scene,detail.scene))disposeAsset(detail.scene);}
         catch(error){console.warn("Nandi detail unavailable; retaining the existing sculpture",error);}
       }
-      refineGuardians(a.scene,e.id);refineVajra(a.scene,e.id);refineShrineCaps(a.scene,e.id);
-      refineSiteMaterials(a.scene,e.id);finishHeritagePaving(a.scene,e.id);
+      lap("pashupati detail");refineGuardians(a.scene,e.id);refineVajra(a.scene,e.id);refineShrineCaps(a.scene,e.id);lap("guardians+vajra+caps");
+      refineSiteMaterials(a.scene,e.id);finishHeritagePaving(a.scene,e.id);lap("site materials");
       const flood=createChanguNightLight(Ar,a.scene,e.id);if(flood){this.nightFixtures||=new Set();this.nightFixtures.add({light:flood,zone:e,root:s});}
-      if(this.prepare)await this.prepare(a.scene);
+      if(this.prepare)await this.prepare(a.scene);lap("prepare (textures+shaders)");
       if(e.root!==s){disposeAsset(a.scene);return;}
-      s.add(a.scene);z.emit("hero:loaded", {
+      s.add(a.scene);queueMicrotask(()=>lap("added"));z.emit("hero:loaded", {
         zone: e,
         hero: t,
         root: a.scene
