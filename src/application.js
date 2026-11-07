@@ -3324,9 +3324,6 @@ const Al = "/".replace(/\/?$/, "/"),
   kl = new ur(),
   co = new Hr(kl);
 co.setMeshoptDecoder(Tl);
-// Decode compressed models in background workers. On the main thread each temple or district took up to
-// a second to unpack, freezing the picture mid-flight.
-try { typeof Worker == "function" && Tl.useWorkers(Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1))); } catch (error) { console.warn("meshopt workers unavailable", error); }
 function ht(l) {
   if(/^https?:/.test(l))return l;
   const absolute=Al+l.replace(/^\//,""),parts=absolute.split("?");
