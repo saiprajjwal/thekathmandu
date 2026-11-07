@@ -14,12 +14,14 @@ test('camera clearance handles crossing, misses, inside origins and rotated buil
  assert.notEqual(cameraBoxHit({x:-2,y:1,z:0},{x:2,y:1,z:0},{...box,width:3,depth:.5,angle:Math.PI/4}),null);
 });
 import {readFileSync} from 'node:fs';
-test('film routes retain all 43 shots and corrected elevated viewpoints',()=>{
+test('film routes retain all shots (43 + Boudha portrait opener) and corrected viewpoints',()=>{
  const film=JSON.parse(readFileSync(new URL('../public/data/film.json',import.meta.url)));
- assert.equal(Object.values(film.places).reduce((n,p)=>n+p.shots.length,0),43);
+ assert.equal(Object.values(film.places).reduce((n,p)=>n+p.shots.length,0),44);
  const shot=(p,s)=>film.places[p].shots.find(x=>x.id===s);
  assert.ok(shot('pashupatinath','ghats').keys.every(k=>k.cam.z>=2.3));
- assert.ok(shot('pashupatinath','aarati').keys.every(k=>k.cam.z>=1.2));
+ // aarati: low across the river, just above the water (-0.68) and below the platform tops, facing the priests
+ assert.ok(shot('pashupatinath','aarati').keys.every(k=>k.cam.z>-0.4&&k.cam.z<0.3));
+ assert.ok(shot('boudhanath','portrait').keys.every(k=>k.cam.z>2.5&&k.cam.r>=3));
  assert.ok(shot('swayambhunath','stairs').keys.every(k=>k.cam.z>=8.5));
  assert.ok(shot('bhaktapur','pottery').keys.every(k=>k.cam[2]>=.65));
 });

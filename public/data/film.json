@@ -11,6 +11,41 @@
       ],
       "shots": [
         {
+          "id": "portrait",
+          "title": "Face to face with the eyes",
+          "dur": 6,
+          "time": 0.36,
+          "blur": 0.05,
+          "lens": [
+            44,
+            40
+          ],
+          "keys": [
+            {
+              "cam": {
+                "r": 3.3,
+                "a": -100,
+                "z": 2.75
+              },
+              "look": {
+                "r": 0,
+                "z": 2.78
+              }
+            },
+            {
+              "cam": {
+                "r": 3.7,
+                "a": -106,
+                "z": 3.05
+              },
+              "look": {
+                "r": 0,
+                "z": 3.05
+              }
+            }
+          ]
+        },
+        {
           "id": "eyes",
           "title": "The eyes of the Buddha",
           "dur": 9,
@@ -357,32 +392,32 @@
           "keys": [
             {
               "cam": {
-                "x": 350.5,
-                "y": 54.15,
-                "z": 1.25
+                "x": 352.372,
+                "y": 57.513,
+                "z": 0.02
               },
               "look": {
-                "x": 351.7,
-                "y": 57.1,
-                "z": 0.3
+                "x": 353.21,
+                "y": 56.51,
+                "z": -0.26
               }
             },
             {
               "cam": {
-                "x": 350.7,
-                "y": 54.3,
-                "z": 1.3
+                "x": 352.152,
+                "y": 56.94,
+                "z": 0.05
               },
               "look": {
-                "x": 351.8,
-                "y": 57.2,
-                "z": 0.35
+                "x": 353.19,
+                "y": 56.49,
+                "z": -0.25
               }
             }
           ],
           "lens": [
-            18,
-            19
+            24,
+            26
           ],
           "c": [
             352.6,
@@ -2043,22 +2078,42 @@
       ]
     },
     "promo": {
-      "name": "I rebuilt Kathmandu in 3D",
+      "name": "Walk through Kathmandu in 3D",
       "local": "काठमाडौं",
-      "tagline": "Every temple. Every street. Explorable.",
-      "hookAt": 0.1,
-      "hookUntil": 2.8,
-      "fade": 0.1,
+      "tagline": "Temples, courtyards and streets",
+      "hookAt": 0.05,
+      "hookUntil": 2.7,
+      "fade": 0,
       "speed": 1.8,
       "clips": [
         [
           "boudhanath",
-          "eyes",
+          "portrait",
           3.0
         ],
         [
           "pashupatinath",
           "roofs",
+          2.6
+        ],
+        [
+          "bhaktapur",
+          "nyatapola",
+          2.6
+        ],
+        [
+          "kathmandu-durbar",
+          "aerial",
+          2.6
+        ],
+        [
+          "swayambhunath",
+          "stairs",
+          2.8
+        ],
+        [
+          "kathmandu-durbar",
+          "majudega",
           2.4
         ],
         [
@@ -2067,51 +2122,12 @@
           2.4
         ],
         [
-          "bhaktapur",
-          "nyatapola",
-          2.4
-        ],
-        [
-          "swayambhunath",
-          "stairs",
-          2.6
-        ],
-        [
-          "kathmandu-durbar",
-          "aerial",
-          2.4
-        ],
-        [
-          "festivals",
-          "indra",
-          2.4
-        ],
-        [
-          "kathmandu-durbar",
-          "majudega",
-          2.2
-        ],
-        [
-          "festivals",
-          "holi",
-          2.2
-        ],
-        [
-          "changunarayan",
-          "hill",
-          2.4
-        ],
-        [
-          "valley",
-          "himalaya",
-          2.6
-        ],
-        [
           "boudhanath",
-          "dusk",
+          "eyes",
           4.6
         ]
-      ]
+      ],
+      "openFade": 0
     }
   },
   "endcard": {

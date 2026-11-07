@@ -5844,6 +5844,10 @@ class TrafficSystem {
   }
   addLane(e, t, s) {
     if (e.length < 2) return;
+    // Car-free heritage squares (map coordinates, radius in units of 12 m): Taumadhi around Nyatapola,
+    // Bhaktapur Durbar Square, Patan Durbar Square. Lanes that cross them carry no traffic.
+    this._carFree || (this._carFree = [[1011.9, -301.69, 2.6], [1001.7, -295.5, 3], [154.99, -282.84, 3]].map(([x, y, r]) => ({ c: yt(x, y, 0), r2: r * r })));
+    if (e.some(p => this._carFree.some(({ c, r2 }) => (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < r2))) return;
     const a = new RoadLane(e, t, s);
     if (!(a.len < .025)) return this.lanes.push(a), a;
   }
@@ -13197,9 +13201,11 @@ class nd {
       frame: s,
       rig: a
     } = this.app;
+    const session = this.session || 0;
     this.applyCamera(e, 0);
     const i = performance.now();
     for (;;) {
+      if ((this.session || 0) !== session || this.cancelled) return !1;
       s(1 / this.fps);
       const o = t.zones.some(c => c.state === "loading"),
         r = t.zones.filter(c => c.url && t.dist(c.rect, a.controls.target) < 40),
@@ -13211,7 +13217,11 @@ class nd {
     }
     e._cam = null, e._look = null;
     const n = Math.round((e.settle ?? 6) * this.fps);
-    for (let o = 0; o < n; o++) this.applyCamera(e, 0), s(1 / this.fps), o % 10 === 0 && (await Ca(0));
+    for (let o = 0; o < n; o++) {
+      if ((this.session || 0) !== session || this.cancelled) return !1;
+      this.applyCamera(e, 0), s(1 / this.fps), o % 10 === 0 && (await Ca(0));
+    }
+    return !0;
   }
   async preview(e, t, s) {
     this.place = this.data.places[e], this.frameCanvas(s), this.setScene(t), this.app.film.driving = !0, await this.ready(t), this.say(`<b>${this.data.places[e].name}</b> · ${t.title || t.id} · ${s} <span class="muted">(preview)</span>`);
@@ -13293,27 +13303,41 @@ class nd {
     n > i && (e.font = s.replace("{}", Math.floor(a * i / n)));
   }
   async renderJobs(e) {
-    const t = [];
-    for (let s = 0; s < e.length; s++) {
-      const a = e[s];
-      try {
-        const n = `${a.film ? a.film + "-film" : a.place + (a.reel ? "-reel" : "-" + a.clips[0].shot.id)}_${a.aspect.replace(":", "x")}.mp4`;
+    // One result per video: {name, ok, size, file, error, cancelled}. Nothing is reported as saved unless
+    // it was; a failed or cancelled video leaves no partial file behind.
+    const results = [];
+    this.cancelled = !1, this.session = (this.session || 0) + 1, this.rendering = !0;
+    try {
+      for (let s = 0; s < e.length; s++) {
+        const a = e[s],
+          n = `${a.film ? a.film + "-film" : a.place + (a.reel ? "-reel" : "-" + a.clips[0].shot.id)}_${a.aspect.replace(":", "x")}.mp4`;
         a.fileName = n;
-        const i = await this.renderJob(a, `${s + 1}/${e.length}`);
-        if (!this.saveDir) {
-          const o = Object.assign(document.createElement("a"), {
-            href: URL.createObjectURL(i),
-            download: n
-          });
-          document.body.appendChild(o), o.click(), o.remove();
+        if (this.cancelled) { results.push({ name: n, ok: !1, cancelled: !0 }); continue; }
+        try {
+          const i = await this.renderJob(a, `${s + 1}/${e.length}`);
+          if (!this.saveDir) {
+            const o = Object.assign(document.createElement("a"), { href: URL.createObjectURL(i), download: n });
+            document.body.appendChild(o), o.click(), o.remove();
+          }
+          results.push({ name: n, ok: !0, size: i.size, file: i }), this.lastBlob = i, this.lastName = n;
+        } catch (i) {
+          const cancelled = this.cancelled || i?.name === "AbortError";
+          cancelled || console.error(i), results.push({ name: n, ok: !1, cancelled, error: cancelled ? "cancelled" : i?.message || String(i) });
+          if (this.saveDir) try { await this.saveDir.removeEntry(n); } catch {}
         }
-        t.push(`${n} (${(i.size / 1e6).toFixed(1)} MB)`), this.lastBlob = i, this.lastName = n;
-      } catch (i) {
-        console.error(i), t.push(`${a.film || a.place} ${a.aspect}: failed – ${i.message}`);
+        await Ca(400);
       }
-      await Ca(400);
+    } finally {
+      this.rendering = !1, this.grade.uniforms.uFade.value = 0, this.app.film.driving = !1;
     }
-    this.say(`<h3>Done</h3>${t.join("<br>")}<br><span class="muted">${this.saveDir ? `Saved to the “${this.saveDir.name}” folder.` : "The films are in your Downloads folder."}</span>`), this.app.film.driving = !1, window.__filmDone = t;
+    const line = r => r.ok ? `${r.name} (${(r.size / 1e6).toFixed(1)} MB)` : `${r.name}: ${r.cancelled ? "cancelled" : "failed – " + r.error}`,
+      good = results.filter(r => r.ok).length;
+    this.say(`<h3>${good === results.length ? "Done" : good ? "Partly done" : this.cancelled ? "Cancelled" : "Failed"}</h3>${results.map(line).join("<br>")}${good ? `<br><span class="muted">${this.saveDir ? `Saved to the “${this.saveDir.name}” folder.` : "The films are in your Downloads folder."}</span>` : ""}`);
+    window.__filmDone = results.map(line), window.__filmResults = results;
+    return results;
+  }
+  cancelRender() {
+    this.cancelled = !0, this.session = (this.session || 0) + 1;
   }
   async renderJob(e, t) {
     const {
@@ -13358,7 +13382,10 @@ class nd {
     });
     r.configure(i), this.app.film.driving = !0;
     let c = 0;
-    const h = Math.max(1, Math.round((e.film && this.data.films[e.film]?.fade != null ? this.data.films[e.film].fade : .5) * this.fps)),
+    try {
+    const filmData = e.film ? this.data.films[e.film] : null,
+      h = Math.round((filmData?.fade ?? .5) * this.fps),
+      openFade = filmData?.openFade ?? 8,
       d = s.map(f => f.shot);
     for (let f = 0; f < s.length; f++) {
       const {
@@ -13366,15 +13393,17 @@ class nd {
           shot: p
         } = s[f],
         m = f > 0 && s[f - 1].place !== u;
-      this.place = this.data.places[u], p._cam = null, p._look = null, this.setScene(p), this.say(`Rendering ${t} · <b>${this.data.places[u].name}</b> · ${p.title || p.id} · ${a} · clip ${f + 1}/${s.length}<br><span class="muted">getting the place ready…</span>`), await this.ready(p);
+      this.place = this.data.places[u], p._cam = null, p._look = null, this.setScene(p), this.say(`Rendering ${t} · <b>${this.data.places[u].name}</b> · ${p.title || p.id} · ${a} · clip ${f + 1}/${s.length}<br><span class="muted">getting the place ready…</span>`);
+      if (!(await this.ready(p)) || this.cancelled) throw Object.assign(new Error("cancelled"), { name: "AbortError" });
       const g = Math.round(p.dur * this.slow * this.fps);
       for (let b = 0; b < g; b++) {
         if (o) throw o;
+        if (this.cancelled) throw Object.assign(new Error("cancelled"), { name: "AbortError" });
         const v = b / (g - 1),
           x = p.cut ? kt(p.cut[0], p.cut[1], v) : v;
         this.applyCamera(p, x);
         let w = 0;
-        d.length > 1 && (f > 0 && b < h && (w = 1 - b / h), f < d.length - 1 && b > g - h && (w = (b - (g - h)) / h)), f === 0 && b < 8 && (w = Math.max(w, 1 - b / 8)), f === d.length - 1 && b > g - 12 && (w = Math.max(w, (b - (g - 12)) / 12)), this.grade.uniforms.uFade.value = w, this.grade.uniforms.uTime.value = c % 997 * .37, this.app.frame(1 / this.fps), this.ctx.drawImage(this.app.renderer.domElement, 0, 0, this.w, this.h), this.drawTitles(e, u, b, g, f === 0, f === d.length - 1, m);
+        h > 0 && d.length > 1 && (f > 0 && b < h && (w = 1 - b / h), f < d.length - 1 && b > g - h && (w = (b - (g - h)) / h)), f === 0 && b < openFade && (w = Math.max(w, 1 - b / openFade)), f === d.length - 1 && b > g - 12 && (w = Math.max(w, (b - (g - 12)) / 12)), this.grade.uniforms.uFade.value = w, this.grade.uniforms.uTime.value = c % 997 * .37, this.app.frame(1 / this.fps), this.ctx.drawImage(this.app.renderer.domElement, 0, 0, this.w, this.h), this.drawTitles(e, u, b, g, f === 0, f === d.length - 1, m);
         const S = new VideoFrame(this.out, {
           timestamp: Math.round(c * 1e6 / this.fps),
           duration: Math.round(1e6 / this.fps)
@@ -13384,8 +13413,13 @@ class nd {
         }), S.close(), c++, r.encodeQueueSize > 6 && (await new Promise(A => {
           const C = () => r.encodeQueueSize > 2 ? setTimeout(C, 5) : A();
           C();
-        })), b % 15 === 0 && (this.say(`Rendering ${t} · <b>${this.data.places[u].name}</b> · ${p.title || p.id} · ${a}<br>frame ${b + 1} / ${g}`), await Ca(0));
+        })), b % 15 === 0 && (this.say(`Rendering ${t} · <b>${this.data.places[u].name}</b> · ${p.title || p.id} · ${a} · clip ${f + 1}/${s.length}<br>frame ${b + 1} / ${g}`), await Ca(0));
       }
+    }
+    } catch (failure) {
+      try { r.state !== "closed" && r.close(); } catch {}
+      if (disk) { await Promise.allSettled(diskWrites); try { await disk.w.abort(); } catch {} }
+      throw failure;
     }
     return await r.flush(), r.close(), this.grade.uniforms.uFade.value = 0, n.finalize(), disk ? (await Promise.all(diskWrites), await disk.w.close(), await disk.h.getFile()) : new Blob(pieces.map(piece => piece.bytes), {
       type: "video/mp4"
