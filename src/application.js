@@ -11,6 +11,18 @@ const STATIC_ASSETS=Object.freeze(await fetch("/asset-map.json",{cache:"no-cache
 import {adaptiveProfile} from "../render-budget.js";
 import {geographicToRenderer} from "../world-units.js";
 import {buildRoadLanes} from "../road-network.js";
+let roadWorker = null, roadSeq = 0;
+const roadJobs = new Map(),
+  roadLanesOffThread = roads => {
+    try {
+      roadWorker ||= Object.assign(new Worker(new URL("../road-worker.js", import.meta.url), { type: "module" }), {
+        onmessage: event => { const job = roadJobs.get(event.data.id); roadJobs.delete(event.data.id); job && (event.data.error ? job.reject(new Error(event.data.error)) : job.resolve(event.data.lanes)); },
+        onerror: () => { for (const job of roadJobs.values()) job.reject(new Error("road worker failed")); roadJobs.clear(), roadWorker = null; }
+      });
+    } catch (error) { return Promise.reject(error); }
+    const id = ++roadSeq;
+    return new Promise((resolve, reject) => { roadJobs.set(id, { resolve, reject }), roadWorker.postMessage({ id, roads }); });
+  };
 import {CollisionWorld} from "../collision-world.js";
 import {installPlatform,getPreferences} from "../platform.js";
 // Recovered from the working production artifact; not the original authored source.
@@ -5873,6 +5885,17 @@ class TrafficSystem {
     if (e.some(p => this._carFree.some(({ c, r2 }) => (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < r2))) return;
     const a = new RoadLane(e, t, s);
     if (!(a.len < .025)) return this.lanes.push(a), a;
+  }
+  async addStreetsAsync(data) {
+    let lanes;
+    try { lanes = await roadLanesOffThread(data.roads); } catch (error) { console.warn("road worker unavailable; building on the main thread", error); return this.addStreets(data); }
+    const before = this.lanes.length, height = (x, z) => Math.max(0, this.terrain.heightAt(x, z)) + .035;
+    for (const l of lanes) {
+      const lane = this.addLane([new Vector3(l.ax, height(l.ax, l.az), l.az), new Vector3(l.bx, height(l.bx, l.bz), l.bz)], l.w, l.oneway);
+      lane && Object.assign(lane, { layer: l.layer, name: l.name, osmId: l.osmId, bridge: l.bridge, widthMetres: l.widthMetres });
+    }
+    this.connect(), this.rebuild();
+    return this.lanes.length - before;
   }
   addStreets(data) {
     const before=this.lanes.length;
@@ -13670,7 +13693,7 @@ async function od() {
       if (!T.streetsAdded) {
         await cameraSettled();
         if (T.state !== "loaded" || T.streetsAdded) return;
-        T.streetsAdded = !0, await idleSlice(), K.addStreets(be), await idleSlice(), Q.addWalks(be, T.id), await idleSlice();
+        T.streetsAdded = !0, await K.addStreetsAsync(be), await idleSlice(), Q.addWalks(be, T.id), await idleSlice();
       }
       T.state === "loaded" && xe.addZone(T.id, be, f.profile.streetlights);
     } catch {
