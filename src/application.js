@@ -3354,7 +3354,7 @@ class Cl {
     const e = matchMedia("(pointer: coarse)").matches,
       t = Math.min(screen.width, screen.height) < 820,
       s = navigator.userAgent;
-    if (e && t || innerWidth <= 600 || /Android|iPhone|iPad|Mobile/i.test(s)) return "mobile";
+    if (e && t || innerWidth <= 600 || /Android|iPhone|iPad|Mobile/i.test(s) || navigator.maxTouchPoints > 1 && /Macintosh/.test(s)) return "mobile";
     let a = "";
     try {
       const i = this.renderer.getContext(),
@@ -4833,7 +4833,7 @@ class lc {
       o = new ct(),
       r = new Map();
     for (const h of this.meta.chunks) {
-      const d = Math.floor(h.cx / 25) + "," + Math.floor(h.cz / 25);
+      const d = Math.floor(h.cx / 50) + "," + Math.floor(h.cz / 50);   // 600 m cells: a quarter of the draw calls, still culled per district
       r.has(d) || r.set(d, []);
       for (let f = 0; f < h.count; f++) {
         const u = h.offset + f;
@@ -6947,6 +6947,14 @@ class PedestrianSystem {
         o.real && this.real.release(o);
         this.m.makeScale(0, 0, 0), r.setMatrixAt(o.idx, this.m);
         continue;
+      }
+      if (s && o.show) {
+        const dx = o.show.x - s.position.x, dy = o.show.y - s.position.y, dz = o.show.z - s.position.z;
+        if (dx * dx + dy * dy + dz * dz > (this.cullRange || 42) ** 2) {
+          o.culled || (o.real && this.real.release(o), this.m.makeScale(0, 0, 0), r.setMatrixAt(o.idx, this.m), o.culled = !0);
+          continue;
+        }
+        o.culled = !1;
       }
       let h = !0;
       if (o.linger) {
@@ -13815,7 +13823,7 @@ async function od() {
       frameProfile?.mark("streamingFestivals");
       const Ys = k.level,
         Va = ue.lerp(1, .4, Vt.night) * (1 - .25 * Ys);
-      K.focus=me, K.setDensity(Va), Q.setDensity(ue.lerp(1, .35, Vt.night) * (1 - .55 * Ys)), K.update(T), Ce.setDensity(Va);
+      K.focus=me, K.viewer=a.position, K.setDensity(Va), Q.setDensity(ue.lerp(1, .35, Vt.night) * (1 - .55 * Ys)), K.update(T), Ce.setDensity(Va);
       try {
         Ce.update(T, me, Ft);
       } catch (dt) {

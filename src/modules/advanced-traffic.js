@@ -35,7 +35,7 @@ export function installTrafficSafety(Type,Vector3,Box3){
   };
   proto.update=function(delta){
     if(!this.vehicles.length)return;this.scratch||={proposed:new Vector3(),direction:new Vector3(),previous:new Vector3()};this.metrics||={recycled:0};this.reservations||=new Map();
-    const dt=Math.min(Math.max(delta,0),.05),active=Math.round(this.vehicles.length*this.density);this.clock=(this.clock||0)+dt;let headCount=0;
+    this.tick=(this.tick||0)+1;const dt=Math.min(Math.max(delta,0),.05),active=Math.round(this.vehicles.length*this.density);this.clock=(this.clock||0)+dt;let headCount=0;
     this.metrics.active=0;this.metrics.waiting=0;this.metrics.blocked=0;
     const {proposed,direction,previous}=this.scratch,occupancy=new Map(),cell=1.5;
     for(const [i,v] of this.vehicles.entries())if(i<active&&v.hasSafe&&!v.disabled){const k=Math.floor(v.lastSafe.x/cell)+','+Math.floor(v.lastSafe.z/cell);if(!occupancy.has(k))occupancy.set(k,[]);occupancy.get(k).push(v);}
@@ -44,12 +44,23 @@ export function installTrafficSafety(Type,Vector3,Box3){
       const v=this.vehicles[index],size=v.size||(v.size=vehicleSize(v.model));
       if(index>=active||v.disabled||v.lane.w<size.minRoad){this.hide(v);continue;}
       if((v.ended||v.blockedFor>12)&&this.recycle(v)){this.hide(v);continue;}
+      // Distance from the camera: beyond ~1.7 km cars are hidden and frozen; beyond ~600 m they move every
+      // fourth frame with the time they missed. Close cars update every frame.
+      let vdt=dt;const view=this.viewer;
+      if(view&&v.hasSafe){
+        const dx=v.lastSafe.x-view.x,dy=v.lastSafe.y-view.y,dz=v.lastSafe.z-view.z,d2=dx*dx+dy*dy+dz*dz;
+        if(d2>140*140){if(!v.farHidden){this.hide(v);v.farHidden=true;}v.acc=0;continue;}
+        if(v.farHidden){v.farHidden=false;}
+        else if(d2>50*50){v.acc=(v.acc||0)+dt;if(((index+this.tick)&3)!==0){
+          this.headPos[headCount*3]=v.lastSafe.x+Math.cos(v.yaw||0)*size.length*.45;this.headPos[headCount*3+1]=v.lastSafe.y+.08;this.headPos[headCount*3+2]=v.lastSafe.z-Math.sin(v.yaw||0)*size.length*.45;headCount++;continue;}
+          vdt=v.acc;v.acc=0;}
+      }
       const oldS=v.s,oldLane=v.lane,oldDir=v.dir;let speed=v.ended?0:v.speed;
       if((v.dir>0?v.lane.len-v.s:v.s)<size.length+.12){
         const end=v.lane.p[v.dir>0?v.lane.p.length-1:0],k=Math.round(end.x/.035)+','+Math.round(end.z/.035)+','+(v.lane.layer||0),reservation=this.reservations.get(k);
         if(reservation&&reservation.vehicle!==v)speed=0;else this.reservations.set(k,{vehicle:v,until:this.clock+Math.max(1,(size.length+.25)/Math.max(.1,v.speed))});speed=Math.min(speed,.20);
       }
-      v.s+=speed*v.dir*dt;if(v.s>v.lane.len||v.s<0)this.hop(v);
+      v.s+=speed*v.dir*vdt;if(v.s>v.lane.len||v.s<0)this.hop(v);
       v.lane.sample(Math.max(0,Math.min(v.s,v.lane.len)),proposed,direction);if(v.dir<0)direction.negate();this.side.crossVectors(direction,this.up).normalize();
       const roadOffset=v.lane.widthMetres?Math.max(0,(v.lane.widthMetres/12-size.width)*.5-.02):.18;
       const offset=v.lane.oneway?0:Math.min(v.lane.off??(.065+v.lane.w*.025),roadOffset);proposed.addScaledVector(this.side,offset);proposed.y=Math.max(this.surfaceHeight?this.surfaceHeight(proposed.x,proposed.z):this.terrain.heightAt(proposed.x,proposed.z),0)+.035;
@@ -57,12 +68,12 @@ export function installTrafficSafety(Type,Vector3,Box3){
       const clearAt=()=>{if(proposed.x===checkedX&&proposed.z===checkedZ&&proposed.y===checkedY)return checkedResult;checkedX=proposed.x;checkedZ=proposed.z;checkedY=proposed.y;return checkedResult=footprintClear(mask,checkedX,checkedZ,direction.x,direction.z,size,checkedY);};
       if(!clearAt())proposed.addScaledVector(this.side,-offset);previous.copy(v.hasSafe?v.lastSafe:proposed);
       const target=Math.atan2(-direction.z,direction.x);if(v.yaw===undefined)v.yaw=target;
-      const turn=Math.atan2(Math.sin(target-v.yaw),Math.cos(target-v.yaw)),yaw=v.yaw+Math.max(-dt*2.5,Math.min(dt*2.5,turn));
-      let clear=clearAt()&&sweptClear(mask,previous,proposed,size,.5+Math.abs(speed*dt))&&footprintClear(mask,proposed.x,proposed.z,Math.cos(yaw),-Math.sin(yaw),size,proposed.y);
+      const turn=Math.atan2(Math.sin(target-v.yaw),Math.cos(target-v.yaw)),yaw=v.yaw+Math.max(-vdt*2.5,Math.min(vdt*2.5,turn));
+      let clear=clearAt()&&sweptClear(mask,previous,proposed,size,.5+Math.abs(speed*vdt))&&footprintClear(mask,proposed.x,proposed.z,Math.cos(yaw),-Math.sin(yaw),size,proposed.y);
       if(clear){const gx=Math.floor(proposed.x/cell),gz=Math.floor(proposed.z/cell),body={x:proposed.x,z:proposed.z,yaw,size};
         for(let x=gx-2;x<=gx+2&&clear;x++)for(let z=gz-2;z<=gz+2&&clear;z++)for(const other of occupancy.get(x+','+z)||[]){if(other!==v&&Math.abs(other.lastSafe.y-proposed.y)<.15&&boxesOverlap(body,{x:other.lastSafe.x,z:other.lastSafe.z,yaw:other.yaw||0,size:other.size})){clear=false;break;}}
       }
-      if(!clear){v.s=oldS;v.lane=oldLane;v.dir=oldDir;v.blockedFor+=dt;this.metrics.blocked++;if(!v.hasSafe){this.hide(v);continue;}proposed.copy(v.lastSafe);this.metrics.waiting++;}
+      if(!clear){v.s=oldS;v.lane=oldLane;v.dir=oldDir;v.blockedFor+=vdt;this.metrics.blocked++;if(!v.hasSafe){this.hide(v);continue;}proposed.copy(v.lastSafe);this.metrics.waiting++;}
       else{
         const wasSafe=v.hasSafe,oldKey=Math.floor(v.lastSafe.x/cell)+','+Math.floor(v.lastSafe.z/cell),newKey=Math.floor(proposed.x/cell)+','+Math.floor(proposed.z/cell);
         if(!wasSafe||oldKey!==newKey){if(wasSafe){const bucket=occupancy.get(oldKey);if(bucket){const at=bucket.indexOf(v);if(at>=0)bucket.splice(at,1);}}if(!occupancy.has(newKey))occupancy.set(newKey,[]);occupancy.get(newKey).push(v);}
