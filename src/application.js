@@ -4833,7 +4833,7 @@ class lc {
       o = new ct(),
       r = new Map();
     for (const h of this.meta.chunks) {
-      const d = Math.floor(h.cx / 50) + "," + Math.floor(h.cz / 50);   // 600 m cells: a quarter of the draw calls, still culled per district
+      const d = Math.floor(h.cx / 150) + "," + Math.floor(h.cz / 150);   // chunks sit 50 units apart: 3x3 chunks (1.8 km) per draw call, still culled by district
       r.has(d) || r.set(d, []);
       for (let f = 0; f < h.count; f++) {
         const u = h.offset + f;
