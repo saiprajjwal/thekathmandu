@@ -4814,9 +4814,22 @@ class lc {
       const i = a * 8,
         n = t[i],
         o = t[i + 1];
-      e && (n < e.minX || n > e.maxX || o < e.minZ || o > e.maxZ) || (t[i + 6] = this.terrain.heightAt(n, o) - .03, s++);
+      e && (n < e.minX || n > e.maxX || o < e.minZ || o > e.maxZ) || (t[i + 6] = this.terrain.heightAt(n, o) - .03, s++, (this._changed ||= []).push(a));
     }
-    s && (this.build(), this.nearCentre.set(1e9, 1e9), this.uNear.value.w = 0);
+    if (!s) return;
+    const changed = this._changed || [];
+    this._changed = [];
+    if (!this._farMeshes || !e) return this.build(), this.nearCentre.set(1e9, 1e9), this.uNear.value.w = 0, void 0;
+    // only the buildings inside the changed district move: rewrite their instances instead of rebuilding the city
+    const m4 = new Matrix4(), q = new Quaternion(), pos = new Vector3(), scl = new Vector3(), up = new Vector3(0, 1, 0), touched = new Set();
+    for (const a of changed) {
+      const mi = this._farMesh[a];
+      if (mi < 0) continue;
+      const g = a * 8, u = this._farMeshes[mi];
+      pos.set(t[g], t[g + 6], t[g + 1]), q.setFromAxisAngle(up, t[g + 4]), scl.set(t[g + 2], Math.max(1, Math.round(t[g + 5] / Je)) * Je + .03, t[g + 3]), u.setMatrixAt(this._farSlot[a], m4.compose(pos, q, scl)), touched.add(u);
+    }
+    for (const u of touched) u.instanceMatrix.needsUpdate = !0, u.computeBoundingSphere();
+    this.nearCentre.set(1e9, 1e9), this.uNear.value.w = 0;
   }
   setQuality(e) {
     const t = e.cityLod ?? 1,
@@ -4848,15 +4861,18 @@ class lc {
       }
     }
     let c = 0;
+    this._farMeshes = [], this._farMesh = new Int32Array(this.meta.count).fill(-1), this._farSlot = new Int32Array(this.meta.count);
     for (const h of r.values()) {
       if (!h.length) continue;
       const d = this.farGeo.clone(),
         f = new Float32Array(h.length * 4),
         u = new ne(d, this.farMat, h.length);
+      const meshIndex = this._farMeshes.length;
       h.forEach((p, m) => {
         const g = p * 8;
+        this._farMesh[p] = meshIndex, this._farSlot[p] = m;
         a.set(e[g], e[g + 6], e[g + 1]), s.setFromAxisAngle(n, e[g + 4]), i.set(e[g + 2], Math.max(1, Math.round(e[g + 5] / Je)) * Je + .03, e[g + 3]), u.setMatrixAt(m, t.compose(a, s, i)), this.info(p, o), f.set([o.x, o.y, o.z, o.w], m * 4);
-      }), d.setAttribute("aInfo", new Ke(f, 4)), u.castShadow = !1, u.receiveShadow = !0, u.userData.far = !0, u.computeBoundingSphere(), this.group.add(u), c += h.length;
+      }), d.setAttribute("aInfo", new Ke(f, 4)), u.castShadow = !1, u.receiveShadow = !0, u.userData.far = !0, u.computeBoundingSphere(), this.group.add(u), this._farMeshes.push(u), c += h.length;
     }
     this.count = c;
   }
@@ -13636,10 +13652,27 @@ async function od() {
   };
   z.on("quality", Ms);
   const Ss = new Map();
+  // Building a district's road and footpath networks takes 0.1-3 s of main-thread work. Doing it the moment a
+  // district arrives froze the picture mid-flight, so wait until the camera settles and do one system per idle slice.
+  const idleSlice = () => new Promise(r => typeof requestIdleCallback == "function" ? requestIdleCallback(() => r(), { timeout: 1200 }) : setTimeout(r, 120)),
+    cameraSettled = async () => {
+      const start = performance.now(), last = new Vector3().copy(a.position);
+      for (;;) {
+        await new Promise(r => setTimeout(r, 250));
+        const moved = a.position.distanceTo(last);
+        if (last.copy(a.position), !w.flight && moved < .4 || performance.now() - start > 8e3) return;
+      }
+    };
   z.on("zone:loaded", async T => {
     try {
       const be = Ss.get(T.id) || (await at(`data/streets-${T.id}.json`));
-      Ss.set(T.id, be), T.streetsAdded || (K.addStreets(be), Q.addWalks(be, T.id), T.streetsAdded = !0), xe.addZone(T.id, be, f.profile.streetlights);
+      Ss.set(T.id, be);
+      if (!T.streetsAdded) {
+        await cameraSettled();
+        if (T.state !== "loaded" || T.streetsAdded) return;
+        T.streetsAdded = !0, await idleSlice(), K.addStreets(be), await idleSlice(), Q.addWalks(be, T.id), await idleSlice();
+      }
+      T.state === "loaded" && xe.addZone(T.id, be, f.profile.streetlights);
     } catch {
       console.info("no street data for", T.id);
     }
