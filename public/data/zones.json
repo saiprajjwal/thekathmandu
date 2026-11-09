@@ -29,7 +29,7 @@
         73.43
       ],
       "url": "assets/valley/kathmandu-core.glb",
-      "bytes": 2316792
+      "bytes": 2315968
     },
     {
       "id": "thamel",
@@ -243,7 +243,7 @@
         -180.7
       ],
       "url": "assets/valley/kirtipur.glb",
-      "bytes": 523968,
+      "bytes": 522692,
       "relief": "data/relief-kirtipur.json"
     },
     {
