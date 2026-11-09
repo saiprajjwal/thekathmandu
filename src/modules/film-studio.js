@@ -64,8 +64,33 @@ body.film.studio>#ks-panel{display:flex!important}body.film.studio>#ks-now{displ
 .ks-res a{margin-left:auto;color:var(--gold);text-decoration:none;font-weight:600;white-space:nowrap}
 .ks-res span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.film.studio>#ks-layer{display:block!important;position:fixed;z-index:59;pointer-events:none}
+.ks-sec .n{float:right;text-transform:none;letter-spacing:0;color:var(--gold)}
+.ks-text{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:4px 14px 14px}
+.ks-reel{border:1px solid rgba(231,181,81,.28);background:#17140f;border-radius:14px;padding:10px;overflow:hidden}
+.ks-reel ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ks-reel li{display:flex;align-items:center;gap:6px;min-width:0;padding:7px 8px;border-radius:10px;background:rgba(255,255,255,.04);font-size:13px}
+.ks-reel li.drag{opacity:.4}.ks-reel li.over{outline:2px dashed var(--gold)}
+.ks-reel li .h{cursor:grab;color:var(--mute);user-select:none;padding:0 2px}
+.ks-reel li .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ks-reel li .t small{color:var(--mute)}
+.ks-reel li input[type=number]{width:48px;flex:none;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:#0e0c0a;color:var(--ink);font:12.5px system-ui}
+.ks-mini{flex:none;width:24px;height:24px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);cursor:pointer;font-size:12px;display:grid;place-items:center}
+.ks-mini:hover{background:var(--gold);color:#1a1209}
+.ks-empty{color:var(--mute);font-size:12.5px;padding:10px 4px}
+.ks-add{width:26px;height:26px;border-radius:8px;border:1px solid rgba(231,181,81,.45);background:transparent;color:var(--gold);cursor:pointer;font-weight:700}
+.ks-add:hover{background:var(--gold);color:#1a1209}
+.ks-est{color:var(--mute);font-size:12px;margin:2px 0 8px}
+body.film.studio>#ks-guide{display:block!important;position:fixed;z-index:60;pointer-events:none}
+body.film.studio>#ks-guide[hidden]{display:none!important}
+body.film.studio>#ks-tools{display:flex!important;position:fixed;z-index:61;top:16px;right:calc(var(--panel) + 18px);gap:8px}
+#ks-tools button{padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);color:#f4efe6;font:12.5px system-ui,sans-serif;border:1px solid rgba(255,255,255,.12);cursor:pointer}
+#ks-tools button[aria-pressed=true]{background:var(--gold);color:#1a1209;border-color:var(--gold)}
+#ks-tools button:disabled{opacity:.4}
+#ks-guide i{position:absolute;background:rgba(224,75,58,.18);border:1px dashed rgba(255,170,150,.75)}
+#ks-guide b{position:absolute;font:600 10.5px system-ui;color:#ffd2c8;text-shadow:0 1px 2px #000;padding:3px 5px}
 @media (max-width:760px){
  body.film.studio{--panel:0px}
+ body.film.studio>#ks-tools{top:auto;bottom:calc(56vh + 10px);right:12px}
  body.film.studio #scene{inset:0 0 56vh 0!important;border-radius:0 0 14px 14px}
  .ks{top:auto;left:0;width:auto;height:56vh;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0}
 }`;
@@ -99,12 +124,20 @@ export function installStudio(film) {
    ${promo ? `<section class="ks-hero">
      <h2>Promo short</h2>
      <p>${promo.clips.length} fast cuts · ${Math.round(clipLength(data, promo.clips))}s · made for Reels, TikTok and Shorts</p>
-     <label class="ks-field"><span>Opening hook</span><input id="ks-hook" maxlength="60" value="${esc(promo.name)}"></label>
-     <label class="ks-field"><span>Under the hook</span><input id="ks-tag" maxlength="60" value="${esc(promo.tagline)}"></label>
-     <label class="ks-field"><span>End card</span><input id="ks-end" maxlength="60" value="${esc(data.endcard?.title)}"></label>
-     <label class="ks-field"><span>End card line (your handle)</span><input id="ks-endsub" maxlength="60" value="${esc(data.endcard?.sub)}" placeholder="Follow for the full tour"></label>
      <div class="ks-row"><button class="ks-btn" id="ks-promo">Render promo short</button><button class="ks-btn ghost" id="ks-promo-play">▶ Preview cuts</button></div>
    </section>` : ''}
+   <div class="ks-sec">On-screen text <span class="n">used by the promo and your reel</span></div>
+   <div class="ks-text">
+     <label class="ks-field"><span>Opening hook</span><input id="ks-hook" maxlength="60" value="${esc(promo?.name || '')}"></label>
+     <label class="ks-field"><span>Under the hook</span><input id="ks-tag" maxlength="60" value="${esc(promo?.tagline || '')}"></label>
+     <label class="ks-field"><span>End card</span><input id="ks-end" maxlength="60" value="${esc(data.endcard?.title)}"></label>
+     <label class="ks-field"><span>End card line (your handle)</span><input id="ks-endsub" maxlength="60" value="${esc(data.endcard?.sub)}" placeholder="Follow @yourhandle"></label>
+   </div>
+   <div class="ks-sec">My reel <span class="n" id="ks-reel-len"></span></div>
+   <div class="ks-reel">
+     <ol id="ks-reel-list"></ol>
+     <div class="ks-row" style="margin-top:10px"><button class="ks-btn" id="ks-reel-go">Render my reel</button><button class="ks-btn ghost" id="ks-reel-play">▶ Preview</button><button class="ks-btn ghost" id="ks-reel-clear">Clear</button></div>
+   </div>
    <div class="ks-sec">Films</div>
    ${Object.entries(films).filter(([k]) => k !== 'promo').map(([k, f]) => `<div class="ks-film"><input type="checkbox" class="ks-f" data-f="${esc(k)}" id="ksf-${esc(k)}">
      <label for="ksf-${esc(k)}" style="flex:1;cursor:pointer"><b>${esc(f.name)}</b><small>${f.clips.length} shots · ${Math.round(clipLength(data, f.clips))}s · ${esc(f.tagline || '')}</small></label></div>`).join('')}
@@ -112,7 +145,7 @@ export function installStudio(film) {
    ${Object.entries(places).map(([k, p]) => `<div class="ks-place" data-p="${esc(k)}">
      <div class="ks-ph"><div><b>${esc(p.name)}</b><span class="dev">${esc(p.local || '')}</span></div><span class="n">${p.shots.length} shot${p.shots.length > 1 ? 's' : ''} ▾</span></div>
      <div class="ks-shots">${p.shots.map(s => `<div class="ks-shot" data-p="${esc(k)}" data-s="${esc(s.id)}">
-       <button class="ks-play" title="Preview">▶</button>
+       <button class="ks-play" title="Preview">▶</button><button class="ks-add" title="Add to my reel">+</button>
        <label><input type="checkbox" class="ks-s" data-p="${esc(k)}" data-s="${esc(s.id)}"> ${esc(s.title || s.id)}</label><span class="d">${s.dur}s</span></div>`).join('')}</div></div>`).join('')}
   </div>
   <div class="ks-foot">
@@ -120,15 +153,24 @@ export function installStudio(film) {
     <span class="ks-chip" data-a="9:16" aria-pressed="true">▯ 9:16 Reels</span><span class="ks-chip" data-a="16:9" aria-pressed="false">▭ 16:9 YouTube</span>
     <select id="ks-fps" title="Frame rate"><option value="30">30 fps</option><option value="60">60 fps</option></select>
     <select id="ks-slow" title="Pace"><option value="1">normal pace</option><option value="1.5">slower ×1.5</option></select>
+    <select id="ks-quality" title="Render quality"><option value="1.5">Final quality</option><option value="1">Draft (faster)</option></select>
     <span class="ks-chip" id="ks-titles" aria-pressed="${film.titles ? 'true' : 'false'}">Aa titles</span>
    </div>
+   <div class="ks-est" id="ks-est"></div>
    <button class="ks-btn" id="ks-go" style="width:100%">Render selected</button>
    <button class="ks-btn stop" id="ks-cancel" style="width:100%;display:none">Cancel render</button>
    <div class="ks-bar"><i></i></div><div class="ks-status">Pick a shot to preview it, or render the promo short.</div><div class="ks-res"></div>
   </div>`;
   // titles, hook and end card drawn over the preview exactly as the renderer draws them into the video
   const layer = document.createElement('canvas'); layer.id = 'ks-layer'; const lctx = layer.getContext('2d');
-  document.body.append(el, now, layer);
+  // where Instagram / TikTok put their own buttons and captions over a 9:16 video (preview only, never rendered)
+  const guide = document.createElement('div'); guide.id = 'ks-guide'; guide.hidden = true;
+  guide.innerHTML = '<i style="left:0;right:0;top:0;height:12%"></i><b style="left:0;top:0">app header</b>' +
+    '<i style="left:0;right:0;bottom:0;height:22%"></i><b style="left:0;bottom:0">caption · username · music</b>' +
+    '<i style="right:0;width:15%;bottom:22%;height:38%"></i><b style="right:0;bottom:60%">buttons</b>';
+  const tools = document.createElement('div'); tools.id = 'ks-tools';
+  tools.innerHTML = '<button id="ks-guide-chip" aria-pressed="false" title="Show where Instagram and TikTok cover the video">▢ Safe area</button><button id="ks-cover" title="Save this frame as a cover image">📷 Save cover</button>';
+  document.body.append(el, now, layer, guide, tools);
   const $ = s => el.querySelector(s), $$ = s => [...el.querySelectorAll(s)];
   const status = $('.ks-status'), bar = $('.ks-bar'), fill = $('.ks-bar i');
 
@@ -148,6 +190,8 @@ export function installStudio(film) {
     const r = film.app.renderer.domElement.getBoundingClientRect();
     Object.assign(layer.style, {left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`});
     if (layer.width !== film.w || layer.height !== film.h) { layer.width = film.w; layer.height = film.h; }
+    Object.assign(guide.style, layer.style ? {left: layer.style.left, top: layer.style.top, width: layer.style.width, height: layer.style.height} : {});
+    guide.hidden = !(state.guide && aspect() === '9:16');
   }
   function drawLayer(job, clips, index, frame, frames) {
     placeLayer(); lctx.clearRect(0, 0, layer.width, layer.height);
@@ -164,7 +208,7 @@ export function installStudio(film) {
   async function preview(place, shots, label, job = {}) {
     const token = ++state.token; state.playing = label; film.session = (film.session || 0) + 1;
     $$('.ks-shot').forEach(r => r.classList.toggle('playing', `${r.dataset.p}:${r.dataset.s}` === label));
-    film.frameCanvas(aspect()); settings();
+    settings(); film.ss = PREVIEW_SCALE; film.frameCanvas(aspect());
     let i = 0;
     while (token === state.token) {
       const index = i % shots.length, {place: pl, shot} = shots[index];
@@ -178,7 +222,7 @@ export function installStudio(film) {
           if (token !== state.token) return done();
           const n = performance.now(), dt = Math.min(.1, (n - last) / 1000); last = n; t += dt;
           const v = Math.min(1, t / dur), u = shot.cut ? shot.cut[0] + (shot.cut[1] - shot.cut[0]) * v : v;
-          film.applyCamera(shot, u); film.app.frame(dt);
+          const c0 = performance.now(); film.applyCamera(shot, u); film.app.frame(dt); state.frameMs = state.frameMs ? state.frameMs * .95 + (performance.now() - c0) * .05 : performance.now() - c0;
           drawLayer(job, shots, index, Math.min(frames - 1, Math.round(t * film.fps)), frames);
           if (t >= dur && shots.length > 1) return done();
           if (t >= dur) { t = 0; }
@@ -189,6 +233,7 @@ export function installStudio(film) {
       i++;
     }
   }
+  const PREVIEW_SCALE = .5;
   const stop = () => { state.token++; film.session = (film.session || 0) + 1; now.hidden = true; lctx.clearRect(0, 0, layer.width, layer.height); $$('.ks-shot').forEach(r => r.classList.remove('playing')); };
 
   $$('.ks-ph').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
@@ -206,12 +251,73 @@ export function installStudio(film) {
   });
   $('#ks-titles').onclick = e => { if (state.busy) return; const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); };
 
+  // ---- my reel: a film built from any shots, same pacing and text as the promo
+  const reel = films.myreel = {name: '', local: promo?.local || '', tagline: '', hookAt: .05, hookUntil: 2.7, fade: 0, openFade: 0, speed: 1.8, clips: []};
+  const shotOf = (p, id) => places[p]?.shots.find(s => s.id === id);
+  function renderReel() {
+    const list = $('#ks-reel-list');
+    list.innerHTML = reel.clips.length ? reel.clips.map(([p, id, d], k) => `<li draggable="true" data-k="${k}"><span class="h" title="Drag to reorder">⋮⋮</span>
+      <span class="t">${esc(places[p].name)} <small>· ${esc(shotOf(p, id)?.title || id)}</small></span>
+      <input type="number" min="1" max="12" step="0.2" value="${d}" title="Seconds" data-k="${k}">
+      <button class="ks-mini" data-up="${k}" title="Move up">↑</button><button class="ks-mini" data-x="${k}" title="Remove">✕</button></li>`).join('')
+      : '<div class="ks-empty">Tap <b style="color:var(--gold)">+</b> next to any shot below to add it. 6–8 shots of 2–3 s make a good reel.</div>';
+    const total = reel.clips.reduce((t, c) => t + c[2], 0) * (+$('#ks-slow').value || 1);
+    $('#ks-reel-len').textContent = reel.clips.length ? `${reel.clips.length} shots · ${total.toFixed(1)} s` : '';
+    $$('#ks-reel-list input').forEach(i => i.onchange = () => { reel.clips[+i.dataset.k][2] = Math.min(12, Math.max(1, +i.value || 2.5)); save(); renderReel(); });
+    $$('#ks-reel-list [data-up]').forEach(b => b.onclick = () => { const k = +b.dataset.up; if (k > 0) { [reel.clips[k - 1], reel.clips[k]] = [reel.clips[k], reel.clips[k - 1]]; save(); renderReel(); } });
+    $$('#ks-reel-list [data-x]').forEach(b => b.onclick = () => { reel.clips.splice(+b.dataset.x, 1); save(); renderReel(); });
+    let from = -1;
+    $$('#ks-reel-list li').forEach(li => {
+      li.ondragstart = () => { from = +li.dataset.k; li.classList.add('drag'); };
+      li.ondragend = () => li.classList.remove('drag');
+      li.ondragover = e => { e.preventDefault(); li.classList.add('over'); };
+      li.ondragleave = () => li.classList.remove('over');
+      li.ondrop = e => { e.preventDefault(); li.classList.remove('over'); const to = +li.dataset.k; if (from >= 0 && from !== to) { const [c] = reel.clips.splice(from, 1); reel.clips.splice(to, 0, c); save(); renderReel(); } };
+    });
+    estimate();
+  }
+  function estimate() {
+    const q = +$('#ks-quality').value, fps = +$('#ks-fps').value, slow = +$('#ks-slow').value || 1, ms = state.frameMs || 25;
+    // preview frames are measured at the light preview scale; a render draws (q / preview scale)^2 the pixels, plus encoding
+    const secs = clips => clips.reduce((t, c) => t + c[2], 0) * slow, perFrame = ms * Math.max(1, (q / PREVIEW_SCALE) ** 2 * .5) / 1000 + .006;
+    const est = clips => clips.length ? Math.round(secs(clips) * fps * perFrame + clips.length * 6) : 0;
+    const fmt = s => s < 90 ? `${s} s` : `${Math.round(s / 60)} min`;
+    const parts = [];
+    if (promo) parts.push(`promo ≈ ${fmt(est(promo.clips) * state.aspects.size)}`);
+    if (reel.clips.length) parts.push(`my reel ≈ ${fmt(est(reel.clips) * state.aspects.size)}`);
+    $('#ks-est').textContent = parts.length ? `Render time on this computer: ${parts.join(' · ')}` : '';
+  }
+
+  // ---- remember settings and the reel on this device (localStorage can be unavailable: then nothing is kept)
+  const KEY = 'kathmandu-studio-v1';
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({hook: $('#ks-hook').value, tag: $('#ks-tag').value, end: $('#ks-end').value, endsub: $('#ks-endsub').value,
+        reel: reel.clips, aspects: [...state.aspects], fps: $('#ks-fps').value, slow: $('#ks-slow').value, quality: $('#ks-quality').value,
+        titles: $('#ks-titles').getAttribute('aria-pressed'), guide: !!state.guide}));
+    } catch {}
+  }
+  function restore() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
+    if (!saved) return;
+    for (const [id, k] of [['#ks-hook', 'hook'], ['#ks-tag', 'tag'], ['#ks-end', 'end'], ['#ks-endsub', 'endsub'], ['#ks-fps', 'fps'], ['#ks-slow', 'slow'], ['#ks-quality', 'quality']])
+      if (typeof saved[k] === 'string' && $(id)) $(id).value = saved[k];
+    if (Array.isArray(saved.reel)) reel.clips = saved.reel.filter(c => Array.isArray(c) && shotOf(c[0], c[1])).map(([p, id, d]) => [p, id, Math.min(12, Math.max(1, +d || 2.5))]);
+    if (Array.isArray(saved.aspects) && saved.aspects.length) {
+      state.aspects = new Set(saved.aspects.filter(a => a === '9:16' || a === '16:9'));
+      if (!state.aspects.size) state.aspects.add('9:16');
+      $$('.ks-chip[data-a]').forEach(c => c.setAttribute('aria-pressed', state.aspects.has(c.dataset.a)));
+    }
+    if (saved.titles) $('#ks-titles').setAttribute('aria-pressed', saved.titles);
+    state.guide = !!saved.guide; document.getElementById('ks-guide-chip').setAttribute('aria-pressed', state.guide);
+  }
+
   const settings = () => {
     film.fps = +$('#ks-fps').value; film.slow = +$('#ks-slow').value; film.titles = $('#ks-titles').getAttribute('aria-pressed') === 'true';
-    if (promo) {
-      promo.name = $('#ks-hook').value.trim() || promo.name; promo.tagline = $('#ks-tag').value.trim();
-      data.endcard = {...(data.endcard || {}), title: $('#ks-end').value.trim(), sub: $('#ks-endsub').value.trim()};
-    }
+    const hook = $('#ks-hook').value.trim(), tag = $('#ks-tag').value.trim();
+    for (const f of [promo, reel]) if (f) { if (hook) f.name = hook; f.tagline = tag; }
+    data.endcard = {...(data.endcard || {}), title: $('#ks-end').value.trim(), sub: $('#ks-endsub').value.trim()};
   };
   async function render(jobs) {
     if (!jobs.length || state.busy) { if (!jobs.length) status.textContent = 'Select at least one shot or film.'; return; }
@@ -222,8 +328,8 @@ export function installStudio(film) {
       try { film.saveDir = await window.showDirectoryPicker({id: 'kathmandu-films', mode: 'readwrite', startIn: 'videos'}); }
       catch (error) { if (error?.name === 'AbortError') { status.textContent = 'Pick a folder to save the video in.'; return; } }
     }
-    settings(); stop(); state.busy = true; el.classList.add('busy');
-    $$('input,select,button').forEach(b => { if (b.id !== 'ks-cancel') b.disabled = true; });
+    settings(); stop(); film.ss = +$('#ks-quality').value || 1.5; state.busy = true; el.classList.add('busy');
+    $$('input,select,button').forEach(b => { if (b.id !== 'ks-cancel') b.disabled = true; }); tools.querySelectorAll('button').forEach(b => b.disabled = true);
     $('#ks-go').style.display = 'none'; $('#ks-cancel').style.display = ''; $('#ks-cancel').disabled = false;
     bar.style.display = 'block'; fill.style.width = '0'; $('.ks-res').innerHTML = '';
     now.hidden = false; now.innerHTML = '<i></i>Rendering · keep this tab in front';
@@ -232,7 +338,7 @@ export function installStudio(film) {
     catch (error) { results = [{name: 'render', ok: false, error: error?.message || String(error)}]; }
     finally {
       state.busy = false; el.classList.remove('busy'); now.hidden = true;
-      $$('input,select,button').forEach(b => b.disabled = false);
+      $$('input,select,button').forEach(b => b.disabled = false); tools.querySelectorAll('button').forEach(b => b.disabled = false);
       $('#ks-go').style.display = ''; $('#ks-cancel').style.display = 'none';
     }
     const good = results.filter(r => r.ok), where = film.saveDir ? `the “${esc(film.saveDir.name)}” folder` : 'your Downloads folder';
@@ -249,6 +355,34 @@ export function installStudio(film) {
       document.body.appendChild(link); link.click(); link.remove();
     });
   }
+  $$('.ks-add').forEach(b => b.onclick = e => {
+    e.stopPropagation(); if (state.busy) return;
+    const r = b.closest('.ks-shot'); reel.clips.push([r.dataset.p, r.dataset.s, 2.6]); save(); renderReel();
+    b.textContent = '✓'; setTimeout(() => { b.textContent = '+'; }, 700);
+  });
+  $('#ks-reel-go').onclick = () => { if (!reel.clips.length) { status.textContent = 'Add some shots to your reel first.'; return; } render([...state.aspects].map(a => ({film: 'myreel', clips: film.clipsOf(reel), aspect: a}))); };
+  $('#ks-reel-play').onclick = () => { if (state.busy || !reel.clips.length) return; settings(); preview(null, film.clipsOf(reel), 'myreel', {film: 'myreel'}); };
+  $('#ks-reel-clear').onclick = () => { if (state.busy) return; reel.clips = []; save(); renderReel(); };
+  document.getElementById('ks-guide-chip').onclick = e => { state.guide = !state.guide; e.currentTarget.setAttribute('aria-pressed', state.guide); placeLayer(); save(); };
+  document.getElementById('ks-cover').onclick = async () => {
+    if (state.busy) return;
+    // the current preview frame at full output size, with the text exactly as it shows
+    const keep = film.ss; film.ss = 1; film.frameCanvas(aspect());
+    film.app.composer.render();
+    const out = document.createElement('canvas'); out.width = film.w; out.height = film.h;
+    const g = out.getContext('2d'); g.drawImage(film.app.renderer.domElement, 0, 0, film.w, film.h); g.drawImage(layer, 0, 0, film.w, film.h);
+    film.ss = keep; film.frameCanvas(aspect());
+    const blob = await new Promise(r => out.toBlob(r, 'image/jpeg', .92));
+    const name = `cover_${(state.playing || 'frame').replace(/[^a-z0-9-]+/gi, '-')}_${aspect().replace(':', 'x')}.jpg`;
+    const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(blob), download: name}); document.body.appendChild(a); a.click(); a.remove();
+    status.innerHTML = `<b>Cover saved.</b> ${esc(name)} is in your Downloads folder.`;
+  };
+  for (const id of ['#ks-hook', '#ks-tag', '#ks-end', '#ks-endsub']) $(id).addEventListener('input', save);
+  for (const id of ['#ks-fps', '#ks-slow', '#ks-quality']) $(id).addEventListener('change', () => { save(); renderReel(); });
+  $('#ks-titles').addEventListener('click', save);
+  $$('.ks-chip[data-a]').forEach(c => c.addEventListener('click', () => { save(); estimate(); }));
+  setInterval(() => { if (!state.busy) estimate(); }, 3000);
+  restore(); renderReel();
   $('#ks-cancel').onclick = () => { $('#ks-cancel').disabled = true; status.textContent = 'Cancelling…'; film.cancelRender(); };
   if (promo) {
     $('#ks-promo').onclick = () => render([...state.aspects].map(a => ({film: 'promo', clips: film.clipsOf(promo), aspect: a})));
