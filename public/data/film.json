@@ -11,6 +11,54 @@
       ],
       "shots": [
         {
+          "id": "dive",
+          "title": "Dive from the sky",
+          "dur": 2.6,
+          "time": 0.34,
+          "blur": 0.05,
+          "dive": true,
+          "linear": true,
+          "keys": [
+            {
+              "cam": {
+                "r": 46,
+                "a": -96,
+                "h": 48
+              },
+              "look": {
+                "r": 0,
+                "h": 0
+              }
+            },
+            {
+              "cam": {
+                "r": 24,
+                "a": -101,
+                "h": 16
+              },
+              "look": {
+                "r": 0,
+                "h": 1.2
+              }
+            },
+            {
+              "cam": {
+                "r": 12,
+                "a": -104,
+                "z": 3.8
+              },
+              "look": {
+                "r": 0,
+                "z": 0.9659
+              }
+            }
+          ],
+          "lens": [
+            22,
+            30
+          ]
+        },
+        {
           "id": "portrait",
           "title": "Face to face with the eyes",
           "dur": 6,

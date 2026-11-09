@@ -5,6 +5,7 @@ import {naturalSurface,earthShader,stoneShader,asphaltShader} from '../natural-s
 import {insideFootprint} from '../district-layout.js';
 import {installCityLife} from '../city-life.js';
 import {installStudio} from '../film-studio.js';
+import {composeFrame, drawCaptions, shotTime, timelapseAt} from '../film-styles.js';
 import {refineGuardians,refineVajra,refineShrineCaps} from '../guardian-detail.js';
 import {cameraKey,allowsSceneShortcut} from '../navigation-input.js';
 const STATIC_ASSETS=Object.freeze(await fetch("/asset-map.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}));
@@ -13438,7 +13439,9 @@ class nd {
     let c = 0;
     try {
     const filmData = e.film ? this.data.films[e.film] : null,
-      h = Math.round((filmData?.fade ?? .5) * this.fps),
+      st = e.style || {},
+      total = s.reduce((t, c) => t + Math.round(c.shot.dur * this.slow * this.fps), 0),
+      h = st.whip ? 0 : Math.round((filmData?.fade ?? .5) * this.fps),
       openFade = filmData?.openFade ?? 8,
       d = s.map(f => f.shot);
     for (let f = 0; f < s.length; f++) {
@@ -13454,10 +13457,11 @@ class nd {
         if (o) throw o;
         if (this.cancelled) throw Object.assign(new Error("cancelled"), { name: "AbortError" });
         const v = b / (g - 1),
-          x = p.cut ? kt(p.cut[0], p.cut[1], v) : v;
+          x = shotTime(p, v, st);
         this.applyCamera(p, x);
+        if (st.timelapse) { const tl = timelapseAt(c / Math.max(1, total - 1)); this.app.store.set("time", tl), this.app.store.set("timeTarget", tl); }
         let w = 0;
-        h > 0 && d.length > 1 && (f > 0 && b < h && (w = 1 - b / h), f < d.length - 1 && b > g - h && (w = (b - (g - h)) / h)), f === 0 && b < openFade && (w = Math.max(w, 1 - b / openFade)), f === d.length - 1 && b > g - 12 && (w = Math.max(w, (b - (g - 12)) / 12)), this.grade.uniforms.uFade.value = w, this.grade.uniforms.uTime.value = c % 997 * .37, this.app.frame(1 / this.fps), this.ctx.drawImage(this.app.renderer.domElement, 0, 0, this.w, this.h), this.drawTitles(e, u, b, g, f === 0, f === d.length - 1, m);
+        h > 0 && d.length > 1 && (f > 0 && b < h && (w = 1 - b / h), f < d.length - 1 && b > g - h && (w = (b - (g - h)) / h)), f === 0 && b < openFade && (w = Math.max(w, 1 - b / openFade)), f === d.length - 1 && b > g - 12 && (w = Math.max(w, (b - (g - 12)) / 12)), this.grade.uniforms.uFade.value = w, this.grade.uniforms.uTime.value = c % 997 * .37, this.app.frame(1 / this.fps), composeFrame(this.ctx, this.app.renderer.domElement, { w: this.w, h: this.h, fps: this.fps, style: st, photo: e.photos?.[f], clipIndex: f, clipCount: s.length, frame: b, frames: g }), st.captions?.length ? drawCaptions(this.ctx, this.w, this.h, st.captions, c / this.fps, total / this.fps) : this.drawTitles(e, u, b, g, f === 0, f === d.length - 1, m);
         const S = new VideoFrame(this.out, {
           timestamp: Math.round(c * 1e6 / this.fps),
           duration: Math.round(1e6 / this.fps)

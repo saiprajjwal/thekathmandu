@@ -2,6 +2,8 @@
 // the one-click promo short, ready-made films and every shot, each previewable before rendering to MP4.
 // Drives the existing film renderer (frameCanvas / setScene / ready / applyCamera / renderJobs) and never
 // changes how a frame is drawn, so studio renders and ?film= URL renders are identical.
+import {DEFAULT_CAPTIONS, composeFrame, drawCaptions, shotTime, timelapseAt, styleActive} from './film-styles.js';
+
 const CSS = `
 body.film.studio{--panel:clamp(330px,34vw,420px);--ink:#f4efe6;--mute:#a59d90;--line:rgba(255,255,255,.09);--card:#15130f;--gold:#e7b551;--gold2:#c98a2b;background:#0b0a08}
 body.film.studio #scene{inset:0 var(--panel) 0 0!important;margin:auto!important;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06)}
@@ -88,6 +90,10 @@ body.film.studio>#ks-tools{display:flex!important;position:fixed;z-index:61;top:
 #ks-tools button:disabled{opacity:.4}
 #ks-guide i{position:absolute;background:rgba(224,75,58,.18);border:1px dashed rgba(255,170,150,.75)}
 #ks-guide b{position:absolute;font:600 10.5px system-ui;color:#ffd2c8;text-shadow:0 1px 2px #000;padding:3px 5px}
+#ks-panel textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:#0e0c0a;color:var(--ink);font:14px/1.4 system-ui,sans-serif;resize:vertical}
+.ks-styles{padding-top:12px}.ks-styles .ks-chip{margin:0 6px 8px 0}
+.ks-styles small{display:block;color:var(--mute);font-size:12px;margin:2px 0 4px}
+.ks-reel li .ks-mini.has{background-size:cover;background-position:center;color:transparent;border-color:var(--gold)}
 @media (max-width:760px){
  body.film.studio{--panel:0px}
  body.film.studio>#ks-tools{top:auto;bottom:calc(56vh + 10px);right:12px}
@@ -116,7 +122,7 @@ export function installStudio(film) {
   const el = document.createElement('aside'); el.className = 'ks'; el.id = 'ks-panel';
   const now = document.createElement('div'); now.className = 'ks-now'; now.id = 'ks-now'; now.hidden = true;
   const promo = films.promo;
-  const state = {aspects: new Set(['9:16']), playing: null, token: 0, busy: false};
+  const state = {aspects: new Set(['9:16']), playing: null, token: 0, busy: false, style: {hook: false, captions: false, timelapse: false, split: false}};
   el.innerHTML = `
   <div class="ks-head"><div class="ks-brand"><div class="ks-logo"></div><div><div class="ks-title">Kathmandu Studio</div>
   <div class="ks-sub">Cinematic shots of the valley, rendered to MP4</div></div></div></div>
@@ -126,6 +132,16 @@ export function installStudio(film) {
      <p>${promo.clips.length} fast cuts · ${Math.round(clipLength(data, promo.clips))}s · made for Reels, TikTok and Shorts</p>
      <div class="ks-row"><button class="ks-btn" id="ks-promo">Render promo short</button><button class="ks-btn ghost" id="ks-promo-play">▶ Preview cuts</button></div>
    </section>` : ''}
+   <div class="ks-sec">Style <span class="n">for the promo and your reel</span></div>
+   <div class="ks-text ks-styles">
+     <span class="ks-chip" data-st="hook" aria-pressed="false">⚡ Fast hook &amp; speed ramps</span>
+     <span class="ks-chip" data-st="captions" aria-pressed="false">💬 Creator captions</span>
+     <span class="ks-chip" data-st="timelapse" aria-pressed="false">🌇 Day → night</span>
+     <span class="ks-chip" data-st="split" aria-pressed="false">◧ Real vs 3D</span>
+     <small id="ks-st-help">Mix any of these. Videos are silent so you can add your voiceover or a sound.</small>
+     <label class="ks-field" id="ks-cap-f" hidden><span>Captions · one line per beat</span><textarea id="ks-captions" rows="6"></textarea></label>
+     <small id="ks-split-help" hidden>Add your real photo to each shot with 📷 in My reel (and on promo shots you also put in your reel). Shots without a photo stay full 3D.</small>
+   </div>
    <div class="ks-sec">On-screen text <span class="n">used by the promo and your reel</span></div>
    <div class="ks-text">
      <label class="ks-field"><span>Opening hook</span><input id="ks-hook" maxlength="60" value="${esc(promo?.name || '')}"></label>
@@ -193,27 +209,35 @@ export function installStudio(film) {
     Object.assign(guide.style, layer.style ? {left: layer.style.left, top: layer.style.top, width: layer.style.width, height: layer.style.height} : {});
     guide.hidden = !(state.guide && aspect() === '9:16');
   }
-  function drawLayer(job, clips, index, frame, frames) {
-    placeLayer(); lctx.clearRect(0, 0, layer.width, layer.height);
+  function drawLayer(job, clips, index, frame, frames, sec = 0, total = 0) {
+    placeLayer(); const st = job.style || {};
     const {place: pl} = clips[index], fd = job.film ? films[job.film] : null, fps = film.fps;
-    const h = Math.round((fd?.fade ?? .5) * fps), openFade = fd?.openFade ?? 8, last = index === clips.length - 1;
+    // whip cuts and photo splits replace the picture itself: draw the whole frame here, as the renderer does
+    if (st.whip || (st.split && job.photos?.[index])) composeFrame(lctx, film.app.renderer.domElement, {w: layer.width, h: layer.height, fps, style: st, photo: job.photos?.[index], clipIndex: index, clipCount: clips.length, frame, frames});
+    else lctx.clearRect(0, 0, layer.width, layer.height);
+    const h = st.whip ? 0 : Math.round((fd?.fade ?? .5) * fps), openFade = fd?.openFade ?? 8, last = index === clips.length - 1;
     let w = 0;
     if (h > 0 && clips.length > 1) { if (index > 0 && frame < h) w = 1 - frame / h; if (!last && frame > frames - h) w = (frame - (frames - h)) / h; }
     if (index === 0 && frame < openFade) w = Math.max(w, 1 - frame / openFade);
     if (last && frame > frames - 12) w = Math.max(w, (frame - (frames - 12)) / 12);
     if (w > 0) { lctx.fillStyle = `rgba(0,0,0,${Math.min(1, w)})`; lctx.fillRect(0, 0, layer.width, layer.height); }
     const saved = film.ctx; film.ctx = lctx;
-    try { film.drawTitles(job, pl, frame, frames, index === 0, last, index > 0 && clips[index - 1].place !== pl); } finally { film.ctx = saved; }
+    try {
+      if (st.captions?.length) drawCaptions(lctx, layer.width, layer.height, st.captions, sec, total);
+      else film.drawTitles(job, pl, frame, frames, index === 0, last, index > 0 && clips[index - 1].place !== pl);
+    } finally { film.ctx = saved; }
   }
   async function preview(place, shots, label, job = {}) {
     const token = ++state.token; state.playing = label; film.session = (film.session || 0) + 1;
     $$('.ks-shot').forEach(r => r.classList.toggle('playing', `${r.dataset.p}:${r.dataset.s}` === label));
     settings(); film.ss = PREVIEW_SCALE; film.frameCanvas(aspect());
     let i = 0;
+    const st = job.style || {}, slow = film.slow || 1, total = shots.reduce((t, c) => t + c.shot.dur * slow, 0);
     while (token === state.token) {
       const index = i % shots.length, {place: pl, shot} = shots[index];
+      const before = shots.slice(0, index).reduce((t, c) => t + c.shot.dur * slow, 0);
       film.place = places[pl]; shot._cam = null; shot._look = null; film.setScene(shot); film.app.film.driving = true;
-      state.cur = {job, pl};
+      state.cur = {job, pl, index};
       now.hidden = false; now.innerHTML = `<i></i>${esc(places[pl].name)} · ${esc(shot.title || shot.id)}`;
       const ok = await film.ready(shot);
       if (!ok || token !== state.token) return;
@@ -222,9 +246,11 @@ export function installStudio(film) {
         const step = () => {
           if (token !== state.token) return done();
           const n = performance.now(), dt = Math.min(.1, (n - last) / 1000); last = n; t += dt;
-          const v = Math.min(1, t / dur), u = shot.cut ? shot.cut[0] + (shot.cut[1] - shot.cut[0]) * v : v;
-          const c0 = performance.now(); film.applyCamera(shot, u); film.app.frame(dt); state.frameMs = state.frameMs ? state.frameMs * .95 + (performance.now() - c0) * .05 : performance.now() - c0;
-          drawLayer(job, shots, index, Math.min(frames - 1, Math.round(t * film.fps)), frames);
+          const v = Math.min(1, t / dur), u = shotTime(shot, v, st);
+          const c0 = performance.now(); film.applyCamera(shot, u);
+          if (st.timelapse) { const tl = timelapseAt((before + Math.min(t, dur)) / total); film.app.store.set('time', tl); film.app.store.set('timeTarget', tl); }
+          film.app.frame(dt); state.frameMs = state.frameMs ? state.frameMs * .95 + (performance.now() - c0) * .05 : performance.now() - c0;
+          drawLayer(job, shots, index, Math.min(frames - 1, Math.round(t * film.fps)), frames, before + Math.min(t, dur), total);
           if (t >= dur && shots.length > 1) return done();
           if (t >= dur) { t = 0; }
           requestAnimationFrame(step);
@@ -260,12 +286,13 @@ export function installStudio(film) {
     list.innerHTML = reel.clips.length ? reel.clips.map(([p, id, d], k) => `<li draggable="true" data-k="${k}"><span class="h" title="Drag to reorder">⋮⋮</span>
       <span class="t">${esc(places[p].name)} <small>· ${esc(shotOf(p, id)?.title || id)}</small></span>
       <input type="number" min="1" max="12" step="0.2" value="${d}" title="Seconds" data-k="${k}">
-      <button class="ks-mini" data-up="${k}" title="Move up">↑</button><button class="ks-mini" data-x="${k}" title="Remove">✕</button></li>`).join('')
+      ${state.style.split ? `<button class="ks-mini${photos.has(`${p}:${id}`) ? ' has' : ''}" data-ph="${k}" title="Add your real photo of this view" style="${photos.has(`${p}:${id}`) ? `background-image:url(${photos.get(`${p}:${id}`).url})` : ''}">📷</button>` : ''}<button class="ks-mini" data-up="${k}" title="Move up">↑</button><button class="ks-mini" data-x="${k}" title="Remove">✕</button></li>`).join('')
       : '<div class="ks-empty">Tap <b style="color:var(--gold)">+</b> next to any shot below to add it. 6–8 shots of 2–3 s make a good reel.</div>';
     const total = reel.clips.reduce((t, c) => t + c[2], 0) * (+$('#ks-slow').value || 1);
     $('#ks-reel-len').textContent = reel.clips.length ? `${reel.clips.length} shots · ${total.toFixed(1)} s` : '';
     $$('#ks-reel-list input').forEach(i => i.onchange = () => { reel.clips[+i.dataset.k][2] = Math.min(12, Math.max(1, +i.value || 2.5)); save(); renderReel(); });
     $$('#ks-reel-list [data-up]').forEach(b => b.onclick = () => { const k = +b.dataset.up; if (k > 0) { [reel.clips[k - 1], reel.clips[k]] = [reel.clips[k], reel.clips[k - 1]]; save(); renderReel(); } });
+    $$('#ks-reel-list [data-ph]').forEach(b => b.onclick = () => pickPhoto(reel.clips[+b.dataset.ph]));
     $$('#ks-reel-list [data-x]').forEach(b => b.onclick = () => { reel.clips.splice(+b.dataset.x, 1); save(); renderReel(); });
     let from = -1;
     $$('#ks-reel-list li').forEach(li => {
@@ -295,7 +322,7 @@ export function installStudio(film) {
     try {
       localStorage.setItem(KEY, JSON.stringify({hook: $('#ks-hook').value, tag: $('#ks-tag').value, end: $('#ks-end').value, endsub: $('#ks-endsub').value,
         reel: reel.clips, aspects: [...state.aspects], fps: $('#ks-fps').value, slow: $('#ks-slow').value, quality: $('#ks-quality').value,
-        titles: $('#ks-titles').getAttribute('aria-pressed'), guide: !!state.guide}));
+        titles: $('#ks-titles').getAttribute('aria-pressed'), guide: !!state.guide, style: state.style, captions: $('#ks-captions').value}));
     } catch {}
   }
   function restore() {
@@ -312,6 +339,8 @@ export function installStudio(film) {
     }
     if (saved.titles) $('#ks-titles').setAttribute('aria-pressed', saved.titles);
     state.guide = !!saved.guide; document.getElementById('ks-guide-chip').setAttribute('aria-pressed', state.guide);
+    if (saved.style && typeof saved.style === 'object') for (const k of Object.keys(state.style)) state.style[k] = !!saved.style[k];
+    if (typeof saved.captions === 'string' && saved.captions.trim()) $('#ks-captions').value = saved.captions;
   }
 
   const settings = () => {
@@ -356,13 +385,54 @@ export function installStudio(film) {
       document.body.appendChild(link); link.click(); link.remove();
     });
   }
+  // ---- styles: fast hook, captions, day → night, real vs 3D
+  const photos = new Map();   // 'place:shot' -> {img, url, blob}; kept on this device in IndexedDB
+  const db = (() => { try { return new Promise((ok, no) => { const r = indexedDB.open('kathmandu-studio', 1); r.onupgradeneeded = () => r.result.createObjectStore('photos'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); } catch (error) { return Promise.reject(error); } })();
+  db.catch(() => {});
+  const idb = async (mode, fn) => { try { const d = await db; return await new Promise((ok, no) => { const tx = d.transaction('photos', mode), r = fn(tx.objectStore('photos')); tx.oncomplete = () => ok(r?.result); tx.onerror = () => no(tx.error); }); } catch { return null; } };
+  async function addPhoto(key, blob, store = true) {
+    try {
+      const img = await createImageBitmap(blob), old = photos.get(key);
+      if (old) URL.revokeObjectURL(old.url);
+      photos.set(key, {img, blob, url: URL.createObjectURL(blob)});
+      if (store) await idb('readwrite', o => o.put(blob, key));
+    } catch { status.textContent = 'That photo could not be opened. Try a JPG or PNG.'; }
+  }
+  const picker = Object.assign(document.createElement('input'), {type: 'file', accept: 'image/*'});
+  function pickPhoto(clip) {
+    if (!clip || state.busy) return;
+    picker.value = ''; picker.onchange = async () => { const f = picker.files[0]; if (f) { await addPhoto(`${clip[0]}:${clip[1]}`, f); renderReel(); } };
+    picker.click();
+  }
+  idb('readonly', o => o.getAllKeys()).then(async keys => {
+    for (const key of keys || []) { const blob = await idb('readonly', o => o.get(key)); if (blob) await addPhoto(key, blob, false); }
+    if (keys?.length) renderReel();
+  });
+  const captionLines = () => $('#ks-captions').value.split('\n').map(l => l.trim()).filter(Boolean);
+  function showStyle() {
+    $$('.ks-chip[data-st]').forEach(c => c.setAttribute('aria-pressed', !!state.style[c.dataset.st]));
+    $('#ks-cap-f').hidden = !state.style.captions; $('#ks-split-help').hidden = !state.style.split;
+  }
+  $$('.ks-chip[data-st]').forEach(c => c.onclick = () => {
+    if (state.busy) return; state.style[c.dataset.st] = !state.style[c.dataset.st]; showStyle(); save(); renderReel();
+    if (state.playing === 'promo' && promo) $('#ks-promo-play').click(); else if (state.playing === 'myreel' && reel.clips.length) $('#ks-reel-play').click();
+  });
+  // a film's clips and render options with the chosen styles applied
+  function styled(clips) {
+    const st = state.style, dive = shotOf('boudhanath', 'dive');
+    let out = clips;
+    if (st.hook && dive && !(clips[0]?.shot.id === 'dive')) out = [{place: 'boudhanath', shot: {...dive, _cam: null, _look: null}}, ...out];
+    if (st.hook) out = out.map(c => ({...c, shot: {...c.shot, linear: true}}));
+    const style = {ramp: st.hook, whip: st.hook, timelapse: st.timelapse, split: st.split, captions: st.captions ? captionLines() : null};
+    return {clips: out, style, photos: st.split ? out.map(c => photos.get(`${c.place}:${c.shot.id}`)?.img || null) : null};
+  }
   $$('.ks-add').forEach(b => b.onclick = e => {
     e.stopPropagation(); if (state.busy) return;
     const r = b.closest('.ks-shot'); reel.clips.push([r.dataset.p, r.dataset.s, 2.6]); save(); renderReel();
     b.textContent = '✓'; setTimeout(() => { b.textContent = '+'; }, 700);
   });
-  $('#ks-reel-go').onclick = () => { if (!reel.clips.length) { status.textContent = 'Add some shots to your reel first.'; return; } render([...state.aspects].map(a => ({film: 'myreel', clips: film.clipsOf(reel), aspect: a}))); };
-  $('#ks-reel-play').onclick = () => { if (state.busy || !reel.clips.length) return; settings(); preview(null, film.clipsOf(reel), 'myreel', {film: 'myreel'}); };
+  $('#ks-reel-go').onclick = () => { if (!reel.clips.length) { status.textContent = 'Add some shots to your reel first.'; return; } settings(); render([...state.aspects].map(a => ({film: 'myreel', aspect: a, ...styled(film.clipsOf(reel))}))); };
+  $('#ks-reel-play').onclick = () => { if (state.busy || !reel.clips.length) return; settings(); const j = styled(film.clipsOf(reel)); preview(null, j.clips, 'myreel', {film: 'myreel', ...j}); };
   $('#ks-reel-clear').onclick = () => { if (state.busy) return; reel.clips = []; save(); renderReel(); };
   document.getElementById('ks-guide-chip').onclick = e => { state.guide = !state.guide; e.currentTarget.setAttribute('aria-pressed', state.guide); placeLayer(); save(); };
   document.getElementById('ks-cover').onclick = async () => {
@@ -371,10 +441,12 @@ export function installStudio(film) {
     const keep = film.ss; film.ss = 1; film.frameCanvas(aspect());
     film.app.composer.render();
     const out = document.createElement('canvas'); out.width = film.w; out.height = film.h;
-    const g = out.getContext('2d'); g.drawImage(film.app.renderer.domElement, 0, 0, film.w, film.h);
+    const g = out.getContext('2d'), photo = state.cur?.job?.photos?.[state.cur.index];
+    composeFrame(g, film.app.renderer.domElement, {w: film.w, h: film.h, fps: film.fps, style: {split: !!photo}, photo, clipIndex: 0, clipCount: 1, frame: 0, frames: 1});
     // a clean cover: no cut fade or end card, just the opening title over the frame
     const {job = {}, pl = null} = state.cur || {}, fd = job.film ? films[job.film] : places[pl];
-    if (fd) {
+    if (job.style?.captions?.length) drawCaptions(g, film.w, film.h, job.style.captions.slice(0, 1), 9, 10);
+    else if (fd) {
       const mid = ((fd.hookAt ?? .6) + (fd.hookUntil ?? 4.2)) / 2, saved = film.ctx; film.ctx = g;
       try { film.drawTitles(job, pl, Math.round(mid * film.fps), 1e6, true, false, false); } finally { film.ctx = saved; }
     }
@@ -389,11 +461,12 @@ export function installStudio(film) {
   $('#ks-titles').addEventListener('click', save);
   $$('.ks-chip[data-a]').forEach(c => c.addEventListener('click', () => { save(); estimate(); }));
   setInterval(() => { if (!state.busy) estimate(); }, 3000);
-  restore(); renderReel();
+  $('#ks-captions').value = DEFAULT_CAPTIONS.join('\n'); $('#ks-captions').addEventListener('input', save);
+  restore(); showStyle(); renderReel();
   $('#ks-cancel').onclick = () => { $('#ks-cancel').disabled = true; status.textContent = 'Cancelling…'; film.cancelRender(); };
   if (promo) {
-    $('#ks-promo').onclick = () => render([...state.aspects].map(a => ({film: 'promo', clips: film.clipsOf(promo), aspect: a})));
-    $('#ks-promo-play').onclick = () => { if (state.busy) return; settings(); preview(null, film.clipsOf(promo), 'promo', {film: 'promo'}); };
+    $('#ks-promo').onclick = () => { settings(); render([...state.aspects].map(a => ({film: 'promo', aspect: a, ...styled(film.clipsOf(promo))}))); };
+    $('#ks-promo-play').onclick = () => { if (state.busy) return; settings(); const j = styled(film.clipsOf(promo)); preview(null, j.clips, 'promo', {film: 'promo', ...j}); };
   }
   $('#ks-go').onclick = () => {
     const jobs = [];
@@ -406,5 +479,5 @@ export function installStudio(film) {
   addEventListener('resize', () => { if (!state.busy) film.frameCanvas(aspect()); });
   // open on a moving shot rather than an empty stage
   const first = promo ? film.clipsOf(promo) : [{place: 'valley', shot: places.valley?.shots[0]}];
-  if (first[0]?.shot) preview(null, first, 'promo', promo ? {film: 'promo'} : {});
+  if (first[0]?.shot) { if (promo) { const j = styled(first); preview(null, j.clips, 'promo', {film: 'promo', ...j}); } else preview(null, first, 'promo', {}); }
 }
