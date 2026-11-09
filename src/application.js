@@ -11344,6 +11344,15 @@ class Vh {
   ground(e, t) {
     return Math.max(this.terrain.heightAt(e, t), 0);
   }
+  // A generic city house inside a loaded site (temple squares, old towns) is hidden by the city LOD and
+  // replaced by the site's own buildings, so it must not get a string of Tihar lights either: those
+  // lights would hang in the air over a square or across a temple's plinth.
+  cleared(x, z) {
+    const h = this.cityLod?.hide?.value, n = this.cityLod?.hideCount?.value || 0;
+    for (let i = 0; i < n; i++) { const r = h[i]; if (x >= r.x && z >= r.y && x <= r.z && z <= r.w) return !0; }
+    return !1;
+  }
+  sitesChanged() { this.center.set(1e9, 0, 0); }
   pointsMaterial(e) {
     const t = new ae({
       uniforms: {
@@ -11388,7 +11397,7 @@ class Vh {
       const x = i[v * s] / a.pos,
         w = i[v * s + 1] / a.pos,
         S = (x - e.x) ** 2 + (w - e.z) ** 2;
-      S < o && r.push([S, v]);
+      S < o && !this.cleared(x, w) && r.push([S, v]);
     }
     r.sort((v, x) => v[0] - x[0]);
     const c = [],
@@ -13704,9 +13713,9 @@ async function od() {
       console.info("no street data for", T.id);
     }
   }), z.on("zone:unloaded", T => {
-    xe.removeZone(T.id), m.setHidden(x.loadedRects()), T?.relief && m.refreshBases(T.rect);
+    xe.removeZone(T.id), m.setHidden(x.loadedRects()), T?.relief && m.refreshBases(T.rect), je.sitesChanged();
   }), z.on("zone:loaded", T => {
-    m.setHidden(x.loadedRects()), T?.relief && m.refreshBases(T.rect);
+    m.setHidden(x.loadedRects()), T?.relief && m.refreshBases(T.rect), je.sitesChanged();
   }), Ds(.15, "Building the old city…"), await K.init(d, i.vehicles.url);
   const Ts = x.zones.find(T => T.id === "kathmandu-core"),
     $s = Ts.bytes || 6e6,
