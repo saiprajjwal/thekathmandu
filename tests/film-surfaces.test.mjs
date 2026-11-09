@@ -14,9 +14,9 @@ test('camera clearance handles crossing, misses, inside origins and rotated buil
  assert.notEqual(cameraBoxHit({x:-2,y:1,z:0},{x:2,y:1,z:0},{...box,width:3,depth:.5,angle:Math.PI/4}),null);
 });
 import {readFileSync} from 'node:fs';
-test('film routes retain all shots (43 + Boudha portrait opener + sky dive) and corrected viewpoints',()=>{
+test('film routes retain all shots (43 + Boudha portrait opener + sky dive + 4 wide establishing shots) and corrected viewpoints',()=>{
  const film=JSON.parse(readFileSync(new URL('../public/data/film.json',import.meta.url)));
- assert.equal(Object.values(film.places).reduce((n,p)=>n+p.shots.length,0),45);
+ assert.equal(Object.values(film.places).reduce((n,p)=>n+p.shots.length,0),49);
  const shot=(p,s)=>film.places[p].shots.find(x=>x.id===s);
  assert.ok(shot('pashupatinath','ghats').keys.every(k=>k.cam.z>=2.3));
  // aarati: low across the river, just above the water (-0.68) and below the platform tops, facing the priests

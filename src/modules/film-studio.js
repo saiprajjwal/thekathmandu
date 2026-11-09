@@ -421,7 +421,7 @@ export function installStudio(film) {
   function styled(clips) {
     const st = state.style, dive = shotOf('boudhanath', 'dive');
     let out = clips;
-    if (st.hook && dive && !(clips[0]?.shot.id === 'dive')) out = [{place: 'boudhanath', shot: {...dive, _cam: null, _look: null}}, ...out];
+    if (st.hook && dive && !['dive', 'opening'].includes(clips[0]?.shot.id)) out = [{place: 'boudhanath', shot: {...dive, _cam: null, _look: null}}, ...out];
     if (st.hook) out = out.map(c => ({...c, shot: {...c.shot, linear: true}}));
     const style = {ramp: st.hook, whip: st.hook, timelapse: st.timelapse, split: st.split, captions: st.captions ? captionLines() : null};
     return {clips: out, style, photos: st.split ? out.map(c => photos.get(`${c.place}:${c.shot.id}`)?.img || null) : null};
