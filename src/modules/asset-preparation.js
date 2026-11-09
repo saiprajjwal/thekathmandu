@@ -13,8 +13,11 @@ export class AssetQueue {
   summary(){return{active:this.running,queued:this.pending.length,completed:this.completed};}
 }
 export const nextPaint=()=>new Promise(resolve=>{
-  // Hidden tabs can suspend rAF indefinitely. Loading must still settle there.
-  if(typeof requestAnimationFrame==='function'&&!document.hidden)requestAnimationFrame(()=>resolve());else setTimeout(resolve,16);
+  // Hidden tabs suspend rAF, and covered or minimised windows throttle it to about once a second: loading must
+  // keep going there too, so whichever comes first, the next paint or 50 ms, moves it on.
+  let done=false;const go=()=>{if(!done){done=true;resolve();}};
+  if(typeof requestAnimationFrame==='function'&&!document.hidden)requestAnimationFrame(go);
+  setTimeout(go,typeof requestAnimationFrame==='function'&&!document.hidden?50:16);
 });
 const preparedTextures=new WeakMap();
 export async function prepareAsset(root,renderer,camera,scene,yieldFrame=nextPaint){
