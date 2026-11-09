@@ -213,6 +213,7 @@ export function installStudio(film) {
     while (token === state.token) {
       const index = i % shots.length, {place: pl, shot} = shots[index];
       film.place = places[pl]; shot._cam = null; shot._look = null; film.setScene(shot); film.app.film.driving = true;
+      state.cur = {job, pl};
       now.hidden = false; now.innerHTML = `<i></i>${esc(places[pl].name)} · ${esc(shot.title || shot.id)}`;
       const ok = await film.ready(shot);
       if (!ok || token !== state.token) return;
@@ -370,7 +371,13 @@ export function installStudio(film) {
     const keep = film.ss; film.ss = 1; film.frameCanvas(aspect());
     film.app.composer.render();
     const out = document.createElement('canvas'); out.width = film.w; out.height = film.h;
-    const g = out.getContext('2d'); g.drawImage(film.app.renderer.domElement, 0, 0, film.w, film.h); g.drawImage(layer, 0, 0, film.w, film.h);
+    const g = out.getContext('2d'); g.drawImage(film.app.renderer.domElement, 0, 0, film.w, film.h);
+    // a clean cover: no cut fade or end card, just the opening title over the frame
+    const {job = {}, pl = null} = state.cur || {}, fd = job.film ? films[job.film] : places[pl];
+    if (fd) {
+      const mid = ((fd.hookAt ?? .6) + (fd.hookUntil ?? 4.2)) / 2, saved = film.ctx; film.ctx = g;
+      try { film.drawTitles(job, pl, Math.round(mid * film.fps), 1e6, true, false, false); } finally { film.ctx = saved; }
+    }
     film.ss = keep; film.frameCanvas(aspect());
     const blob = await new Promise(r => out.toBlob(r, 'image/jpeg', .92));
     const name = `cover_${(state.playing || 'frame').replace(/[^a-z0-9-]+/gi, '-')}_${aspect().replace(':', 'x')}.jpg`;
