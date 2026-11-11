@@ -56,6 +56,25 @@
       "altitudeBoost": 20,
       "rain": 3000,
       "ao": false
+    },
+    "lite": {
+      "label": "Mobile Lite",
+      "pixelRatio": 0.85,
+      "shadows": 0,
+      "bloom": false,
+      "envMap": false,
+      "vehicles": 18,
+      "pedestrians": 70,
+      "pigeons": 14,
+      "clouds": 4,
+      "streetlights": 0.25,
+      "loadRadius": 45,
+      "unloadRadius": 80,
+      "antialias": false,
+      "cityLod": 1.0,
+      "altitudeBoost": 12,
+      "rain": 1200,
+      "ao": false
     }
   }
 }

@@ -13,7 +13,7 @@ import {composeFrame, drawCaptions, shotTime, timelapseAt} from '../film-styles.
 import {refineGuardians,refineVajra,refineShrineCaps} from '../guardian-detail.js';
 import {cameraKey,allowsSceneShortcut} from '../navigation-input.js';
 const STATIC_ASSETS=Object.freeze(await fetch("/asset-map.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}));
-import {adaptiveProfile} from "../render-budget.js";
+import {adaptiveProfile,nextPixelRatio,minPixelRatio} from "../render-budget.js";
 import {geographicToRenderer} from "../world-units.js";
 import {buildRoadLanes} from "../road-network.js";
 let roadWorker = null, roadSeq = 0;
@@ -3393,7 +3393,12 @@ class Cl {
     z.set("quality", e);
   }
   sample(delta) {
-    if(this.userChosen||z.get("phase")==="loading"||performance.now()<this.warmupUntil)return;
+    // A frame over 0.25 s means a hidden or minimised window (the browser throttles it), not a slow device.
+    if(z.get("phase")==="loading"||performance.now()<this.warmupUntil||document.hidden||delta>.25)return;
+    // Dynamic resolution: every ~45 frames trim or restore the pixel ratio a little (also when a profile was chosen).
+    (this.drs||=[]).push(delta);
+    if(this.drs.length>=45&&this.applyRatio){const m=this.drs.reduce((a,b)=>a+b,0)/this.drs.length,p=this.profile,max=Math.min(devicePixelRatio||1,p.pixelRatio),cur=this.ratio??max,next=nextPixelRatio(cur,Math.min(m,.2),{min:minPixelRatio(p.pixelRatio,devicePixelRatio||1),max});this.drs.length=0;if(next!==cur){this.ratio=next;this.applyRatio(next);}}
+    if(this.userChosen)return;
     this.samples.push(delta);if(this.samples.length<60)return;
     const current=z.get("quality"),next=adaptiveProfile(this.samples,current,this.userChosen);this.samples.length=0;
     if(next!==current){if(++this.badWindows<2)return;this.badWindows=0;z.set("quality",next);z.emit("toast",`Switched to ${this.profiles[next].label} for smoother motion`);}else this.badWindows=0;
@@ -4850,7 +4855,7 @@ class lc {
   }
   setQuality(e) {
     const t = e.cityLod ?? 1,
-      s = e.label === "Mobile";
+      s = /Mobile/.test(e.label);
     this.nearR = s ? 16 : /Balanced/.test(e.label) ? 24 : 32, this.nearMax = s ? 350 : /Balanced/.test(e.label) ? 900 : 1800, this.shadows = !s, this.nearCentre.set(1e9, 1e9), t !== this.fraction && (this.fraction = t, this.data && this.build());
   }
   info(e, t) {
@@ -7552,7 +7557,7 @@ class Yc {
     return Math.max(this.terrain.heightAt(e, t), 0);
   }
   setQuality(e) {
-    this.maxKites = e.kites ?? (e.label === "Mobile" ? 80 : 200), this.built && this.buildKites(this.kiteCenter);
+    this.maxKites = e.kites ?? (/Mobile/.test(e.label) ? 80 : 200), this.built && this.buildKites(this.kiteCenter);
   }
   enable() {
     this.target = 1, this.built || this.build(), this.group.visible = !0, this.addCrowds();
@@ -8003,7 +8008,7 @@ class ih {
     return this;
   }
   setQuality(e) {
-    const t = e.label === "Mobile" ? 2 : 3;
+    const t = /Mobile/.test(e.label) ? 2 : 3;
     t !== this.maxClass && (this.maxClass = t, this.data && this.build());
   }
   material(e) {
@@ -8330,7 +8335,7 @@ class wh {
     return Math.max(this.terrain.heightAt(e, t), 0);
   }
   setQuality(e) {
-    this.mobile = e.label === "Mobile";
+    this.mobile = /Mobile/.test(e.label);
   }
   enable() {
     this.target = 1, this.group.visible = !0, this.built && this.addCrowds();
@@ -8690,7 +8695,7 @@ class xh {
     return this.terrain.heightAt(e, t);
   }
   setQuality(e) {
-    this.mobile = e.label === "Mobile";
+    this.mobile = /Mobile/.test(e.label);
   }
   resize() {
     this.uScale.value = innerHeight * .5 * Math.min(devicePixelRatio || 1, 2);
@@ -10298,7 +10303,7 @@ class TrafficStreamingSystem {
     return this.cars = new BackgroundTrafficSystem(this.scene, this.terrain, this.traffic.models), this.cars.masks = this.traffic.masks,this.cars.surfaceHeight=this.traffic.surfaceHeight, this.ready = !0, !0;
   }
   setQuality(e) {
-    this.max = Math.round((e.vehicles || 150) * .55), this.radius = e.label === "Mobile" ? 150 : 230, this.cars && (this.cars.max = this.max, this.cars.rebuild());
+    this.max = Math.round((e.vehicles || 150) * .55), this.radius = /Mobile/.test(e.label) ? 150 : 230, this.cars && (this.cars.max = this.max, this.cars.rebuild());
   }
   setDensity(e) {
     this.cars?.setDensity(e);
@@ -11352,7 +11357,7 @@ class Vh {
     });
   }
   setQuality(e) {
-    const t = e.label === "Mobile";
+    const t = /Mobile/.test(e.label);
     this.radius = t ? 90 : 150, this.maxBuildings = t ? 700 : 2200, this.center.set(1e9, 0, 0);
   }
   enable() {
@@ -13705,8 +13710,10 @@ async function od() {
       frame: T => ma(T)
     });
   Be.active && z.set("quality", "high");
+  f.applyRatio = r => { Be.active || (t.setPixelRatio(r), Ge.setPixelRatio(r)); };
   const Ms = () => {
     const T = f.profile;
+    f.ratio = Math.min(devicePixelRatio, T.pixelRatio), f.drs && (f.drs.length = 0);
     t.setPixelRatio(Math.min(devicePixelRatio, T.pixelRatio)), Ge.setPixelRatio(Math.min(devicePixelRatio, T.pixelRatio)), Wt.enabled = T.bloom, Xe.enabled = !!T.ao, Be.active && Be.w && Be.frameCanvas(Be.aspect), u.setQuality(T), x.setQuality(T), m.setQuality(T), g.setQuality(T), K.setQuality(T), Q.setQuality(T), ze.setQuality(T), Oe.setQuality(T), k.setQuality(T), P.setQuality(T), je.setQuality(T), we.setQuality(T), L.setQuality(T), te.setQuality(T), Ce.setQuality(T);
   };
   z.on("quality", Ms);
@@ -13989,5 +13996,8 @@ async function od() {
   Te.cityLife=installCityLife(Te,z);
 }
 od().catch(l => {
-  console.error(l), ot("#loader-status").textContent = "Something went wrong while loading the valley. Please refresh.";
+  console.error(l);
+  let gl = !1;
+  try { const c = document.createElement("canvas"); gl = !!(c.getContext("webgl2") || c.getContext("webgl")); } catch {}
+  ot("#loader-status").textContent = gl ? "Something went wrong while loading the valley. Please refresh." : "This browser cannot show 3D right now. Try Chrome or Safari, turn on hardware acceleration, or open the link on another device.";
 });
