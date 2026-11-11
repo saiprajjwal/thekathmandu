@@ -8278,6 +8278,9 @@ class bh {
       console.warn("trees", e), this.state = "failed";
     }
   }
+  setQuality(e) {
+    this.budget = /Lite/.test(e.label) ? .45 : /Mobile/.test(e.label) ? .7 : 1;
+  }
   update(e, t) {
     if (this.state === "idle") {
       this.index();
@@ -8290,9 +8293,11 @@ class bh {
     a.sort((o, r) => o.d - r.d);
     let i = 0,
       n = 0;
+    // budget: 1 on desktops, less on phones (fewer full trees, nearer) so weak GPUs keep their frame rate
+    const b = this.budget ?? 1;
     for (const o of a) {
-      const r = o.d < dh && n + o.n <= ph,
-        c = r && o.d < hh && i + o.n <= fh;
+      const r = o.d < dh * Math.sqrt(b) && n + o.n <= ph * b,
+        c = r && o.d < hh * Math.sqrt(b) && i + o.n <= fh * b;
       c && (i += o.n), r && (n += o.n);
       for (const h of o.wood) h.visible = c;
       for (const h of o.full) h.visible = r;
@@ -13714,7 +13719,7 @@ async function od() {
   const Ms = () => {
     const T = f.profile;
     f.ratio = Math.min(devicePixelRatio, T.pixelRatio), f.drs && (f.drs.length = 0);
-    t.setPixelRatio(Math.min(devicePixelRatio, T.pixelRatio)), Ge.setPixelRatio(Math.min(devicePixelRatio, T.pixelRatio)), Wt.enabled = T.bloom, Xe.enabled = !!T.ao, Be.active && Be.w && Be.frameCanvas(Be.aspect), u.setQuality(T), x.setQuality(T), m.setQuality(T), g.setQuality(T), K.setQuality(T), Q.setQuality(T), ze.setQuality(T), Oe.setQuality(T), k.setQuality(T), P.setQuality(T), je.setQuality(T), we.setQuality(T), L.setQuality(T), te.setQuality(T), Ce.setQuality(T);
+    t.setPixelRatio(Math.min(devicePixelRatio, T.pixelRatio)), Ge.setPixelRatio(Math.min(devicePixelRatio, T.pixelRatio)), Wt.enabled = T.bloom, Xe.enabled = !!T.ao, Be.active && Be.w && Be.frameCanvas(Be.aspect), u.setQuality(T), x.setQuality(T), m.setQuality(T), v.setQuality?.(T), g.setQuality(T), K.setQuality(T), Q.setQuality(T), ze.setQuality(T), Oe.setQuality(T), k.setQuality(T), P.setQuality(T), je.setQuality(T), we.setQuality(T), L.setQuality(T), te.setQuality(T), Ce.setQuality(T);
   };
   z.on("quality", Ms);
   const Ss = new Map();

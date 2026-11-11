@@ -71,7 +71,7 @@
       "loadRadius": 45,
       "unloadRadius": 80,
       "antialias": false,
-      "cityLod": 1.0,
+      "cityLod": 0.8,
       "altitudeBoost": 12,
       "rain": 1200,
       "ao": false
