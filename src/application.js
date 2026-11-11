@@ -8,6 +8,7 @@ import {installStudio} from '../film-studio.js';
 import {installNarrator} from '../narrator.js';
 import {installLiveTime} from '../live-time.js';
 import {installPhotoMode} from '../photo-mode.js';
+import {bestView} from '../camera-framing.js';
 import {composeFrame, drawCaptions, shotTime, timelapseAt} from '../film-styles.js';
 import {refineGuardians,refineVajra,refineShrineCaps} from '../guardian-detail.js';
 import {cameraKey,allowsSceneShortcut} from '../navigation-input.js';
@@ -5621,11 +5622,15 @@ class kc {
       type: "landmark",
       id: e
     }), t)) {
-      const a = s.camera || {};
-      await this.rig.flyTo(s.position, {
+      const a = s.camera || {}, v = bestView(this.rig.collision, s.position, {
         distance: a.distance ?? 40,
         elevation: a.elevation ?? 32,
-        azimuth: a.azimuth ?? null
+        azimuth: a.azimuth ?? 200
+      });
+      await this.rig.flyTo(s.position, {
+        distance: v.distance,
+        elevation: v.elevation,
+        azimuth: v.azimuth
       });
     }
   }
@@ -5698,9 +5703,14 @@ class Cc {
   }
   async open(e, t) {
     const s = this.points.find(a => a.id === e);
-    s && (t && (await this.rig.flyTo(s.position, {
-      distance: 14,
-      elevation: 28
+    // A discovery is a single statue, shrine or square: frame it close (about 35 m), from where nothing hides it.
+    const look = s && s.position.clone(), cam = this.rig.camera.position, here = look && Math.atan2(cam.x - look.x, -(cam.z - look.z)) / Ma;
+    look && (look.y -= .75);
+    const v = look && bestView(this.rig.collision, look, { distance: s.view?.distance ?? 2.9, elevation: s.view?.elevation ?? 24, azimuth: s.view?.azimuth ?? here });
+    s && (t && (await this.rig.flyTo(look, {
+      distance: v.distance,
+      elevation: v.elevation,
+      azimuth: v.azimuth
     })), this.discover(e), z.set("selected", {
       type: "discovery",
       id: e
@@ -13965,7 +13975,7 @@ async function od() {
   }
   Te.traffic = K, Te.pedestrians = Q, Te.pigeons=ze, Te.weather = k, Te.dashain = P, Te.tihar = je, Te.indra = we, Te.pashupati = ye, Te.holi = L, Te.sindoor = te, Te.shivaratri = Pe, Te.sitesLife = Me, Te.staticPeople = _, window.__ek = Te, Te.THREE_V = Vector3, Te.cityLod = m, Te.himalaya = b, Te.roadLife = Ce;
   const originalMaskBlocked=Q.masks.blocked.bind(Q.masks);Te.collision=new CollisionWorld(m,x,{blocked:originalMaskBlocked,masks:Q.masks.masks},p);Te.collision.refresh();Q.masks.blocked=(px,pz)=>Te.collision.pedestrianBlocked(px,pz);
-  Q.collision=Te.collision;ze.collision=Te.collision;Me.collision=Te.collision;ye.collision=Te.collision;
+  Q.collision=Te.collision;ze.collision=Te.collision;Me.collision=Te.collision;ye.collision=Te.collision;w.collision=Te.collision;
   Q.real.ground=(px,pz,ceiling)=>Te.collision.walkHeight(px,pz,ceiling);
   Q.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+1);w.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz);K.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+1);
   fetch("data/heritage-walk-surfaces.json").then(r=>r.json()).then(data=>Te.collision.loadWalkSurfaces(data.surfaces)).catch(error=>console.warn("Heritage walking data unavailable",error.message));
