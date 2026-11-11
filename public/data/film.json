@@ -2510,6 +2510,130 @@
           5.2
         ]
       ]
+    },
+    "ad": {
+      "name": "The Kathmandu Valley",
+      "local": "काठमाडौं उपत्यका",
+      "tagline": "Built in 3D, to explore",
+      "hookAt": 0.8,
+      "hookUntil": 4.6,
+      "fade": 0.6,
+      "openFade": 1.0,
+      "speed": 1.1,
+      "clips": [
+        [
+          "valley",
+          "opening",
+          5.0
+        ],
+        [
+          "boudhanath",
+          "wide",
+          4.2
+        ],
+        [
+          "boudhanath",
+          "eyes",
+          3.6
+        ],
+        [
+          "boudhanath",
+          "kora",
+          3.6
+        ],
+        [
+          "kathmandu-durbar",
+          "aerial",
+          4.2
+        ],
+        [
+          "kathmandu-durbar",
+          "majudega",
+          3.6
+        ],
+        [
+          "kathmandu-durbar",
+          "window",
+          3.4
+        ],
+        [
+          "kathmandu-durbar",
+          "basantapur",
+          3.6
+        ],
+        [
+          "pashupatinath",
+          "wide",
+          4.0
+        ],
+        [
+          "pashupatinath",
+          "roofs",
+          3.6
+        ],
+        [
+          "bhaktapur",
+          "wide",
+          4.0
+        ],
+        [
+          "bhaktapur",
+          "nyatapola",
+          3.6
+        ],
+        [
+          "bhaktapur",
+          "pottery",
+          3.4
+        ],
+        [
+          "swayambhunath",
+          "wide",
+          4.0
+        ],
+        [
+          "swayambhunath",
+          "eyes",
+          3.6
+        ],
+        [
+          "pashupatinath",
+          "aarati",
+          4.6
+        ],
+        [
+          "valley",
+          "night",
+          5.4
+        ]
+      ],
+      "beats": [
+        {
+          "at": 13.0,
+          "until": 16.0,
+          "text": "Every prayer wheel."
+        },
+        {
+          "at": 24.6,
+          "until": 27.4,
+          "text": "Every carved window."
+        },
+        {
+          "at": 35.6,
+          "until": 38.4,
+          "text": "Every golden roof."
+        },
+        {
+          "at": 46.8,
+          "until": 49.6,
+          "text": "Every street and square."
+        },
+        {
+          "at": 57.8,
+          "until": 61.4,
+          "text": "From dawn to the evening lamps."
+        }
+      ]
     }
   },
   "endcard": {

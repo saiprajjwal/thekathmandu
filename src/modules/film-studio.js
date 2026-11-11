@@ -224,7 +224,7 @@ export function installStudio(film) {
     const saved = film.ctx; film.ctx = lctx;
     try {
       if (st.captions?.length) drawCaptions(lctx, layer.width, layer.height, st.captions, sec, total);
-      else film.drawTitles(job, pl, frame, frames, index === 0, last, index > 0 && clips[index - 1].place !== pl);
+      else { film.tSec = sec; film.drawTitles(job, pl, frame, frames, index === 0, last, index > 0 && clips[index - 1].place !== pl); }
     } finally { film.ctx = saved; }
   }
   async function preview(place, shots, label, job = {}) {

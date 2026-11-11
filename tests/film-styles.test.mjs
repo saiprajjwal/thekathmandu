@@ -19,3 +19,9 @@ test('timelapse runs day to night and clamps', () => {
   assert.ok(TIMELAPSE[0] < .77 && TIMELAPSE[1] > .84);
   assert.equal(styleActive({}), false); assert.equal(styleActive({captions: ['a']}), true);
 });
+test('the ad film\'s calm lines fall inside the film and never overlap', async () => {
+  const fs = await import('node:fs');
+  const ad = JSON.parse(fs.readFileSync('public/data/film.json', 'utf8')).films.ad;
+  const total = ad.clips.reduce((t, c) => t + c[2], 0);
+  let last = 0; for (const b of ad.beats) { assert.ok(b.at >= last && b.until > b.at && b.until < total - 3.5, b.text); last = b.until; }
+});

@@ -9,7 +9,7 @@ import {installNarrator} from '../narrator.js';
 import {installLiveTime} from '../live-time.js';
 import {installPhotoMode} from '../photo-mode.js';
 import {bestView} from '../camera-framing.js';
-import {composeFrame, drawCaptions, shotTime, timelapseAt} from '../film-styles.js';
+import {composeFrame, drawCaptions, drawBeats, shotTime, timelapseAt} from '../film-styles.js';
 import {refineGuardians,refineVajra,refineShrineCaps} from '../guardian-detail.js';
 import {cameraKey,allowsSceneShortcut} from '../navigation-input.js';
 const STATIC_ASSETS=Object.freeze(await fetch("/asset-map.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}));
@@ -13392,6 +13392,7 @@ class nd {
         this.fit(r, b.title, "600 {}px Georgia, serif", 58 * u, c * .86), r.fillText(b.title, c / 2, x), b.sub && (r.font = `${Math.round(36 * u)}px system-ui, sans-serif`, r.fillStyle = "#f0c46a", r.fillText(b.sub, c / 2, x + 60 * u));
       }
     }
+    e.film && d.beats && drawBeats(r, c, h, d.beats, this.tSec ?? p);
     r.restore();
   }
   fit(e, t, s, a, i) {
@@ -13503,7 +13504,7 @@ class nd {
         this.applyCamera(p, x);
         if (st.timelapse) { const tl = timelapseAt(c / Math.max(1, total - 1)); this.app.store.set("time", tl), this.app.store.set("timeTarget", tl); }
         let w = 0;
-        h > 0 && d.length > 1 && (f > 0 && b < h && (w = 1 - b / h), f < d.length - 1 && b > g - h && (w = (b - (g - h)) / h)), f === 0 && b < openFade && (w = Math.max(w, 1 - b / openFade)), f === d.length - 1 && b > g - 12 && (w = Math.max(w, (b - (g - 12)) / 12)), this.grade.uniforms.uFade.value = w, this.grade.uniforms.uTime.value = c % 997 * .37, this.app.frame(1 / this.fps), composeFrame(this.ctx, this.app.renderer.domElement, { w: this.w, h: this.h, fps: this.fps, style: st, photo: e.photos?.[f], clipIndex: f, clipCount: s.length, frame: b, frames: g }), st.captions?.length ? drawCaptions(this.ctx, this.w, this.h, st.captions, c / this.fps, total / this.fps) : this.drawTitles(e, u, b, g, f === 0, f === d.length - 1, m);
+        h > 0 && d.length > 1 && (f > 0 && b < h && (w = 1 - b / h), f < d.length - 1 && b > g - h && (w = (b - (g - h)) / h)), f === 0 && b < openFade && (w = Math.max(w, 1 - b / openFade)), f === d.length - 1 && b > g - 12 && (w = Math.max(w, (b - (g - 12)) / 12)), this.grade.uniforms.uFade.value = w, this.grade.uniforms.uTime.value = c % 997 * .37, this.tSec = c / this.fps, this.app.frame(1 / this.fps), composeFrame(this.ctx, this.app.renderer.domElement, { w: this.w, h: this.h, fps: this.fps, style: st, photo: e.photos?.[f], clipIndex: f, clipCount: s.length, frame: b, frames: g }), st.captions?.length ? drawCaptions(this.ctx, this.w, this.h, st.captions, c / this.fps, total / this.fps) : this.drawTitles(e, u, b, g, f === 0, f === d.length - 1, m);
         const S = new VideoFrame(this.out, {
           timestamp: Math.round(c * 1e6 / this.fps),
           duration: Math.round(1e6 / this.fps)

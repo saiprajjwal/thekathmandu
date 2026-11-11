@@ -115,3 +115,27 @@ export function drawCaptions(ctx, w, h, lines, sec, total) {
   });
   ctx.restore();
 }
+
+// Calm lines for a film: short serif phrases that rise and fade in the middle of the frame at set times
+// in the whole film (beats: [{at, until, text, sub?}] in seconds).
+export function drawBeats(ctx, w, h, beats, sec) {
+  if (!beats?.length) return;
+  const portrait = h > w, u = portrait ? w / 1080 : h / 1080;
+  for (const b of beats) {
+    const fadeIn = 1.1, fadeOut = .9;
+    const a = Math.max(0, Math.min(1, (sec - b.at) / fadeIn, (b.until - sec) / fadeOut));
+    if (a <= 0) continue;
+    const ease = a * a * (3 - 2 * a), rise = (1 - Math.min(1, (sec - b.at) / fadeIn)) * 18 * u;
+    const y = (portrait ? h * .47 : h * .5) + rise;
+    ctx.save();
+    ctx.globalAlpha = ease; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 24 * u; ctx.fillStyle = '#fff';
+    let size = (portrait ? 74 : 66) * u;
+    ctx.font = `italic 500 ${Math.round(size)}px Georgia, 'Times New Roman', serif`;
+    const max = w * .84, tw = ctx.measureText(b.text).width;
+    if (tw > max) { size *= max / tw; ctx.font = `italic 500 ${Math.round(size)}px Georgia, 'Times New Roman', serif`; }
+    ctx.fillText(b.text, w / 2, y);
+    if (b.sub) { ctx.globalAlpha = ease * .85; ctx.fillStyle = '#f0c46a'; ctx.font = `${Math.round(30 * u)}px system-ui, -apple-system, sans-serif`; ctx.fillText(b.sub, w / 2, y + size * .95); }
+    ctx.restore();
+  }
+}
