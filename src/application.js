@@ -6895,7 +6895,7 @@ class PedestrianSystem {
   seed(e, t) {
     const s = Math.random() < .3;
     if (e.linger = s, s) {
-      const a = (t ? this.squares.filter(o => o.c.distanceTo(t) < 120) : this.squares).map(o => this.prepSquare(o)).filter(o => o.n < o.cap);
+      const q = this.squares || [], a = (t ? q.filter(o => o.c.distanceTo(t) < 120) : q).map(o => this.prepSquare(o)).filter(o => o.n < o.cap);
       let i = Math.random() * a.reduce((o, r) => o + r.cap - r.n, 0),
         n = null;
       for (const o of a) if (i -= o.cap - o.n, i <= 0) {
