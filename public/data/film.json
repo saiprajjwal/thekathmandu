@@ -2018,34 +2018,39 @@
         [
           "kathmandu-durbar",
           "aerial",
-          8
+          4.6
         ],
         [
           "kathmandu-durbar",
           "majudega",
-          6
+          3.6
         ],
         [
           "kathmandu-durbar",
           "window",
-          5
+          3.4
         ],
         [
           "kathmandu-durbar",
           "basantapur",
-          6
-        ],
-        [
-          "kathmandu-durbar",
-          "taleju",
-          7
+          3.6
         ],
         [
           "kathmandu-durbar",
           "kasthamandap",
-          7
+          3.6
+        ],
+        [
+          "kathmandu-durbar",
+          "taleju",
+          4.4
         ]
-      ]
+      ],
+      "hookAt": 0.4,
+      "hookUntil": 3.6,
+      "fade": 0.45,
+      "openFade": 0.8,
+      "speed": 1.25
     },
     "intro": {
       "name": "Kathmandu in 3D",
@@ -2372,6 +2377,139 @@
         ]
       ],
       "openFade": 0
+    },
+    "bhaktapur-city": {
+      "name": "Bhaktapur",
+      "local": "भक्तपुर",
+      "tagline": "Taumadhi · Dattatreya · Pottery Square",
+      "hookAt": 0.4,
+      "hookUntil": 3.6,
+      "fade": 0.45,
+      "openFade": 0.8,
+      "speed": 1.25,
+      "clips": [
+        [
+          "bhaktapur",
+          "wide",
+          4.6
+        ],
+        [
+          "bhaktapur",
+          "nyatapola",
+          3.8
+        ],
+        [
+          "bhaktapur",
+          "dattatreya",
+          3.6
+        ],
+        [
+          "bhaktapur",
+          "pottery",
+          3.6
+        ],
+        [
+          "bhaktapur",
+          "dusk",
+          4.4
+        ]
+      ]
+    },
+    "pashupati-city": {
+      "name": "Pashupatinath",
+      "local": "पशुपतिनाथ",
+      "tagline": "The golden roofs on the Bagmati",
+      "hookAt": 0.4,
+      "hookUntil": 3.6,
+      "fade": 0.45,
+      "openFade": 0.8,
+      "speed": 1.25,
+      "clips": [
+        [
+          "pashupatinath",
+          "wide",
+          4.6
+        ],
+        [
+          "pashupatinath",
+          "roofs",
+          3.8
+        ],
+        [
+          "pashupatinath",
+          "ghats",
+          3.8
+        ],
+        [
+          "pashupatinath",
+          "aarati",
+          4.6
+        ]
+      ]
+    },
+    "boudha-city": {
+      "name": "Boudhanath",
+      "local": "बौद्धनाथ",
+      "tagline": "The great stupa",
+      "hookAt": 0.4,
+      "hookUntil": 3.6,
+      "fade": 0.45,
+      "openFade": 0.8,
+      "speed": 1.25,
+      "clips": [
+        [
+          "boudhanath",
+          "wide",
+          4.6
+        ],
+        [
+          "boudhanath",
+          "crane",
+          3.6
+        ],
+        [
+          "boudhanath",
+          "eyes",
+          3.6
+        ],
+        [
+          "boudhanath",
+          "kora",
+          3.6
+        ],
+        [
+          "boudhanath",
+          "dusk",
+          4.4
+        ]
+      ]
+    },
+    "patan-city": {
+      "name": "Patan Durbar Square",
+      "local": "पाटन दरबार क्षेत्र",
+      "tagline": "Krishna Mandir · the royal square",
+      "hookAt": 0.4,
+      "hookUntil": 3.6,
+      "fade": 0.45,
+      "openFade": 0.8,
+      "speed": 1.25,
+      "clips": [
+        [
+          "patan-durbar",
+          "rise",
+          5.2
+        ],
+        [
+          "patan-durbar",
+          "temples",
+          4.8
+        ],
+        [
+          "patan-durbar",
+          "krishna",
+          5.2
+        ]
+      ]
     }
   },
   "endcard": {

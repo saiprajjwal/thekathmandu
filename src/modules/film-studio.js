@@ -155,7 +155,7 @@ export function installStudio(film) {
      <div class="ks-row" style="margin-top:10px"><button class="ks-btn" id="ks-reel-go">Render my reel</button><button class="ks-btn ghost" id="ks-reel-play">▶ Preview</button><button class="ks-btn ghost" id="ks-reel-clear">Clear</button></div>
    </div>
    <div class="ks-sec">Films</div>
-   ${Object.entries(films).filter(([k]) => k !== 'promo').map(([k, f]) => `<div class="ks-film"><input type="checkbox" class="ks-f" data-f="${esc(k)}" id="ksf-${esc(k)}">
+   ${Object.entries(films).filter(([k]) => k !== 'promo').map(([k, f]) => `<div class="ks-film"><button class="ks-play ks-fplay" data-f="${esc(k)}" title="Preview">▶</button><input type="checkbox" class="ks-f" data-f="${esc(k)}" id="ksf-${esc(k)}">
      <label for="ksf-${esc(k)}" style="flex:1;cursor:pointer"><b>${esc(f.name)}</b><small>${f.clips.length} shots · ${Math.round(clipLength(data, f.clips))}s · ${esc(f.tagline || '')}</small></label></div>`).join('')}
    <div class="ks-sec">Places &amp; shots</div>
    ${Object.entries(places).map(([k, p]) => `<div class="ks-place" data-p="${esc(k)}">
@@ -426,6 +426,7 @@ export function installStudio(film) {
     const style = {ramp: st.hook, whip: st.hook, timelapse: st.timelapse, split: st.split, captions: st.captions ? captionLines() : null};
     return {clips: out, style, photos: st.split ? out.map(c => photos.get(`${c.place}:${c.shot.id}`)?.img || null) : null};
   }
+  $$('.ks-fplay').forEach(b => b.onclick = () => { if (state.busy) return; const k = b.dataset.f; settings(); preview(null, film.clipsOf(films[k]), k, {film: k}); });
   $$('.ks-add').forEach(b => b.onclick = e => {
     e.stopPropagation(); if (state.busy) return;
     const r = b.closest('.ks-shot'); reel.clips.push([r.dataset.p, r.dataset.s, 2.6]); save(); renderReel();
