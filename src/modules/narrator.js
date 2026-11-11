@@ -62,6 +62,7 @@ export function installNarrator() {
     say,
     pause(p) { paused = p; if (!synth) return; p ? synth.pause() : synth.resume(); },
     stop() { token++; synth?.cancel(); bar.hidden = true; },
+    clear() { bar.hidden = true; },
     get voiceOn() { return voiceOn; },
   };
 }

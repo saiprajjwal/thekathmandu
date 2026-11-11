@@ -5798,7 +5798,7 @@ class Ec {
     for (let a = 0; a < t.stops.length; a++) {
       if (gone()) return;
       const i = t.stops[a];
-      if (z.emit("tour:stop", t, a), i.landmark ? await this.landmarks.select(i.landmark) : await this.discovery.open(i.discovery, !0), gone()) return;
+      if (a > 0 && nar.clear(), z.emit("tour:stop", t, a), i.landmark ? await this.landmarks.select(i.landmark) : await this.discovery.open(i.discovery, !0), gone()) return;
       if (await told, gone()) return;
       this.rig.autoOrbit = .08;
       const story = i.say ? nar.say(i.say, { isCancelled: gone }) : Promise.resolve();

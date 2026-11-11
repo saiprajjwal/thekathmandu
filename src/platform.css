@@ -49,4 +49,4 @@ html[data-reduced-motion=true] *,html[data-reduced-motion=true] *::before,html[d
 .narration-text{margin:0;font:500 16px/1.45 system-ui,-apple-system,sans-serif}
 .narration-voice{flex:none;border:1px solid #ffffff50;border-radius:999px;background:transparent;color:#f5eee2;padding:8px 12px;font:600 12px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .narration-voice[aria-pressed="false"]{opacity:.7}
-@media(max-width:760px){.narration{bottom:118px;flex-direction:column;align-items:stretch;gap:8px}.narration-text{font-size:15px}.narration-voice{align-self:flex-end}}
+@media(max-width:760px){.narration{top:62px;bottom:auto;flex-direction:column;align-items:stretch;gap:8px;width:calc(100vw - 24px);max-width:none}.narration-text{font-size:15px}.narration-voice{align-self:flex-end}}
