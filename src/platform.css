@@ -50,3 +50,11 @@ html[data-reduced-motion=true] *,html[data-reduced-motion=true] *::before,html[d
 .narration-voice{flex:none;border:1px solid #ffffff50;border-radius:999px;background:transparent;color:#f5eee2;padding:8px 12px;font:600 12px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .narration-voice[aria-pressed="false"]{opacity:.7}
 @media(max-width:760px){.narration{top:62px;bottom:auto;flex-direction:column;align-items:stretch;gap:8px;width:calc(100vw - 24px);max-width:none}.narration-text{font-size:15px}.narration-voice{align-self:flex-end}}
+/* Live Nepal time switch in the time bar */
+.live-chip{flex:none;display:inline-flex;align-items:center;gap:6px;margin:0 10px 0 4px;padding:7px 11px;border-radius:999px;border:1px solid #ffffff40;background:transparent;color:#f5eee2;font:600 12px/1 system-ui,-apple-system,sans-serif;cursor:pointer;white-space:nowrap}
+.live-chip .dot{width:7px;height:7px;border-radius:50%;background:#9a948b}
+.live-chip.on{border-color:#e05a4a;background:rgba(224,90,74,.14)}
+.live-chip.on .dot{background:#ff5a47;box-shadow:0 0 0 0 rgba(255,90,71,.6);animation:livepulse 2s infinite}
+@keyframes livepulse{0%{box-shadow:0 0 0 0 rgba(255,90,71,.6)}70%{box-shadow:0 0 0 7px rgba(255,90,71,0)}100%{box-shadow:0 0 0 0 rgba(255,90,71,0)}}
+@media(prefers-reduced-motion:reduce){.live-chip.on .dot{animation:none}}
+@media(max-width:760px){.live-chip .live-t{display:none}.live-chip{margin:0 6px 0 2px;padding:6px 9px}}

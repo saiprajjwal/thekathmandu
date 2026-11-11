@@ -6,6 +6,7 @@ import {insideFootprint} from '../district-layout.js';
 import {installCityLife} from '../city-life.js';
 import {installStudio} from '../film-studio.js';
 import {installNarrator} from '../narrator.js';
+import {installLiveTime} from '../live-time.js';
 import {composeFrame, drawCaptions, shotTime, timelapseAt} from '../film-styles.js';
 import {refineGuardians,refineVajra,refineShrineCaps} from '../guardian-detail.js';
 import {cameraKey,allowsSceneShortcut} from '../navigation-input.js';
@@ -13972,6 +13973,7 @@ async function od() {
   K.masks={masks:Q.masks.masks,hasCoverage:(px,pz)=>!!Te.collision.chunkGrid||Q.masks.masks.some(mask=>px>=mask.x0&&px<mask.x1&&pz>=mask.z0&&pz<mask.z1),blocked:(px,pz,py)=>Te.collision.blocked(px,pz,py??p.heightAt(px,pz)+.035)};
   if(Ce.cars)Ce.cars.masks=K.masks;
   Te.platform=installPlatform(Te,z);
+  Te.liveTime=installLiveTime(Te,z);
   Te.cityLife=installCityLife(Te,z);
 }
 od().catch(l => {
