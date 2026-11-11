@@ -5705,7 +5705,7 @@ class Cc {
     const s = this.points.find(a => a.id === e);
     // A discovery is a single statue, shrine or square: frame it close (about 35 m), from where nothing hides it.
     const look = s && s.position.clone(), cam = this.rig.camera.position, here = look && Math.atan2(cam.x - look.x, -(cam.z - look.z)) / Ma;
-    look && (look.y -= .75);
+    look && (look.y += -.75 + (s.view?.lift ?? 0));   // aim at the ground, or partway up a tall building
     const v = look && bestView(this.rig.collision, look, { distance: s.view?.distance ?? 2.9, elevation: s.view?.elevation ?? 24, azimuth: s.view?.azimuth ?? here });
     s && (t && (await this.rig.flyTo(look, {
       distance: v.distance,
