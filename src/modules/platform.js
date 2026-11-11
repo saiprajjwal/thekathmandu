@@ -3,16 +3,35 @@ const key='explore-kathmandu-comfort-v1';
 // Places to walk, in world units (1 = 12 m). `source` starts on a named heritage walking surface,
 // `near` on the nearest open ground to that point, and `face` turns the walker toward a landmark.
 export const WALK_SPOTS={
-  durbar:{name:'Basantapur, Kathmandu Durbar Square',zone:'kathmandu-core',near:[3.53,-.88]},
+  durbar:{name:'Basantapur, Kathmandu Durbar Square',zone:'kathmandu-core',near:[3.53,-.88],look:'kathmandu-durbar'},
   asan:{name:'Asan Tole',zone:'kathmandu-core',near:[14,-14]},
   pashupati:{name:'Pashupatinath courtyard',zone:'pashupatinath',source:'PSP_Courtyard',near:[347,-61]},
   swayambhu:{name:'Swayambhu stairs',zone:'swayambhu',source:'SWY_Stairs',near:[-106,-96]},
-  boudha:{name:'Boudhanath kora',zone:'boudha',near:[459.11,-154.7],face:[459.11,-161.16]},
-  patan:{name:'Patan Durbar Square',zone:'patan',near:[155,283]},
-  bhaktapur:{name:'Taumadhi Square, Bhaktapur',zone:'bhaktapur',near:[1010.4,300.7],face:[1011.9,301.69]},
-  'bhaktapur-durbar':{name:'Bhaktapur Durbar Square',zone:'bhaktapur',near:[1000.5,291]},
+  boudha:{name:'Boudhanath kora',zone:'boudha',near:[459.11,-154.7],look:'boudhanath'},
+  patan:{name:'Patan Durbar Square',zone:'patan',near:[155,283],look:'patan-durbar'},
+  bhaktapur:{name:'Taumadhi Square, Bhaktapur',zone:'bhaktapur',near:[1008,296],look:'nyatapola'},
+  'bhaktapur-durbar':{name:'Bhaktapur Durbar Square',zone:'bhaktapur',near:[1000.5,291],look:'bhaktapur-durbar'},
 };
 export const LANDMARK_WALK={'kathmandu-durbar':'durbar',pashupatinath:'pashupati',swayambhunath:'swayambhu',boudhanath:'boudha','patan-durbar':'patan','bhaktapur-durbar':'bhaktapur-durbar',nyatapola:'bhaktapur'};
+// The most open spot at street level near a point: on the ground (not a plinth or a roof), free to step
+// in most directions, with long clear sight lines and, if a landmark is given, a clear view toward it.
+export function bestWalkStart(world,terrain,V,[nx,nz],face=null,R=6){
+  let best=null;const dirs=12,maxD=5;
+  for(let dx=-R;dx<=R;dx++)for(let dz=-R;dz<=R;dz++){
+    if(dx*dx+dz*dz>R*R)continue;
+    const x=nx+dx,z=nz+dz,g=world.surfaceHeight(x,z),t=terrain.heightAt(x,z);
+    if(!Number.isFinite(g)||Math.abs(g-Math.max(t,0))>.12)continue;
+    const f=world.walkHeight?world.walkHeight(x,z,g+.05):g;if(!Number.isFinite(f)||Math.abs(f-g)>.05)continue;
+    const p=new V(x,f+.15,z);let total=0,longest=0,longA=0,ok=0;
+    for(let i=0;i<dirs;i++){const a=i/dirs*Math.PI*2;let d=0;for(let r=.5;r<=maxD;r+=.5){if(!world.walkClearSegment(p,new V(x+Math.cos(a)*r,p.y,z+Math.sin(a)*r)))break;d=r;}if(d>=.5)ok++;total+=d;if(d>longest){longest=d;longA=a;}}
+    if(ok<dirs/2)continue;
+    let faceA=null,faceClear=0,fd=0;
+    if(face){faceA=Math.atan2(face[1]-z,face[0]-x);fd=Math.hypot(face[0]-x,face[1]-z);for(let r=.5;r<Math.min(fd-.5,8);r+=.5){if(!world.walkClearSegment(p,new V(x+Math.cos(faceA)*r,p.y,z+Math.sin(faceA)*r)))break;faceClear=r;}}
+    const score=total+(face?Math.min(faceClear,fd)*2:0);
+    if(!best||score>best.score)best={x,z,y:p.y,score,heading:face&&faceClear>=1.5?faceA:longA};
+  }
+  return best;
+}
 export function nearestWalkSpot(x,z,within=40){let best=null,bd=within;for(const[id,s]of Object.entries(WALK_SPOTS)){const d=Math.hypot(s.near[0]-x,s.near[1]-z);if(d<bd){bd=d;best=id;}}return best;}
 const defaults={reducedMotion:typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches,calmScene:false};
 let preferences={...defaults};
@@ -83,12 +102,14 @@ export function installPlatform(app,store){
       finally{if(request===walkRequest)walking.disabled=false;}
     }
     const at=selected?[selected.x,selected.z]:destination?.near||[target.x,target.z];
-    const open=selected?at:app.collision?.nearestOpen(at[0],at[1],3);
+    const facePos=destination?.look?app.landmarks?.get(destination.look)?.position:null,face=facePos?[facePos.x,facePos.z]:null;
+    const start=selected||!app.collision?.surfaceGrid.size?null:bestWalkStart(app.collision,app.terrain,app.camera.position.constructor,at,face);
+    const open=selected?at:start?[start.x,start.z]:app.collision?.nearestOpen(at[0],at[1],3);
     if(!app.collision?.surfaceGrid.size){say('Walking surfaces are still loading. Please try again shortly.');return;}
     if(!open){say('No open walking space here yet. Try Durbar Square, Bhaktapur or Pashupatinath.');return;}
     orbitPose={position:app.camera.position.clone(),target:target.clone()};
     app.rig.cancelFlight();app.rig.autoOrbit=0;app.rig.walkMode=true;app.rig.controls.minDistance=.04;
-    const y=(selected?.y??app.collision?.surfaceHeight(open[0],open[1])??app.terrain.heightAt(open[0],open[1]))+.15;app.camera.near=.008;app.camera.far=450;app.camera.updateProjectionMatrix();app.camera.position.set(open[0],y,open[1]);let heading=0,best=-1;const probe=app.camera.position.clone();if(destination?.face)heading=Math.atan2(destination.face[1]-open[1],destination.face[0]-open[0]);else for(let i=0;i<16;i++){const angle=i/16*Math.PI*2;let distance=0;for(let d=.1;d<=2;d+=.1){probe.set(open[0]+Math.cos(angle)*d,y,open[1]+Math.sin(angle)*d);if(!app.collision.walkClearSegment(app.camera.position,probe))break;distance=d;}if(distance>best){best=distance;heading=angle;}}target.set(open[0]+Math.cos(heading)*.35,y,open[1]+Math.sin(heading)*.35);app.camera.lookAt(target);store.emit('walking',true);walkHud.querySelector('.walk-where').textContent=destination?.name||'';walkHud.hidden=false;stopMovement();walking.textContent='Return to the aerial view';walkStatus.textContent='Walking view. Use W A S D or the arrow keys to move. Drag to look around.';if(dialog.open)dialog.close();canvas.focus();
+    const y=start?start.y:(selected?.y??app.collision?.surfaceHeight(open[0],open[1])??app.terrain.heightAt(open[0],open[1]))+.15;app.camera.near=.008;app.camera.far=450;app.camera.updateProjectionMatrix();app.camera.position.set(open[0],y,open[1]);let heading=0,best=-1;const probe=app.camera.position.clone();if(start)heading=start.heading;else for(let i=0;i<16;i++){const angle=i/16*Math.PI*2;let distance=0;for(let d=.1;d<=2;d+=.1){probe.set(open[0]+Math.cos(angle)*d,y,open[1]+Math.sin(angle)*d);if(!app.collision.walkClearSegment(app.camera.position,probe))break;distance=d;}if(distance>best){best=distance;heading=angle;}}target.set(open[0]+Math.cos(heading)*.35,y,open[1]+Math.sin(heading)*.35);app.camera.lookAt(target);store.emit('walking',true);walkHud.querySelector('.walk-where').textContent=destination?.name||'';walkHud.hidden=false;stopMovement();walking.textContent='Return to the aerial view';walkStatus.textContent='Walking view. Use W A S D or the arrow keys to move. Drag to look around.';if(dialog.open)dialog.close();canvas.focus();
   }
   // A Walk button beside Search and Sound: walks the nearest walking spot, or right here when there is none close.
   const walkButton=document.createElement('button');walkButton.type='button';walkButton.className='icon-btn walk-btn';walkButton.title='Walk the streets';walkButton.innerHTML='<span aria-hidden="true">🚶</span><span class="lbl">Walk</span>';
