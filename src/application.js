@@ -11792,6 +11792,7 @@ class Kh {
     if (e.type === "landmark") {
       const a = t.landmarks.get(e.id);
       s += `${a.local_name ? `<p class="local">${Y(a.local_name)}</p>` : ""}<h2>${Y(a.name)}</h2><p class="sub">${Y(a.subtitle)}</p>
+        ${t.walk?.spotFor(a.id) ? `<button class="card-walk" data-walk="${Y(t.walk.spotFor(a.id))}">🚶 Walk here</button>` : ""}
         ${t.landmarks.isDetailed(a) ? t.landmarks.isApprox(a) ? '<p class="note">A simplified first model of this site. A more detailed version is on the way.</p>' : "" : '<p class="note">The detailed 3D model of this area is still being prepared. You are seeing it on the valley terrain.</p>'}
         ${a.image ? `<img src="${Y(a.image)}" alt="" style="width:100%;border-radius:14px;margin-bottom:16px" />` : ""}
         <p class="summary">${Y(a.summary)}</p>
@@ -11805,6 +11806,8 @@ class Kh {
         <p class="meta">${a.sources.length ? "Sources: " + a.sources.map(i => `<a href="${Y(i)}" target="_blank" rel="noopener">${Y(ka(i))}</a>`).join(" · ") : ""}${a.verified ? "" : " · pending review"}</p>`;
     }
     this.closePanel(), this.card.innerHTML = s, this.card.hidden = !1, this.card.scrollTop = 0, this.card.querySelector(".close").onclick = () => this.closeCard();
+    const walkHere = this.card.querySelector(".card-walk");
+    walkHere && (walkHere.onclick = () => { this.closeCard(), t.walk?.enter(walkHere.dataset.walk); });
   }
 }
 const li = l => String(l ?? "").replace(/[&<>"']/g, e => ({

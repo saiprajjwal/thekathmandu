@@ -25,3 +25,12 @@
 /changu              /?landmark=changunarayan      302
 /kirtipur            /?landmark=kirtipur           302
 /thimi               /?landmark=thimi              302
+# Walk links: open straight into street-level walking
+/walk                /?walk=durbar&skipintro           302
+/walk-durbar         /?walk=durbar&skipintro           302
+/walk-asan           /?walk=asan&skipintro             302
+/walk-bhaktapur      /?walk=bhaktapur&skipintro        302
+/walk-patan          /?walk=patan&skipintro            302
+/walk-boudha         /?walk=boudha&skipintro           302
+/walk-pashupati      /?walk=pashupati&skipintro        302
+/walk-swayambhu      /?walk=swayambhu&skipintro        302
