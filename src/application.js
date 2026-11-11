@@ -5,6 +5,7 @@ import {naturalSurface,earthShader,stoneShader,asphaltShader} from '../natural-s
 import {insideFootprint} from '../district-layout.js';
 import {installCityLife} from '../city-life.js';
 import {installStudio} from '../film-studio.js';
+import {installNarrator} from '../narrator.js';
 import {composeFrame, drawCaptions, shotTime, timelapseAt} from '../film-styles.js';
 import {refineGuardians,refineVajra,refineShrineCaps} from '../guardian-detail.js';
 import {cameraKey,allowsSceneShortcut} from '../navigation-input.js';
@@ -5784,32 +5785,39 @@ class Ec {
     landmarks: s,
     discovery: a
   }) {
-    this.list = e.tours, this.rig = t, this.landmarks = s, this.discovery = a, this.current = null, this.paused = !1, this.token = 0;
+    this.list = e.tours, this.rig = t, this.landmarks = s, this.discovery = a, this.current = null, this.paused = !1, this.token = 0, this.narrator = null;
   }
+  // Each stop is narrated (voice and captions) and held until its story has been told, and for its dwell at least.
   async start(e) {
     const t = this.list.find(a => a.id === e);
     if (!t) return;
-    const s = ++this.token;
+    const s = ++this.token, gone = () => s !== this.token, nar = this.narrator ||= installNarrator();
     this.current = t, this.paused = !1, z.set("phase", "tour"), z.emit("tour:start", t);
+    // The first line is spoken right away, inside the tap that started the tour, which phones require for speech.
+    let told = t.intro ? nar.say(t.intro, { isCancelled: gone }) : Promise.resolve();
     for (let a = 0; a < t.stops.length; a++) {
-      if (s !== this.token) return;
+      if (gone()) return;
       const i = t.stops[a];
-      if (z.emit("tour:stop", t, a), i.landmark ? await this.landmarks.select(i.landmark) : await this.discovery.open(i.discovery, !0), s !== this.token) return;
+      if (z.emit("tour:stop", t, a), i.landmark ? await this.landmarks.select(i.landmark) : await this.discovery.open(i.discovery, !0), gone()) return;
+      if (await told, gone()) return;
       this.rig.autoOrbit = .08;
+      const story = i.say ? nar.say(i.say, { isCancelled: gone }) : Promise.resolve();
       let n = 0;
       for (; n < i.dwell;) {
-        if (await new Promise(o => setTimeout(o, 100)), s !== this.token) return;
+        if (await new Promise(o => setTimeout(o, 100)), gone()) return;
         this.paused || (n += .1);
       }
-      this.rig.autoOrbit = 0;
+      if (await story, gone()) return;
+      this.rig.autoOrbit = 0, told = Promise.resolve();
     }
+    if (t.outro && !gone() && (await nar.say(t.outro, { isCancelled: gone }), gone())) return;
     s === this.token && this.stop(!0);
   }
   togglePause() {
-    this.paused = !this.paused, this.rig.autoOrbit = this.paused ? 0 : .08, z.emit("tour:pause", this.paused);
+    this.paused = !this.paused, this.rig.autoOrbit = this.paused ? 0 : .08, this.narrator?.pause(this.paused), z.emit("tour:pause", this.paused);
   }
   stop(e = !1) {
-    this.current && (this.token++, this.current = null, this.rig.autoOrbit = 0, this.rig.cancelFlight(), z.set("phase", "explore"), z.emit("tour:end", e));
+    this.current && (this.token++, this.current = null, this.rig.autoOrbit = 0, this.rig.cancelFlight(), this.narrator?.stop(), z.set("phase", "explore"), z.emit("tour:end", e));
   }
 }
 const cn = [{

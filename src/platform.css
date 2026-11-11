@@ -43,3 +43,10 @@ html[data-reduced-motion=true] *,html[data-reduced-motion=true] *::before,html[d
 .card-walk{display:inline-flex;align-items:center;gap:6px;margin:4px 0 14px;padding:10px 16px;border-radius:999px;border:0;background:#d29a3a;color:#1a1206;font:700 14px/1 system-ui,-apple-system,sans-serif;cursor:pointer}
 .card-walk:hover,.card-walk:focus-visible{background:#e6b45a}
 @media(max-width:760px){.walk-hud .walk-where{max-width:none}}
+/* Tour narration: captions above the time bar, with the voice switch beside them. */
+.narration{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:36;display:flex;align-items:center;gap:14px;max-width:min(720px,calc(100vw - 32px));padding:12px 14px 12px 18px;border-radius:18px;background:rgba(14,11,8,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f5eee2;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.narration[hidden]{display:none}
+.narration-text{margin:0;font:500 16px/1.45 system-ui,-apple-system,sans-serif}
+.narration-voice{flex:none;border:1px solid #ffffff50;border-radius:999px;background:transparent;color:#f5eee2;padding:8px 12px;font:600 12px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.narration-voice[aria-pressed="false"]{opacity:.7}
+@media(max-width:760px){.narration{bottom:118px;flex-direction:column;align-items:stretch;gap:8px}.narration-text{font-size:15px}.narration-voice{align-self:flex-end}}

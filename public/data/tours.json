@@ -8,77 +8,97 @@
       "stops": [
         {
           "discovery": "kasthamandap",
-          "dwell": 6
+          "dwell": 6,
+          "say": "This is Kasthamandap, a great open pavilion. Its name means wooden shelter, and tradition says it gave Kathmandu its name. It fell in the 2015 earthquake, and has since been rebuilt."
         },
         {
           "discovery": "kaal-bhairav",
-          "dwell": 6
+          "dwell": 6,
+          "say": "Here stands Kaal Bhairav, a fierce form of Shiva, carved in stone and standing in the open at Hanuman Dhoka."
         },
         {
           "discovery": "indra-chowk",
-          "dwell": 6
+          "dwell": 6,
+          "say": "Indra Chowk, a busy old crossroads of fabric and bead sellers, watched over by the Akash Bhairav temple."
         },
         {
           "discovery": "asan",
-          "dwell": 6
+          "dwell": 6,
+          "say": "Asan is one of the oldest market squares in Kathmandu. Six streets meet here around the Annapurna temple, and spices, grain and household goods have traded here for centuries."
         },
         {
           "discovery": "dharahara",
-          "dwell": 7
+          "dwell": 7,
+          "say": "Dharahara. The first tower was built in 1832 by Bhimsen Thapa. It fell in the 2015 earthquake, and a new tower now rises beside its remains."
         }
-      ]
+      ],
+      "intro": "Welcome to the old city of Kathmandu. Let's walk from Basantapur to Asan, through the heart of the oldest streets.",
+      "outro": "That was the old city. Drag to look around, or pick another tour."
     },
     {
       "id": "heritage",
       "name": "Heritage Kathmandu",
       "status": "live",
-      "description": "Swayambhu \u2192 Basantapur \u2192 Patan \u2192 Bhaktapur",
+      "description": "Swayambhu → Basantapur → Patan → Bhaktapur",
       "stops": [
         {
           "landmark": "swayambhunath",
-          "dwell": 6
+          "dwell": 6,
+          "say": "Swayambhunath crowns a hill on the western edge of the city. Buddhists and Hindus both revere it. The eyes of the Buddha look out in four directions, and the monkeys on the hill give it its other name, the Monkey Temple."
         },
         {
           "landmark": "kathmandu-durbar",
-          "dwell": 7
+          "dwell": 7,
+          "say": "Kathmandu Durbar Square, the old royal heart of the city. The Hanuman Dhoka palace was a seat of the Malla kings and later the Shah kings."
         },
         {
           "landmark": "patan-durbar",
-          "dwell": 6
+          "dwell": 6,
+          "say": "Patan Durbar Square, the royal square of Lalitpur, famous for its Newar architecture. The stone Krishna Mandir is one of its best known temples, and part of the old palace is now the Patan Museum."
         },
         {
           "landmark": "bhaktapur-durbar",
-          "dwell": 6
+          "dwell": 6,
+          "say": "Bhaktapur Durbar Square, home to the Palace of fifty five Windows and the gilded Golden Gate. Bhaktapur is known for its pottery, its woodcarving, and juju dhau, the king of curds."
         }
-      ]
+      ],
+      "intro": "Four royal cities and a hilltop stupa. This is heritage Kathmandu, all part of one UNESCO World Heritage Site.",
+      "outro": "From Swayambhu to Bhaktapur, that was heritage Kathmandu."
     },
     {
       "id": "sacred",
       "name": "Sacred Valley",
       "status": "live",
-      "description": "Pashupatinath \u2192 Boudha \u2192 Gokarna \u2192 Budhanilkantha \u2192 Dakshinkali",
+      "description": "Pashupatinath → Boudha → Gokarna → Budhanilkantha → Dakshinkali",
       "stops": [
         {
           "landmark": "pashupatinath",
-          "dwell": 6
+          "dwell": 6,
+          "say": "Pashupatinath, one of the most sacred temples of Shiva, beside the Bagmati river. Its two tiered pagoda has gilded roofs and silver doors on all four sides, and a golden Nandi bull faces the western door."
         },
         {
           "landmark": "boudhanath",
-          "dwell": 6
+          "dwell": 6,
+          "say": "Boudhanath, one of the largest spherical stupas in the world, and a centre of Tibetan Buddhism in Nepal. Pilgrims walk clockwise around it, turning the prayer wheels set into its base."
         },
         {
           "landmark": "gokarna",
-          "dwell": 5
+          "dwell": 5,
+          "say": "Gokarna Mahadev, a temple of Shiva beside the Bagmati, famous for the many stone sculptures of gods gathered around it."
         },
         {
           "landmark": "budhanilkantha",
-          "dwell": 5
+          "dwell": 5,
+          "say": "At Budhanilkantha, Vishnu reclines on the coils of the cosmic serpent in a pool of water. The statue is carved from a single block of black stone, about five metres long, and is believed to be more than fourteen hundred years old."
         },
         {
           "landmark": "dakshinkali",
-          "dwell": 6
+          "dwell": 6,
+          "say": "And finally Dakshinkali, a temple of the goddess Kali in a forested gorge in the south of the valley, a popular place of pilgrimage."
         }
-      ]
+      ],
+      "intro": "Temples, rivers and pilgrims. This is the sacred valley.",
+      "outro": "That was the sacred valley. Thank you for travelling with us."
     }
   ]
 }
