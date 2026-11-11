@@ -1,0 +1,27 @@
+# Short links for posts: thekathmandu.pages.dev/<place> opens that place (Cloudflare Pages)
+/studio              /?film=studio                 302
+/durbar              /?landmark=kathmandu-durbar   302
+/durbar-square       /?landmark=kathmandu-durbar   302
+/kathmandu-durbar    /?landmark=kathmandu-durbar   302
+/basantapur          /?landmark=kathmandu-durbar   302
+/swayambhu           /?landmark=swayambhunath      302
+/swayambhunath       /?landmark=swayambhunath      302
+/monkey-temple       /?landmark=swayambhunath      302
+/boudha              /?landmark=boudhanath         302
+/boudhanath          /?landmark=boudhanath         302
+/pashupati           /?landmark=pashupatinath      302
+/pashupatinath       /?landmark=pashupatinath      302
+/aarati              /?landmark=pashupatinath&t=19 302
+/patan               /?landmark=patan-durbar       302
+/patan-durbar        /?landmark=patan-durbar       302
+/bhaktapur           /?landmark=bhaktapur-durbar   302
+/nyatapola           /?landmark=nyatapola          302
+/dattatreya          /?landmark=dattatreya-square  302
+/pottery-square      /?landmark=pottery-square     302
+/budhanilkantha      /?landmark=budhanilkantha     302
+/gokarna             /?landmark=gokarna            302
+/dakshinkali         /?landmark=dakshinkali        302
+/changunarayan       /?landmark=changunarayan      302
+/changu              /?landmark=changunarayan      302
+/kirtipur            /?landmark=kirtipur           302
+/thimi               /?landmark=thimi              302

@@ -13828,6 +13828,7 @@ async function od() {
     });
   };
   ot("#enter").addEventListener("click", () => Dt(!0)), ot("#enter-quiet").addEventListener("click", () => Dt(!1));
+  for (const b of document.querySelectorAll("#intro [data-landmark]")) b.addEventListener("click", () => { Dt(!0), w.cancelFlight(), R.select(b.dataset.landmark); });
   const Fe = new URLSearchParams(location.search);
   if (Fe.get("weather") === "monsoon" && N.activate("monsoon"), Fe.has("festival") && N.activate(Fe.get("festival")), Fe.has("t")) {
     // ?t= is the day fraction (0-1); accept hours too (?t=18 or ?t=18.5) and ignore anything else
