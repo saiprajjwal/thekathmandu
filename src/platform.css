@@ -58,3 +58,22 @@ html[data-reduced-motion=true] *,html[data-reduced-motion=true] *::before,html[d
 @keyframes livepulse{0%{box-shadow:0 0 0 0 rgba(255,90,71,.6)}70%{box-shadow:0 0 0 7px rgba(255,90,71,0)}100%{box-shadow:0 0 0 0 rgba(255,90,71,0)}}
 @media(prefers-reduced-motion:reduce){.live-chip.on .dot{animation:none}}
 @media(max-width:760px){.live-chip .live-t{display:none}.live-chip{margin:0 6px 0 2px;padding:6px 9px}}
+/* Photo mode: only the view and a small control bar; a guide marks the square or story crop. */
+body.photo-mode #topbar,body.photo-mode #bottombar,body.photo-mode #card,body.photo-mode #panel,body.photo-mode #tourbar,body.photo-mode #toast,body.photo-mode .label-layer,body.photo-mode .minimap,body.photo-mode .walk-hud,body.photo-mode .narration,body.photo-mode .skip-scene,body.photo-mode .search{display:none!important}
+.photo-btn span[aria-hidden]{font-size:15px;line-height:1}
+.photo-bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;max-width:calc(100vw - 24px);padding:12px 14px;border-radius:20px;background:rgba(14,11,8,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f5eee2;font:600 13px/1 system-ui,-apple-system,sans-serif}
+.photo-bar[hidden]{display:none}
+.photo-bar .pm-group{display:flex;border:1px solid #ffffff35;border-radius:999px;overflow:hidden}
+.photo-bar .pm-group button{border:0;background:transparent;color:#f5eee2;padding:9px 12px;font:inherit;cursor:pointer}
+.photo-bar .pm-group button[aria-pressed="true"]{background:#f5eee2;color:#1a1206}
+.photo-bar .pm-shoot{border:0;border-radius:999px;background:#d29a3a;color:#1a1206;padding:11px 18px;font:700 14px/1 system-ui,sans-serif;cursor:pointer}
+.photo-bar .pm-close{border:1px solid #ffffff45;border-radius:50%;width:36px;height:36px;background:transparent;color:#f5eee2;cursor:pointer}
+.photo-bar .pm-hint{flex-basis:100%;margin:2px 0 0;text-align:center;font-weight:400;font-size:11px;opacity:.75}
+.photo-guide{position:fixed;z-index:55;pointer-events:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);outline:1px solid rgba(255,255,255,.7)}
+.photo-guide[hidden]{display:none}
+.photo-sheet{border:0;border-radius:18px;padding:14px;background:#14100c;color:#f5eee2;max-width:min(92vw,760px)}
+.photo-sheet::backdrop{background:rgba(0,0,0,.7)}
+.photo-sheet img{display:block;max-width:100%;max-height:70vh;margin:0 auto 12px;border-radius:6px}
+.photo-sheet .ps-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.photo-sheet button{border:1px solid #ffffff45;border-radius:999px;background:transparent;color:#f5eee2;padding:11px 16px;font:600 14px/1 system-ui,sans-serif;cursor:pointer}
+.photo-sheet .ps-save,.photo-sheet .ps-share{background:#d29a3a;border-color:#d29a3a;color:#1a1206}

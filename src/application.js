@@ -7,6 +7,7 @@ import {installCityLife} from '../city-life.js';
 import {installStudio} from '../film-studio.js';
 import {installNarrator} from '../narrator.js';
 import {installLiveTime} from '../live-time.js';
+import {installPhotoMode} from '../photo-mode.js';
 import {composeFrame, drawCaptions, shotTime, timelapseAt} from '../film-styles.js';
 import {refineGuardians,refineVajra,refineShrineCaps} from '../guardian-detail.js';
 import {cameraKey,allowsSceneShortcut} from '../navigation-input.js';
@@ -13974,6 +13975,7 @@ async function od() {
   if(Ce.cars)Ce.cars.masks=K.masks;
   Te.platform=installPlatform(Te,z);
   Te.liveTime=installLiveTime(Te,z);
+  Te.photo=installPhotoMode(Te,z);
   Te.cityLife=installCityLife(Te,z);
 }
 od().catch(l => {
