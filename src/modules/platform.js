@@ -7,18 +7,19 @@ export const WALK_SPOTS={
   asan:{name:'Asan Tole',zone:'kathmandu-core',near:[14,-14]},
   pashupati:{name:'Pashupatinath courtyard',zone:'pashupatinath',source:'PSP_Courtyard',near:[347,-61]},
   swayambhu:{name:'Swayambhu stairs',zone:'swayambhu',source:'SWY_Stairs',near:[-106,-96]},
-  boudha:{name:'Boudhanath kora',zone:'boudha',near:[459.11,-154.7],look:'boudhanath'},
+  boudha:{name:'Boudhanath kora',zone:'boudha',near:[459.11,-155],look:'boudhanath',keepOut:4.8},   // the stupa has no walls to stop you
   patan:{name:'Patan Durbar Square',zone:'patan',near:[155,283],look:'patan-durbar'},
-  bhaktapur:{name:'Taumadhi Square, Bhaktapur',zone:'bhaktapur',near:[1008,296],look:'nyatapola'},
+  bhaktapur:{name:'Taumadhi Square, Bhaktapur',zone:'bhaktapur',near:[1008,296],look:'nyatapola',keepOut:1.8},
   'bhaktapur-durbar':{name:'Bhaktapur Durbar Square',zone:'bhaktapur',near:[1000.5,291],look:'bhaktapur-durbar'},
 };
 export const LANDMARK_WALK={'kathmandu-durbar':'durbar',pashupatinath:'pashupati',swayambhunath:'swayambhu',boudhanath:'boudha','patan-durbar':'patan','bhaktapur-durbar':'bhaktapur-durbar',nyatapola:'bhaktapur'};
 // The most open spot at street level near a point: on the ground (not a plinth or a roof), free to step
 // in most directions, with long clear sight lines and, if a landmark is given, a clear view toward it.
-export function bestWalkStart(world,terrain,V,[nx,nz],face=null,R=6){
+export function bestWalkStart(world,terrain,V,[nx,nz],face=null,R=6,keepOut=0){
   let best=null;const dirs=12,maxD=5;
   for(let dx=-R;dx<=R;dx++)for(let dz=-R;dz<=R;dz++){
     if(dx*dx+dz*dz>R*R)continue;
+    if(face&&keepOut&&Math.hypot(nx+dx-face[0],nz+dz-face[1])<keepOut)continue;
     const x=nx+dx,z=nz+dz,g=world.surfaceHeight(x,z),t=terrain.heightAt(x,z);
     if(!Number.isFinite(g)||Math.abs(g-Math.max(t,0))>.12)continue;
     const f=world.walkHeight?world.walkHeight(x,z,g+.05):g;if(!Number.isFinite(f)||Math.abs(f-g)>.05)continue;
@@ -103,7 +104,7 @@ export function installPlatform(app,store){
     }
     const at=selected?[selected.x,selected.z]:destination?.near||[target.x,target.z];
     const facePos=destination?.look?app.landmarks?.get(destination.look)?.position:null,face=facePos?[facePos.x,facePos.z]:null;
-    const start=selected||!app.collision?.surfaceGrid.size?null:bestWalkStart(app.collision,app.terrain,app.camera.position.constructor,at,face);
+    const start=selected||!app.collision?.surfaceGrid.size?null:bestWalkStart(app.collision,app.terrain,app.camera.position.constructor,at,face,6,destination?.keepOut||0);
     const open=selected?at:start?[start.x,start.z]:app.collision?.nearestOpen(at[0],at[1],3);
     if(!app.collision?.surfaceGrid.size){say('Walking surfaces are still loading. Please try again shortly.');return;}
     if(!open){say('No open walking space here yet. Try Durbar Square, Bhaktapur or Pashupatinath.');return;}
