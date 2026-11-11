@@ -24,20 +24,21 @@ export function installLiveTime(app, store, { festivalsUrl = 'data/festivals.jso
   };
   const apply = (jump = false) => {
     if (!on) return label();
-    const t = nepalDayFraction();
+    const t = nepalDayFraction(), night = isNight(t);
+    // Day and night looks carry a preset time of their own, so switch the look first and set the clock after it.
+    if (night !== lastNight) { lastNight = night; activateOnce(night ? 'night' : 'day'); jump = true; }
     store.set('timeTarget', t); if (jump) store.set('time', t);
-    const night = isNight(t);
-    if (night !== lastNight) { lastNight = night; app.experiences?.activate?.(night ? 'night' : 'day'); }
     label();
   };
+  const activateOnce = id => { const ex = app.experiences, e = ex?.get?.(id); if (!e || ex.active?.[e.layer] === id) return false; return ex.activate(id); };
   const announce = () => {
     if (announced || !on || !festivals || store.get('phase') !== 'explore') return;
     announced = true;
     const today = festivalsOn(festivals, nepalDate());
     if (!today.length) return;
-    const f = today[0], shown = f.exp && app.experiences?.activate ? (app.experiences.activate(f.exp), true) : false;
+    const f = today[0];
+    if (f.exp) { activateOnce(f.exp); const t = nepalDayFraction(); store.set('timeTarget', t); store.set('time', t); }
     store.emit('toast', `Today in Kathmandu: <b>${f.name}</b>${f.where ? ` · ${f.where}` : ''}`);
-    return shown;
   };
   const set = (value, jump = true) => {
     on = value; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch {}
@@ -49,7 +50,7 @@ export function installLiveTime(app, store, { festivalsUrl = 'data/festivals.jso
   document.querySelectorAll('[data-time]').forEach(b => b.addEventListener('click', () => on && set(false), true));
   fetch(festivalsUrl).then(r => r.json()).then(d => { festivals = d.festivals; announce(); }).catch(() => {});
   store.on('phase', p => { if (p === 'explore') { apply(true); announce(); } });
-  const tick = () => { if (on && store.get('phase') === 'explore') apply(); timer = setTimeout(tick, 30000); };
-  tick(); label();
+  const tick = (first = false) => { if (on && store.get('phase') === 'explore') apply(first); timer = setTimeout(tick, 30000); };
+  tick(true); label();
   return { get on() { return on; }, set, stop() { clearTimeout(timer); } };
 }
