@@ -13847,9 +13847,9 @@ async function od() {
   He.y = p.heightAt(He.x, He.z)+w.targetElevation;
   // The arrival: low across the valley at sunrise with the Himalaya on the horizon, gliding in and round
   // to settle over Durbar Square; calm lines on the way, then the title.
-  const Cs = 15, introLog = [Math.log(1100), Math.log(90)],
+  const Cs = 15, introLog = [Math.log(1100), Math.log(62)],
     introEase = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2,
-    introPose = (u, extra = 0) => { const e = introEase(u), k = 1 - Math.pow(1 - u, 1.6), d = Math.exp(introLog[0] + (introLog[1] - introLog[0]) * (.35 * k + .65 * e)); return w.poseFor(He, d, 9 + 19 * e, 228 - 63 * e - extra); },
+    introPose = (u, extra = 0) => { const e = introEase(u), k = 1 - Math.pow(1 - u, 1.6), d = Math.exp(introLog[0] + (introLog[1] - introLog[0]) * (.35 * k + .65 * e)); return w.poseFor(He, d, 9 + 13 * e, 228 - 63 * e - extra); },
     introOwnsTime = !new URLSearchParams(location.search).has("t"),
     introLines = [[.6, 3.6, "A valley of temples, 1,400 metres up"], [4.2, 7.2, "Seven World Heritage monument zones"], [7.8, 10.6, "Built in 3D, street by street"]];
   const ks = introPose(0);
