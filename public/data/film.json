@@ -2634,6 +2634,120 @@
           "text": "From dawn to the evening lamps."
         }
       ]
+    },
+    "ad-best": {
+      "name": "The Kathmandu Valley",
+      "local": "काठमाडौं उपत्यका",
+      "tagline": "Built in 3D, to explore",
+      "hookAt": 0.5,
+      "hookUntil": 3.2,
+      "fade": 0.4,
+      "openFade": 0.6,
+      "speed": 1.15,
+      "clips": [
+        [
+          "boudhanath",
+          "dusk",
+          3.4
+        ],
+        [
+          "boudhanath",
+          "dive",
+          2.8
+        ],
+        [
+          "valley",
+          "rooftops",
+          3.4
+        ],
+        [
+          "kathmandu-durbar",
+          "aerial",
+          3.6
+        ],
+        [
+          "kathmandu-durbar",
+          "majudega",
+          3.2
+        ],
+        [
+          "kathmandu-durbar",
+          "window",
+          3.2
+        ],
+        [
+          "kathmandu-durbar",
+          "basantapur",
+          3.2
+        ],
+        [
+          "pashupatinath",
+          "wide",
+          3.6
+        ],
+        [
+          "pashupatinath",
+          "roofs",
+          3.2
+        ],
+        [
+          "bhaktapur",
+          "wide",
+          3.6
+        ],
+        [
+          "bhaktapur",
+          "nyatapola",
+          3.4
+        ],
+        [
+          "bhaktapur",
+          "pottery",
+          3.2
+        ],
+        [
+          "swayambhunath",
+          "wide",
+          3.4
+        ],
+        [
+          "swayambhunath",
+          "eyes",
+          3.4
+        ],
+        [
+          "boudhanath",
+          "eyes",
+          3.4
+        ],
+        [
+          "valley",
+          "night",
+          4.8
+        ]
+      ],
+      "beats": [
+        {
+          "at": 16.8,
+          "until": 19.3,
+          "text": "Every carved window."
+        },
+        {
+          "at": 26.8,
+          "until": 29.3,
+          "text": "Every golden roof."
+        },
+        {
+          "at": 37.0,
+          "until": 39.5,
+          "text": "Every street and square."
+        },
+        {
+          "at": 47.0,
+          "until": 49.7,
+          "text": "Walk it yourself, day or night."
+        }
+      ]
     }
   },
   "endcard": {
