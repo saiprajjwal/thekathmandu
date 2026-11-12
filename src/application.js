@@ -13845,15 +13845,31 @@ async function od() {
   w.targetElevation=reviewPose?.[2]??0;
   const He = reviewPose?new Vector3(reviewPose[0],0,reviewPose[1]):Ae(27.70415, 85.3066);
   He.y = p.heightAt(He.x, He.z)+w.targetElevation;
-  const ks = w.poseFor(He, 2600, 34, 210);
-  a.position.copy(ks), w.controls.target.copy(He), a.lookAt(He), z.set("time", .31), z.set("timeTarget", .42);
-  let ts = 0;
-  const Cs = 11,
-    ss = w.poseFor(He, 90, 30, 160);
-  z.set("phase", "intro"), ot("#loader").classList.add("done"), setTimeout(() => {
-    z.get("phase") === "intro" && (ot("#intro").hidden = !1);
-  }, 3200);
+  // The arrival: a long spiral down from high over the valley at first light, the sun coming up as the
+  // camera sweeps round and settles over Durbar Square; calm lines on the way, then the title.
+  const Cs = 15, introLog = [Math.log(2600), Math.log(90)],
+    introEase = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2,
+    introPose = (u, extra = 0) => { const e = introEase(u), k = 1 - Math.pow(1 - u, 1.6), d = Math.exp(introLog[0] + (introLog[1] - introLog[0]) * (.35 * k + .65 * e)); return w.poseFor(He, d, 64 - 36 * e, 300 - 140 * e - extra); },
+    introOwnsTime = !new URLSearchParams(location.search).has("t"),
+    introLines = [[.6, 3.6, "A valley of temples, 1,400 metres up"], [4.2, 7.2, "Seven World Heritage monument zones"], [7.8, 10.6, "Built in 3D, street by street"]];
+  const ks = introPose(0);
+  a.position.copy(ks), w.controls.target.copy(He), a.lookAt(He), z.set("time", introOwnsTime ? .245 : .31), z.set("timeTarget", introOwnsTime ? .245 : .42);
+  let ts = 0, introShown = !1, introLine = -1;
+  for (const el of document.querySelectorAll("#intro [data-split]")) {
+    const off = +(el.style.getPropertyValue("--o") || 0);
+    el.innerHTML = [...el.dataset.split].map((c, i) => `<span class="ch" style="--i:${i + off}">${c}</span>`).join("");
+  }
+  const introCaption = ot(".intro-caption"), introSkip = ot("#intro-skip");
+  const showIntro = () => {
+    if (introShown || z.get("phase") !== "intro") return;
+    introShown = !0, ot("#intro").hidden = !1, introSkip.hidden = !0, introCaption.classList.remove("on"), document.body.classList.remove("arriving");
+  };
+  document.body.classList.add("arriving");
+  z.set("phase", "intro"), ot("#loader").classList.add("done"), setTimeout(() => { z.get("phase") === "intro" && (introSkip.hidden = !1); }, 900), setTimeout(showIntro, 13e3);
+  introSkip.addEventListener("click", () => { ts = Math.max(ts, Cs * .74), showIntro(); });
   const Dt = T => {
+    document.body.classList.remove("arriving"), introCaption.classList.remove("on"), introSkip.hidden = !0;
+    introOwnsTime && z.get("phase") === "intro" && z.set("timeTarget", Math.max(z.get("time"), .42));
     ot("#intro").classList.add("leaving"), setTimeout(() => {
       ot("#intro").hidden = !0;
     }, 1200), T && V.setEnabled(!0), z.set("phase", "explore"), As.showHUD(), D.setVisible(!0), w.setEnabled(!0), w.flyTo(He, {
@@ -13863,6 +13879,7 @@ async function od() {
       duration: 3.6
     });
   };
+  z.on("phase", p => { p !== "intro" && (document.body.classList.remove("arriving"), introCaption.classList.remove("on"), introSkip.hidden = !0); });
   ot("#enter").addEventListener("click", () => Dt(!0)), ot("#enter-quiet").addEventListener("click", () => Dt(!1));
   for (const b of document.querySelectorAll("#intro [data-landmark]")) b.addEventListener("click", () => { Dt(!0), w.cancelFlight(), R.select(b.dataset.landmark); });
   const Fe = new URLSearchParams(location.search);
@@ -13910,14 +13927,16 @@ async function od() {
         z.set("time", (be + dt) % 1);
       }
       if (!es.driving) if (z.get("phase") === "intro") {
-        ts = Math.min(Cs, ts + T);
-        const dt = ts / Cs,
-          $a = 1 - Math.pow(1 - dt, 3);
-        if (a.position.lerpVectors(ks, ss, $a), dt >= 1) {
-          const Xa = a.position.clone().sub(He).applyAxisAngle(Ha.DEFAULT_UP, T * .03);
-          a.position.copy(He).add(Xa);
+        ts += T;
+        const dt = Math.min(1, ts / Cs);
+        // after the arrival the camera keeps drifting round the square
+        a.position.copy(introPose(dt, Math.max(0, ts - Cs) * 1.7)), a.lookAt(He);
+        introOwnsTime && (z.set("time", .245 + .095 * introEase(dt)), z.set("timeTarget", z.get("time")));
+        if (!introShown) {
+          const li = introLines.findIndex(([s0, s1]) => ts >= s0 && ts < s1);
+          li !== introLine && (introLine = li, li < 0 ? introCaption.classList.remove("on") : (introCaption.textContent = introLines[li][2], introCaption.classList.remove("on"), void introCaption.offsetWidth, introCaption.classList.add("on")));
+          ts >= 10.8 && showIntro();
         }
-        a.lookAt(He);
       } else w.update(T);
       const me = w.controls.target,
         Ft = w.altitude(),
