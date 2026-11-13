@@ -1,3 +1,4 @@
+import { installOpening, LIVE_CUTS, shotPose, cutAt, cutsLength, strikeBell, playSwell } from '../opening.js';
 import {setRiverAaratiLights} from '../river-water.js';
 import {createChanguNightLight} from '../night-fixtures.js';
 import {refineRiversideRoofs} from '../riverside-roofs.js';
@@ -13845,30 +13846,34 @@ async function od() {
   w.targetElevation=reviewPose?.[2]??0;
   const He = reviewPose?new Vector3(reviewPose[0],0,reviewPose[1]):Ae(27.70415, 85.3066);
   He.y = p.heightAt(He.x, He.z)+w.targetElevation;
-  // The arrival: low across the valley at sunrise with the Himalaya on the horizon, gliding in and round
-  // to settle over Durbar Square; calm lines on the way, then the title.
-  const Cs = 15, introLog = [Math.log(1100), Math.log(62)],
+  // The opening: a short graded film of the valley at its best that cross-fades into the live view over
+  // Durbar Square; if the film can't play, close-up cuts are flown live instead. Enter brings in the score.
+  const introLog = [Math.log(1100), Math.log(62)],
     introEase = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2,
     introPose = (u, extra = 0) => { const e = introEase(u), k = 1 - Math.pow(1 - u, 1.6), d = Math.exp(introLog[0] + (introLog[1] - introLog[0]) * (.35 * k + .65 * e)); return w.poseFor(He, d, 9 + 13 * e, 228 - 63 * e - extra); },
     introOwnsTime = !new URLSearchParams(location.search).has("t"),
-    introLines = [[.6, 3.6, "A valley of temples, 1,400 metres up"], [4.2, 7.2, "Seven World Heritage monument zones"], [7.8, 10.6, "Built in 3D, street by street"]];
-  const ks = introPose(0);
-  a.position.copy(ks), w.controls.target.copy(He), a.lookAt(He), z.set("time", introOwnsTime ? .262 : .31), z.set("timeTarget", introOwnsTime ? .262 : .42);
-  let ts = 0, introShown = !1, introLine = -1;
+    introLines = [[.9, 3.9, "A valley of temples, 1,400 metres up"], [6.6, 9.6, "Seven World Heritage monument zones"], [11, 13.8, "Built in 3D, street by street"]],
+    introTitleAt = 14.6, introFov = a.fov, liveLength = cutsLength(LIVE_CUTS);
+  const opening = installOpening({ reducedMotion: getPreferences().reducedMotion || new URLSearchParams(location.search).has("skipintro") });
+  a.position.copy(introPose(1)), w.controls.target.copy(He), a.lookAt(He), z.set("time", introOwnsTime ? .3 : .31), z.set("timeTarget", introOwnsTime ? .3 : .42);
+  let ts = 0, introShown = !1, introLine = -1, introCut = -1, liveDone = !1;
   for (const el of document.querySelectorAll("#intro [data-split]")) {
     const off = +(el.style.getPropertyValue("--o") || 0);
     el.innerHTML = [...el.dataset.split].map((c, i) => `<span class="ch" style="--i:${i + off}">${c}</span>`).join("");
   }
   const introCaption = ot(".intro-caption"), introSkip = ot("#intro-skip");
+  const toLive = () => { a.fov !== introFov && (a.fov = introFov, a.updateProjectionMatrix()), opening.video && opening.fadeOut(), document.body.classList.add("opening-live"); };
   const showIntro = () => {
     if (introShown || z.get("phase") !== "intro") return;
     introShown = !0, ot("#intro").hidden = !1, introSkip.hidden = !0, introCaption.classList.remove("on"), document.body.classList.remove("arriving");
   };
-  document.body.classList.add("arriving");
-  z.set("phase", "intro"), ot("#loader").classList.add("done"), setTimeout(() => { z.get("phase") === "intro" && (introSkip.hidden = !1); }, 900), setTimeout(showIntro, 13e3);
-  introSkip.addEventListener("click", () => { ts = Math.max(ts, Cs * .74), showIntro(); });
+  opening.onEnd = () => toLive();
+  opening.onFail = () => { ts = 0; };
+  document.body.classList.add("arriving", "opening");
+  z.set("phase", "intro"), ot("#loader").classList.add("done"), setTimeout(() => { z.get("phase") === "intro" && (introSkip.hidden = !1); }, 900), setTimeout(showIntro, 24e3);
+  introSkip.addEventListener("click", () => { showIntro(), liveDone = !0, toLive(); });
   const Dt = T => {
-    document.body.classList.remove("arriving"), introCaption.classList.remove("on"), introSkip.hidden = !0;
+    document.body.classList.remove("arriving", "opening"), introCaption.classList.remove("on"), introSkip.hidden = !0, toLive();
     introOwnsTime && z.get("phase") === "intro" && z.set("timeTarget", Math.max(z.get("time"), .42));
     ot("#intro").classList.add("leaving"), setTimeout(() => {
       ot("#intro").hidden = !0;
@@ -13878,8 +13883,9 @@ async function od() {
       azimuth: 205,
       duration: 3.6
     });
+    if (T && V.ctx) try { const c = V.ctx, at = c.currentTime + .08; strikeBell(c, c.destination, at), playSwell(c, c.destination, { at: at + .1 }); } catch {}
   };
-  z.on("phase", p => { p !== "intro" && (document.body.classList.remove("arriving"), introCaption.classList.remove("on"), introSkip.hidden = !0); });
+  z.on("phase", p => { p !== "intro" && (document.body.classList.remove("arriving", "opening"), introCaption.classList.remove("on"), introSkip.hidden = !0, opening.video && toLive()); });
   ot("#enter").addEventListener("click", () => Dt(!0)), ot("#enter-quiet").addEventListener("click", () => Dt(!1));
   for (const b of document.querySelectorAll("#intro [data-landmark]")) b.addEventListener("click", () => { Dt(!0), w.cancelFlight(), R.select(b.dataset.landmark); });
   const Fe = new URLSearchParams(location.search);
@@ -13928,14 +13934,22 @@ async function od() {
       }
       if (!es.driving) if (z.get("phase") === "intro") {
         ts += T;
-        const dt = Math.min(1, ts / Cs);
-        // after the arrival the camera keeps drifting round the square
-        a.position.copy(introPose(dt, Math.max(0, ts - Cs) * 1.7)), a.lookAt(He);
-        introOwnsTime && (z.set("time", .262 + .08 * introEase(dt)), z.set("timeTarget", z.get("time")));
+        // the clock is the film's own when it plays, so the lines and the title stay on its cuts
+        const clock = opening.mode === "film" ? (opening.playing ? opening.time() : 0) : ts;
+        if (opening.mode === "live" && !liveDone) {
+          const cut = cutAt(LIVE_CUTS, clock), shot = LIVE_CUTS[cut.index], pose = shotPose(shot, cut.u, (x, zz) => p.heightAt(x, zz) + .03);
+          cut.index !== introCut && (introCut = cut.index, document.body.classList.remove("cut"), void document.body.offsetWidth, document.body.classList.add("cut"));
+          a.position.set(...pose.cam), a.lookAt(...pose.look), a.fov = pose.fov, a.updateProjectionMatrix();
+          introOwnsTime && (z.set("time", shot.time), z.set("timeTarget", shot.time));
+          cut.done && (liveDone = !0, toLive());
+        } else {
+          // over Durbar Square, drifting round: what the film fades into
+          a.position.copy(introPose(1, ts * 1.4)), a.lookAt(He);
+        }
         if (!introShown) {
-          const li = introLines.findIndex(([s0, s1]) => ts >= s0 && ts < s1);
+          const li = introLines.findIndex(([s0, s1]) => clock >= s0 && clock < s1);
           li !== introLine && (introLine = li, li < 0 ? introCaption.classList.remove("on") : (introCaption.textContent = introLines[li][2], introCaption.classList.remove("on"), void introCaption.offsetWidth, introCaption.classList.add("on")));
-          ts >= 10.8 && showIntro();
+          (clock >= introTitleAt || opening.mode === "none" || opening.mode === "live" && liveDone) && showIntro();
         }
       } else w.update(T);
       const me = w.controls.target,
