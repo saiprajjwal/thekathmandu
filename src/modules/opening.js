@@ -9,7 +9,7 @@ export const LIVE_CUTS = [
   { secs: 4.2, time: .3, lens: [20, 24], keys: [{ cam: [3.15, 1.5, .08], look: [.03, 1.93, 1.3] }, { cam: [2.85, 1.75, .75], look: [.03, 1.93, 1.8] }] },
   { secs: 5.2, time: .32, lens: [28, 35], keys: [{ cam: [-7, -10, 5.5], look: [.03, 1.93, .8] }, { cam: [3.5, -6, 3.4], look: [6, 2.5, 1] }, { cam: [9.5, -6.5, 4.6], look: [14.68, 7.83, 1.8] }] },
 ];
-export const FILM = { landscape: 'media/opening-16x9.mp4', landscapeHD: 'media/opening-16x9-hd.mp4', portrait: 'media/opening-9x16.mp4', poster: 'media/opening-poster.jpg' };
+export const FILM = { landscape: 'media/opening-16x9.mp4', landscapeHD: 'media/opening-16x9-hd-v2.mp4', portrait: 'media/opening-9x16.mp4', poster: 'media/opening-poster.jpg' };
 
 // Full HD on any wide screen of 1000+ real pixels on a fast connection that isn't saving data.
 export function filmSource({ width, height, dpr = 1, effectiveType, saveData = false }) {
