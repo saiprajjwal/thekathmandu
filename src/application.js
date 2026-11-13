@@ -1,3 +1,4 @@
+import '../i18n.js';
 import { installOpening, LIVE_CUTS, shotPose, cutAt, cutsLength, strikeBell, playSwell } from '../opening.js';
 import {setRiverAaratiLights} from '../river-water.js';
 import {createChanguNightLight} from '../night-fixtures.js';

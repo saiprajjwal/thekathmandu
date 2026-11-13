@@ -8,12 +8,14 @@ try { voiceOn = localStorage.getItem(KEY) !== 'off'; } catch {}
 // A clear English voice: a few well-known natural voices first, then any English one.
 function pickVoice() {
   const voices = synth?.getVoices() || [];
+  // In Nepali: a Nepali voice, else Hindi (it reads Devanagari); with neither, the captions carry the tour.
+  if (document.documentElement.lang === 'ne') return voices.find(v => /^ne/i.test(v.lang)) || voices.find(v => /^hi/i.test(v.lang)) || null;
   const prefer = [/Samantha/i, /Daniel/i, /Google UK English Female/i, /Google US English/i, /Karen/i, /Serena/i, /Natural/i];
   for (const p of prefer) { const v = voices.find(v => p.test(v.name) && /^en/i.test(v.lang)); if (v) return v; }
   return voices.find(v => /^en[-_](GB|IN|US)/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang)) || null;
 }
 // About 2.6 words a second, the pace the captions are held for when there is no voice.
-export const readingSeconds = text => Math.max(2.5, String(text).split(/\s+/).length / 2.6 + .8);
+export const readingSeconds = text => Math.max(2.5, String(text).split(/\s+/).length / (/[\u0900-\u097F]/.test(text) ? 2.1 : 2.6) + .8);
 
 export function installNarrator() {
   const bar = document.createElement('div');
@@ -21,7 +23,7 @@ export function installNarrator() {
   bar.innerHTML = '<p class="narration-text"></p><button type="button" class="narration-voice" aria-pressed="true"></button>';
   document.body.append(bar);
   const text = bar.querySelector('.narration-text'), toggle = bar.querySelector('.narration-voice');
-  const show = () => { toggle.textContent = voiceOn ? '🔊 Voice on' : '🔇 Voice off'; toggle.setAttribute('aria-pressed', String(voiceOn)); };
+  const show = () => { toggle.textContent = document.documentElement.lang === 'ne' ? (voiceOn ? '🔊 आवाज खुला' : '🔇 आवाज बन्द') : (voiceOn ? '🔊 Voice on' : '🔇 Voice off'); toggle.setAttribute('aria-pressed', String(voiceOn)); };
   show();
   let token = 0, paused = false;
   toggle.addEventListener('click', () => { voiceOn = !voiceOn; try { localStorage.setItem(KEY, voiceOn ? 'on' : 'off'); } catch {} if (!voiceOn) synth?.cancel(); show(); });
@@ -38,6 +40,7 @@ export function installNarrator() {
         synth.cancel();
         const u = new SpeechSynthesisUtterance(line);
         const v = pickVoice(); if (v) u.voice = v;
+        if (document.documentElement.lang === 'ne') u.lang = v?.lang || 'ne-NP';
         u.rate = .95; u.pitch = 1; u.lang = v?.lang || 'en-GB';
         u.onend = u.onerror = () => { minimumReached() ? finish() : (heardAt = performance.now()); };
         synth.speak(u);

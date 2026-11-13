@@ -83,3 +83,9 @@ body.photo-mode #topbar,body.photo-mode #bottombar,body.photo-mode #card,body.ph
 .photo-bar .pm-clip:disabled { background: #b3261e; border-color: #b3261e; color: #fff; cursor: default; }
 body.clip-recording .photo-guide { outline: 3px solid #b3261e; }
 .clip-sheet video { display: block; max-height: 70vh; max-width: 100%; margin: 0 auto; border-radius: 10px; background: #000; }
+
+/* Language switch */
+.lang-btn { font: 600 13px/1 system-ui, -apple-system, "Noto Sans Devanagari", sans-serif; padding: 0 12px; }
+.intro .intro-lang { margin-top: 18px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(244,239,230,.4); background: rgba(10,8,6,.35); color: #f4efe6; font: 600 14px/1 system-ui, "Noto Sans Devanagari", sans-serif; cursor: pointer; backdrop-filter: blur(6px); }
+html[lang="ne"] body { font-feature-settings: normal; }
+html[lang="ne"] .intro-caption { font-family: "Noto Serif Devanagari", "Noto Sans Devanagari", Georgia, serif; font-style: normal; }
