@@ -65,7 +65,8 @@ if (browserEnv && lang === 'ne') {
     if (!ne) return;
     const ui = ne.ui || {};
     const attrs = ['title', 'aria-label', 'placeholder'];
-    const fixNode = n => { const v = translateText(n.nodeValue, ui); if (v != null && v !== n.nodeValue) n.nodeValue = v; };
+    // the small line over a card's title keeps the English name, so both scripts show
+    const fixNode = n => { if (n.parentElement?.matches?.('#card .local')) return; const v = translateText(n.nodeValue, ui); if (v != null && v !== n.nodeValue) n.nodeValue = v; };
     const fixEl = el => { for (const a of attrs) { const v = el.getAttribute?.(a); if (v && ui[v]) el.setAttribute(a, ui[v]); } };
     const walk = root => {
       if (root.nodeType === 3) return fixNode(root);
