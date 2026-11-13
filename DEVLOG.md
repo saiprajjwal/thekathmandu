@@ -341,3 +341,10 @@ All ten landmarks now have a detailed zone, and all three tours are live.
   vermilion curl) on all four harmika faces at Boudha and Swayambhu, and thirteen gilded rings up each spire.
 - **Red eave cloths beyond the main sites:** 118 more temples (Asan, Indra Chowk, Thamel, Changu Narayan, Gokarna,
   Kirtipur, Thimi).
+
+## 2026-11-13 — Opening film: next step (needs the Mac)
+- Phones get `public/media/opening-9x16.mp4` (720×1280, CRF 25), which looks soft on phone screens. Wide screens get `opening-16x9-hd.mp4` (1080p).
+- To do: in the pane, re-render film `opening-reel` (clips in this log above / `opening.js` LIVE_CUTS for the matching live version) at `f.ss = 2`, `f.titles = false`, both 16:9 and 9:16;
+  encode 1080p H.264 CRF ~21 `-preset veryslow -tune film -movflags +faststart` (no audio); add `opening-9x16-hd.mp4` and have `filmSource()` serve it to phones on fast, non-data-saver connections; keep the 720p files for slow ones.
+- Full-quality 9:16 source from 13 Nov is on the Mac in `~/Downloads/_to_delete/` (largest ~34 MB `.Q6L2SF6YDW...qqTrae`).
+- Still to check on screen: aarati priests (not visible in a test still), new Laxmi Narayan Sattal, Himalaya shot.
