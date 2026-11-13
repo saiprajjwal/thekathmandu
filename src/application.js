@@ -13862,16 +13862,17 @@ async function od() {
     el.innerHTML = [...el.dataset.split].map((c, i) => `<span class="ch" style="--i:${i + off}">${c}</span>`).join("");
   }
   const introCaption = ot(".intro-caption"), introSkip = ot("#intro-skip");
-  const toLive = () => { a.fov !== introFov && (a.fov = introFov, a.updateProjectionMatrix()), opening.video && opening.fadeOut(), document.body.classList.add("opening-live"); };
+  const toLive = () => { liveDone = !0; a.fov !== introFov && (a.fov = introFov, a.updateProjectionMatrix()), opening.video && opening.fadeOut(), document.body.classList.add("opening-live"); };
   const showIntro = () => {
     if (introShown || z.get("phase") !== "intro") return;
     introShown = !0, ot("#intro").hidden = !1, introSkip.hidden = !0, introCaption.classList.remove("on"), document.body.classList.remove("arriving");
   };
-  opening.onEnd = () => toLive();
+  // the film keeps playing behind the title (from Nyatapola on) until Enter; only then does the live valley take over
+  opening.onEnd = () => { z.get("phase") === "intro" && opening.video ? (opening.video.currentTime = 6.2, opening.video.play().catch(() => {})) : toLive(); };
   opening.onFail = () => { ts = 0; };
   document.body.classList.add("arriving", "opening");
   z.set("phase", "intro"), ot("#loader").classList.add("done"), setTimeout(() => { z.get("phase") === "intro" && (introSkip.hidden = !1); }, 900), setTimeout(showIntro, 24e3);
-  introSkip.addEventListener("click", () => { showIntro(), liveDone = !0, toLive(); });
+  introSkip.addEventListener("click", () => { opening.video && opening.video.currentTime < introTitleAt && (opening.video.currentTime = introTitleAt), ts = Math.max(ts, introTitleAt), showIntro(); });
   const Dt = T => {
     document.body.classList.remove("arriving", "opening"), introCaption.classList.remove("on"), introSkip.hidden = !0, toLive();
     introOwnsTime && z.get("phase") === "intro" && z.set("timeTarget", Math.max(z.get("time"), .42));
@@ -13937,11 +13938,10 @@ async function od() {
         // the clock is the film's own when it plays, so the lines and the title stay on its cuts
         const clock = opening.mode === "film" ? (opening.playing ? opening.time() : 0) : ts;
         if (opening.mode === "live" && !liveDone) {
-          const cut = cutAt(LIVE_CUTS, clock), shot = LIVE_CUTS[cut.index], pose = shotPose(shot, cut.u, (x, zz) => p.heightAt(x, zz) + .03);
+          const cut = cutAt(LIVE_CUTS, clock % liveLength), shot = LIVE_CUTS[cut.index], pose = shotPose(shot, cut.u, (x, zz) => p.heightAt(x, zz) + .03);
           cut.index !== introCut && (introCut = cut.index, document.body.classList.remove("cut"), void document.body.offsetWidth, document.body.classList.add("cut"));
           a.position.set(...pose.cam), a.lookAt(...pose.look), a.fov = pose.fov, a.updateProjectionMatrix();
           introOwnsTime && (z.set("time", shot.time), z.set("timeTarget", shot.time));
-          cut.done && (liveDone = !0, toLive());
         } else {
           // over Durbar Square, drifting round: what the film fades into
           a.position.copy(introPose(1, ts * 1.4)), a.lookAt(He);
@@ -13949,7 +13949,7 @@ async function od() {
         if (!introShown) {
           const li = introLines.findIndex(([s0, s1]) => clock >= s0 && clock < s1);
           li !== introLine && (introLine = li, li < 0 ? introCaption.classList.remove("on") : (introCaption.textContent = introLines[li][2], introCaption.classList.remove("on"), void introCaption.offsetWidth, introCaption.classList.add("on")));
-          (clock >= introTitleAt || opening.mode === "none" || opening.mode === "live" && liveDone) && showIntro();
+          (clock >= introTitleAt || opening.mode === "none") && showIntro();
         }
       } else w.update(T);
       const me = w.controls.target,
