@@ -348,3 +348,4 @@ All ten landmarks now have a detailed zone, and all three tours are live.
   encode 1080p H.264 CRF ~21 `-preset veryslow -tune film -movflags +faststart` (no audio); add `opening-9x16-hd.mp4` and have `filmSource()` serve it to phones on fast, non-data-saver connections; keep the 720p files for slow ones.
 - Full-quality 9:16 source from 13 Nov is on the Mac in `~/Downloads/_to_delete/` (largest ~34 MB `.Q6L2SF6YDW...qqTrae`).
 - Still to check on screen: aarati priests (not visible in a test still), new Laxmi Narayan Sattal, Himalaya shot.
+- 13 Nov (later): opening re-rendered at `ss 2`; media now `opening3-*` (phone HD 1080×1920 12 MB, desktop HD 18 MB, 720p fallbacks), all H.264 High level 4.1. `filmSource()` gives phones HD on fast connections. Sources kept on the Mac in `web_opening/v3/`.
