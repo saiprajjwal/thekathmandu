@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chooseMode, cutAt, cutsLength, shotPose, LIVE_CUTS, FILM } from '../src/modules/opening.js';
+import { filmSource, chooseMode, cutAt, cutsLength, shotPose, LIVE_CUTS, FILM } from '../src/modules/opening.js';
 
 test('film plays unless data saver or no mp4; reduced motion skips the opening', () => {
   assert.equal(chooseMode({}), 'film');
@@ -23,4 +23,11 @@ test('shot poses map film coordinates to the world and sit above the ground', ()
 });
 test('opening media paths are relative to the site', () => {
   for (const f of Object.values(FILM)) assert.match(f, /^media\//);
+});
+test('full HD film only for wide, sharp screens on fast connections', () => {
+  assert.equal(filmSource({ width: 1440, height: 900, dpr: 2 }), FILM.landscapeHD);
+  assert.equal(filmSource({ width: 1280, height: 720, dpr: 1 }), FILM.landscape);
+  assert.equal(filmSource({ width: 1920, height: 1080, effectiveType: '3g' }), FILM.landscape);
+  assert.equal(filmSource({ width: 1920, height: 1080, saveData: true }), FILM.landscape);
+  assert.equal(filmSource({ width: 390, height: 844, dpr: 3 }), FILM.portrait);
 });

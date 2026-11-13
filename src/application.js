@@ -9,6 +9,7 @@ import {installStudio} from '../film-studio.js';
 import {installNarrator} from '../narrator.js';
 import {installLiveTime} from '../live-time.js';
 import {installPhotoMode} from '../photo-mode.js';
+import {installShareClip} from '../share-clip.js';
 import {bestView} from '../camera-framing.js';
 import {composeFrame, drawCaptions, drawBeats, shotTime, timelapseAt} from '../film-styles.js';
 import {refineGuardians,refineVajra,refineShrineCaps} from '../guardian-detail.js';
@@ -14031,7 +14032,7 @@ async function od() {
   if(Ce.cars)Ce.cars.masks=K.masks;
   Te.platform=installPlatform(Te,z);
   Te.liveTime=installLiveTime(Te,z);
-  Te.photo=installPhotoMode(Te,z);
+  Te.photo=installPhotoMode(Te,z);Te.clip=installShareClip(Te,z,Te.photo);
   Te.cityLife=installCityLife(Te,z);
 }
 od().catch(l => {

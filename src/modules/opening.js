@@ -9,7 +9,14 @@ export const LIVE_CUTS = [
   { secs: 4.2, time: .3, lens: [20, 24], keys: [{ cam: [3.15, 1.5, .08], look: [.03, 1.93, 1.3] }, { cam: [2.85, 1.75, .75], look: [.03, 1.93, 1.8] }] },
   { secs: 5.2, time: .32, lens: [28, 35], keys: [{ cam: [-7, -10, 5.5], look: [.03, 1.93, .8] }, { cam: [3.5, -6, 3.4], look: [6, 2.5, 1] }, { cam: [9.5, -6.5, 4.6], look: [14.68, 7.83, 1.8] }] },
 ];
-export const FILM = { landscape: 'media/opening-16x9.mp4', portrait: 'media/opening-9x16.mp4', poster: 'media/opening-poster.jpg' };
+export const FILM = { landscape: 'media/opening-16x9.mp4', landscapeHD: 'media/opening-16x9-hd.mp4', portrait: 'media/opening-9x16.mp4', poster: 'media/opening-poster.jpg' };
+
+// Full HD only where it shows: a wide screen of 1600+ real pixels on a fast connection that isn't saving data.
+export function filmSource({ width, height, dpr = 1, effectiveType, saveData = false }) {
+  if (height > width * 1.05) return FILM.portrait;
+  const fast = !effectiveType || effectiveType === '4g';
+  return !saveData && fast && width * dpr >= 1600 ? FILM.landscapeHD : FILM.landscape;
+}
 
 const lerp = (a, b, t) => a + (b - a) * t;
 export const smooth = t => t * t * (3 - 2 * t);
@@ -65,7 +72,6 @@ export function strikeBell(ctx, dest, at = ctx.currentTime + .05, pitch = 392, l
 
 // The film element, the grade, and the fallback decision. Returns a controller the intro loop drives.
 export function installOpening({ reducedMotion = false } = {}) {
-  const portrait = () => innerHeight > innerWidth * 1.05;
   const forced = new URLSearchParams(location.search).get('opening');   // ?opening=live|film for testing
   const mode0 = ['live', 'film'].includes(forced) && !reducedMotion ? forced : chooseMode({ saveData: !!navigator.connection?.saveData, reducedMotion, canPlayMp4: !!document.createElement('video').canPlayType?.('video/mp4') });
   const grade = document.createElement('div'); grade.className = 'opening-grade'; grade.setAttribute('aria-hidden', 'true');
@@ -74,7 +80,7 @@ export function installOpening({ reducedMotion = false } = {}) {
   if (mode0 !== 'film') return ctl;
   const v = document.createElement('video');
   v.className = 'opening-film'; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
-  v.setAttribute('aria-hidden', 'true'); v.poster = FILM.poster; v.src = portrait() ? FILM.portrait : FILM.landscape;
+  v.setAttribute('aria-hidden', 'true'); v.poster = FILM.poster; v.src = filmSource({ width: innerWidth, height: innerHeight, dpr: devicePixelRatio || 1, effectiveType: navigator.connection?.effectiveType, saveData: !!navigator.connection?.saveData });
   document.body.append(v); ctl.video = v;
   const fail = () => { if (ctl.mode !== 'film' || ctl.playing) return; ctl.mode = 'live'; v.remove(); ctl.video = null; ctl.onFail?.(); };
   const timer = setTimeout(fail, 4500);
