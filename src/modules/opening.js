@@ -82,12 +82,21 @@ export function installOpening({ reducedMotion = false } = {}) {
   v.className = 'opening-film'; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
   v.setAttribute('aria-hidden', 'true'); v.poster = FILM.poster; v.src = filmSource({ width: innerWidth, height: innerHeight, dpr: devicePixelRatio || 1, effectiveType: navigator.connection?.effectiveType, saveData: !!navigator.connection?.saveData });
   document.body.append(v); ctl.video = v;
-  const fail = () => { if (ctl.mode !== 'film' || ctl.playing) return; ctl.mode = 'live'; v.remove(); ctl.video = null; ctl.onFail?.(); };
-  const timer = setTimeout(fail, 4500);
+  // If the full-HD file won't play, try the lighter one before falling back to the live cuts.
+  const giveUp = () => { if (ctl.mode !== 'film' || ctl.playing) return; ctl.mode = 'live'; v.remove(); ctl.video = null; ctl.onFail?.(); };
+  const fail = () => {
+    if (ctl.mode !== 'film' || ctl.playing) return;
+    if (v.src.endsWith(FILM.landscapeHD)) { v.src = FILM.landscape; v.play().catch(giveUp); arm(); return; }
+    giveUp();
+  };
+  // a big file gets time to arrive; a hidden page (minimised window) never gives up
+  let timer = 0;
+  const arm = () => { clearTimeout(timer); timer = setTimeout(() => (document.hidden ? arm() : fail()), 10000); };
+  arm();
   v.addEventListener('playing', () => { clearTimeout(timer); ctl.playing = true; v.classList.add('on'); }, { once: true });
-  v.addEventListener('error', fail, { once: true });
+  v.addEventListener('error', fail);
   v.addEventListener('ended', () => { ctl.ended = true; ctl.onEnd?.(); });
-  v.play().catch(fail);
+  v.play().catch(() => { if (!document.hidden) fail(); });
   ctl.time = () => v.currentTime;
   ctl.duration = () => v.duration || 18;
   ctl.fadeOut = () => { v.classList.add('out'); setTimeout(() => { v.pause(); v.remove(); }, 2000); };
