@@ -11,11 +11,11 @@ export const LIVE_CUTS = [
 ];
 export const FILM = { landscape: 'media/opening-16x9.mp4', landscapeHD: 'media/opening-16x9-hd.mp4', portrait: 'media/opening-9x16.mp4', poster: 'media/opening-poster.jpg' };
 
-// Full HD only where it shows: a wide screen of 1600+ real pixels on a fast connection that isn't saving data.
+// Full HD on any wide screen of 1000+ real pixels on a fast connection that isn't saving data.
 export function filmSource({ width, height, dpr = 1, effectiveType, saveData = false }) {
   if (height > width * 1.05) return FILM.portrait;
   const fast = !effectiveType || effectiveType === '4g';
-  return !saveData && fast && width * dpr >= 1600 ? FILM.landscapeHD : FILM.landscape;
+  return !saveData && fast && width * dpr >= 1000 ? FILM.landscapeHD : FILM.landscape;
 }
 
 const lerp = (a, b, t) => a + (b - a) * t;

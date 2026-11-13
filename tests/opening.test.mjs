@@ -26,7 +26,8 @@ test('opening media paths are relative to the site', () => {
 });
 test('full HD film only for wide, sharp screens on fast connections', () => {
   assert.equal(filmSource({ width: 1440, height: 900, dpr: 2 }), FILM.landscapeHD);
-  assert.equal(filmSource({ width: 1280, height: 720, dpr: 1 }), FILM.landscape);
+  assert.equal(filmSource({ width: 1280, height: 720, dpr: 1 }), FILM.landscapeHD);
+  assert.equal(filmSource({ width: 900, height: 600, dpr: 1 }), FILM.landscape);
   assert.equal(filmSource({ width: 1920, height: 1080, effectiveType: '3g' }), FILM.landscape);
   assert.equal(filmSource({ width: 1920, height: 1080, saveData: true }), FILM.landscape);
   assert.equal(filmSource({ width: 390, height: 844, dpr: 3 }), FILM.portrait);
