@@ -15,9 +15,11 @@ export function mergeData(file, data, ne) {
   if (!ne || !data) return data;
   if (file === 'landmarks.json') {
     const list = data.landmarks || data;
-    for (const l of list) { const t = ne.landmarks?.[l.id]; if (!t) continue; l.name_en = l.name; Object.assign(l, { name: t.name, subtitle: t.subtitle ?? l.subtitle, summary: t.summary ?? l.summary, facts: t.facts?.length === l.facts?.length ? t.facts : l.facts }); }
+    for (const l of list) { const t = ne.landmarks?.[l.id]; if (!t) continue; l.name_en = l.name; Object.assign(l, { local_name: l.name, name: t.name, subtitle: t.subtitle ?? l.subtitle, summary: t.summary ?? l.summary, facts: t.facts?.length === l.facts?.length ? t.facts : l.facts }); }
   } else if (file === 'discoveries.json') {
     for (const d of data.points || []) { const t = ne.discoveries?.[d.id]; if (t) { d.name_en = d.name; d.name = t.name; d.text = t.text; } }
+  } else if (file === 'visit.json') {
+    for (const [id, v] of Object.entries(data.sites || {})) { const t = ne.visit?.[id]; if (!t) continue; Object.assign(v, { hours: t.hours, best: t.best, time: t.time, tips: t.tips?.length === v.tips?.length ? t.tips : v.tips }); }
   } else if (file === 'tours.json') {
     for (const tour of data.tours || []) {
       const t = ne.tours?.[tour.id]; if (!t) continue;
@@ -36,6 +38,7 @@ export function translateText(text, ui) {
   if (ui[t]) return text.replace(t, ui[t]);
   let m;
   if ((m = t.match(/^In (\d+) days?$/))) return text.replace(t, `${toDevanagari(m[1])} दिनमा`);
+  if ((m = t.match(/^Go to (.+)$/))) return text.replace(t, `${ui[m[1]] || m[1]} जानुहोस्`);
   if ((m = t.match(/^(\d+) stops$/))) return text.replace(t, `${toDevanagari(m[1])} ठाउँ`);
   if ((m = t.match(/^· (.+) in Kathmandu$/))) return text.replace(t, `· काठमाडौंमा ${m[1]}`);
   return null;
@@ -52,7 +55,7 @@ if (browserEnv && lang === 'ne') {
   const realFetch = window.fetch.bind(window);
   window.fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input?.url || '';
-    const file = (url.split('?')[0].match(/data\/(landmarks|discoveries|tours)\.json$/) || [])[0];
+    const file = (url.split('?')[0].match(/data\/(landmarks|discoveries|tours|visit)\.json$/) || [])[0];
     const res = await realFetch(input, init);
     if (!file || !res.ok) return res;
     const [data, ne] = await Promise.all([res.clone().json(), neData]);

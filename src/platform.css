@@ -89,3 +89,5 @@ body.clip-recording .photo-guide { outline: 3px solid #b3261e; }
 .intro .intro-lang { margin-top: 18px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(244,239,230,.4); background: rgba(10,8,6,.35); color: #f4efe6; font: 600 14px/1 system-ui, "Noto Sans Devanagari", sans-serif; cursor: pointer; backdrop-filter: blur(6px); }
 html[lang="ne"] body { font-feature-settings: normal; }
 html[lang="ne"] .intro-caption { font-family: "Noto Serif Devanagari", "Noto Sans Devanagari", Georgia, serif; font-style: normal; }
+/* Devanagari joins its letters: no tracking or capitals in Nepali */
+html[lang="ne"] *:not(.intro-title):not(.intro-title *):not(.intro-local) { letter-spacing: normal !important; text-transform: none !important; }
