@@ -66,7 +66,8 @@ export function strikeBell(ctx, dest, at = ctx.currentTime + .05, pitch = 392, l
 // The film element, the grade, and the fallback decision. Returns a controller the intro loop drives.
 export function installOpening({ reducedMotion = false } = {}) {
   const portrait = () => innerHeight > innerWidth * 1.05;
-  const mode0 = chooseMode({ saveData: !!navigator.connection?.saveData, reducedMotion, canPlayMp4: !!document.createElement('video').canPlayType?.('video/mp4') });
+  const forced = new URLSearchParams(location.search).get('opening');   // ?opening=live|film for testing
+  const mode0 = ['live', 'film'].includes(forced) && !reducedMotion ? forced : chooseMode({ saveData: !!navigator.connection?.saveData, reducedMotion, canPlayMp4: !!document.createElement('video').canPlayType?.('video/mp4') });
   const grade = document.createElement('div'); grade.className = 'opening-grade'; grade.setAttribute('aria-hidden', 'true');
   document.body.append(grade);
   const ctl = { mode: mode0, playing: false, ended: false, video: null, grade, onEnd: null, onFail: null };

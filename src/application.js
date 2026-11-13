@@ -13868,7 +13868,7 @@ async function od() {
     introShown = !0, ot("#intro").hidden = !1, introSkip.hidden = !0, introCaption.classList.remove("on"), document.body.classList.remove("arriving");
   };
   // the film keeps playing behind the title (from Nyatapola on) until Enter; only then does the live valley take over
-  opening.onEnd = () => { z.get("phase") === "intro" && opening.video ? (opening.video.currentTime = 6.2, opening.video.play().catch(() => {})) : toLive(); };
+  opening.onEnd = () => { z.get("phase") === "intro" && opening.video ? (document.body.classList.remove("cut"), void document.body.offsetWidth, document.body.classList.add("cut"), opening.video.currentTime = 6.2, opening.video.play().catch(() => {})) : toLive(); };
   opening.onFail = () => { ts = 0; };
   document.body.classList.add("arriving", "opening");
   z.set("phase", "intro"), ot("#loader").classList.add("done"), setTimeout(() => { z.get("phase") === "intro" && (introSkip.hidden = !1); }, 900), setTimeout(showIntro, 24e3);
