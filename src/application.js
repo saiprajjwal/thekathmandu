@@ -9469,15 +9469,26 @@ class PashupatiLifeSystem {
       S.y = this.h(s.x, s.z) + .06;
       const A = new oe();
       A.position.copy(S), A.rotation.y = Math.atan2(n.x, n.z);
-      const C = new E(new B(.34, .09, .34), new I({
-        color: 9067066,
-        roughness: .9
-      }));
-      C.position.y = .045, A.add(C);
-      const D = new E(new B(.36, .01, .36), h);
-      D.position.y = .095, A.add(D);
-      const R = new E(new CylinderGeometry(.006, .01, .2, 6), o);
-      R.position.set(.12, .2, -.08), A.add(R), this.group.add(A), S.y += .1, this.priests.push({
+      // a stepped stone platform about 2 m across and 0.8 m high, draped in red with a gold border and
+      // marigold garlands along its front (the old 4 m slabs dwarfed the life-size priests)
+      const stone = new I({ color: 9067066, roughness: .92 });
+      const C = new E(new B(.21, .035, .21), stone);
+      C.position.y = .0175, A.add(C);
+      const C2 = new E(new B(.175, .035, .175), stone);
+      C2.position.y = .0525, A.add(C2);
+      const D = new E(new B(.185, .006, .185), h);
+      D.position.y = .073, A.add(D);
+      const drape = new E(new B(.186, .026, .186), h);
+      drape.position.y = .058, A.add(drape);
+      const trim = new E(new B(.19, .004, .19), o);
+      trim.position.y = .046, A.add(trim);
+      const marigold = new I({ color: 16749568, roughness: .85, emissive: 4204544, emissiveIntensity: .25 });
+      for (let k = 0; k < 4; k++) {
+        const swag = new E(new Ar.TorusGeometry(.022, .004, 5, 10, Math.PI), marigold);
+        swag.rotation.z = Math.PI; swag.position.set(-.069 + k * .046, .07, .094); A.add(swag);
+      }
+      const R = new E(new CylinderGeometry(.004, .006, .16, 6), o);
+      R.position.set(.07, .155, -.06), A.add(R), this.group.add(A), S.y += .076, this.priests.push({
         g: A,
         pos: S.clone(),
         yaw: A.rotation.y,
