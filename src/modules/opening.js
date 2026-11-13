@@ -9,14 +9,17 @@ export const LIVE_CUTS = [
   { secs: 4.2, time: .3, lens: [20, 24], keys: [{ cam: [3.15, 1.5, .08], look: [.03, 1.93, 1.3] }, { cam: [2.85, 1.75, .75], look: [.03, 1.93, 1.8] }] },
   { secs: 5.2, time: .32, lens: [28, 35], keys: [{ cam: [-7, -10, 5.5], look: [.03, 1.93, .8] }, { cam: [3.5, -6, 3.4], look: [6, 2.5, 1] }, { cam: [9.5, -6.5, 4.6], look: [14.68, 7.83, 1.8] }] },
 ];
-export const FILM = { landscape: 'media/opening-16x9.mp4', landscapeHD: 'media/opening-16x9-hd-v2.mp4', portrait: 'media/opening-9x16.mp4', poster: 'media/opening-poster.jpg' };
+export const FILM = { landscape: 'media/opening3-16x9.mp4', landscapeHD: 'media/opening3-16x9-hd.mp4', portrait: 'media/opening3-9x16.mp4', portraitHD: 'media/opening3-9x16-hd.mp4', poster: 'media/opening-poster.jpg' };
 
-// Full HD on any wide screen of 1000+ real pixels on a fast connection that isn't saving data.
+// Full HD on fast connections that aren't saving data (phones included); the lighter file otherwise.
 export function filmSource({ width, height, dpr = 1, effectiveType, saveData = false }) {
-  if (height > width * 1.05) return FILM.portrait;
+  const portrait = height > width * 1.05;
   const fast = !effectiveType || effectiveType === '4g';
-  return !saveData && fast && width * dpr >= 1000 ? FILM.landscapeHD : FILM.landscape;
+  const sharp = (portrait ? width : height) * dpr >= 600;
+  const hd = !saveData && fast && sharp;
+  return portrait ? (hd ? FILM.portraitHD : FILM.portrait) : (hd ? FILM.landscapeHD : FILM.landscape);
 }
+
 
 const lerp = (a, b, t) => a + (b - a) * t;
 export const smooth = t => t * t * (3 - 2 * t);
@@ -86,7 +89,8 @@ export function installOpening({ reducedMotion = false } = {}) {
   const giveUp = () => { if (ctl.mode !== 'film' || ctl.playing) return; ctl.mode = 'live'; v.remove(); ctl.video = null; ctl.onFail?.(); };
   const fail = () => {
     if (ctl.mode !== 'film' || ctl.playing) return;
-    if (v.src.endsWith(FILM.landscapeHD)) { v.src = FILM.landscape; v.play().catch(giveUp); arm(); return; }
+    const lighter = v.src.endsWith(FILM.landscapeHD) ? FILM.landscape : v.src.endsWith(FILM.portraitHD) ? FILM.portrait : null;
+    if (lighter) { v.src = lighter; v.play().catch(giveUp); arm(); return; }
     giveUp();
   };
   // a big file gets time to arrive; a hidden page (minimised window) never gives up
