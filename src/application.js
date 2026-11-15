@@ -13865,8 +13865,8 @@ async function od() {
     introEase = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2,
     introPose = (u, extra = 0) => { const e = introEase(u), k = 1 - Math.pow(1 - u, 1.6), d = Math.exp(introLog[0] + (introLog[1] - introLog[0]) * (.35 * k + .65 * e)); return w.poseFor(He, d, 9 + 13 * e, 228 - 63 * e - extra); },
     introOwnsTime = !new URLSearchParams(location.search).has("t"),
-    introLines = [[.6, 3.0, "A valley of temples, 1,400 metres up"], [4.2, 6.7, "Seven World Heritage monument zones"], [7.3, 9.8, "Built in 3D, street by street"]],
-    introTitleAt = 12.8, introFov = a.fov, liveLength = cutsLength(LIVE_CUTS);
+    introLines = [[.7, 2.8, "A valley of temples, 1,400 metres up"], [3.3, 5.6, "Seven World Heritage monument zones"], [6.2, 8.6, "Built in 3D, street by street"]],
+    introTitleAt = 9.2, introFov = a.fov, liveLength = cutsLength(LIVE_CUTS);
   const opening = installOpening({ reducedMotion: getPreferences().reducedMotion || new URLSearchParams(location.search).has("skipintro") });
   a.position.copy(introPose(1)), w.controls.target.copy(He), a.lookAt(He), z.set("time", introOwnsTime ? .3 : .31), z.set("timeTarget", introOwnsTime ? .3 : .42);
   let ts = 0, introShown = !1, introLine = -1, introCut = -1, liveDone = !1;
@@ -13881,7 +13881,7 @@ async function od() {
     introShown = !0, ot("#intro").hidden = !1, introSkip.hidden = !0, introCaption.classList.remove("on"), document.body.classList.remove("arriving");
   };
   // the film keeps playing behind the title (from Nyatapola on) until Enter; only then does the live valley take over
-  opening.onEnd = () => { z.get("phase") === "intro" && opening.video ? (document.body.classList.remove("cut"), void document.body.offsetWidth, document.body.classList.add("cut"), opening.video.currentTime = 3.9, opening.video.play().catch(() => {})) : toLive(); };
+  opening.onEnd = () => { z.get("phase") === "intro" && opening.video ? (document.body.classList.remove("cut"), void document.body.offsetWidth, document.body.classList.add("cut"), opening.video.currentTime = .2, opening.video.play().catch(() => {})) : toLive(); };
   opening.onFail = () => { ts = 0; };
   document.body.classList.add("arriving", "opening");
   z.set("phase", "intro"), ot("#loader").classList.add("done"), setTimeout(() => { z.get("phase") === "intro" && (introSkip.hidden = !1); }, 900), setTimeout(showIntro, 24e3);

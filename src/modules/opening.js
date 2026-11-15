@@ -10,9 +10,9 @@ export const LIVE_CUTS = [
   { secs: 5.2, time: .32, lens: [28, 35], keys: [{ cam: [-7, -10, 5.5], look: [.03, 1.93, .8] }, { cam: [3.5, -6, 3.4], look: [6, 2.5, 1] }, { cam: [9.5, -6.5, 4.6], look: [14.68, 7.83, 1.8] }] },
 ];
 export const FILM = {
-  landscape: 'media/opening5-16x9.mp4', landscapeHD: 'media/opening5-16x9-hd.mp4', landscapeQHD: 'media/opening5-16x9-qhd.mp4',
-  portrait: 'media/opening5-9x16.mp4', portraitHD: 'media/opening5-9x16-hd.mp4', portraitQHD: 'media/opening5-9x16-qhd.mp4',
-  poster: 'media/opening-poster-day.jpg',
+  landscape: 'media/opening6-16x9.mp4', landscapeHD: 'media/opening6-16x9-hd.mp4', landscapeQHD: 'media/opening6-16x9-qhd.mp4',
+  portrait: 'media/opening6-9x16.mp4', portraitHD: 'media/opening6-9x16-hd.mp4', portraitQHD: 'media/opening6-9x16-qhd.mp4',
+  poster: 'media/opening6-poster.jpg',
 };
 
 // From 4K masters: 1440p for sharp screens, 1080p for ordinary ones, 720p for slow or data-saving
