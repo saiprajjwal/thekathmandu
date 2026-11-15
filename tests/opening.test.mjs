@@ -24,12 +24,16 @@ test('shot poses map film coordinates to the world and sit above the ground', ()
 test('opening media paths are relative to the site', () => {
   for (const f of Object.values(FILM)) assert.match(f, /^media\//);
 });
-test('full HD where it shows and the connection allows, phones included', () => {
-  assert.equal(filmSource({ width: 1440, height: 900, dpr: 2 }), FILM.landscapeHD);
+test('sharp screens get 1440p, ordinary 1080p, slow connections 720p', () => {
+  assert.equal(filmSource({ width: 2560, height: 1440, dpr: 1 }), FILM.landscapeQHD);
+  assert.equal(filmSource({ width: 1440, height: 900, dpr: 2 }), FILM.landscapeQHD);
+  assert.equal(filmSource({ width: 1920, height: 1080, dpr: 1 }), FILM.landscapeHD);
   assert.equal(filmSource({ width: 1280, height: 720, dpr: 1 }), FILM.landscapeHD);
+  assert.equal(filmSource({ width: 900, height: 560, dpr: 1 }), FILM.landscape);
   assert.equal(filmSource({ width: 1920, height: 1080, effectiveType: '3g' }), FILM.landscape);
-  assert.equal(filmSource({ width: 1920, height: 1080, saveData: true }), FILM.landscape);
-  assert.equal(filmSource({ width: 390, height: 844, dpr: 3 }), FILM.portraitHD);
+  assert.equal(filmSource({ width: 2560, height: 1440, saveData: true }), FILM.landscape);
+  assert.equal(filmSource({ width: 430, height: 932, dpr: 3 }), FILM.portraitQHD);
+  assert.equal(filmSource({ width: 390, height: 844, dpr: 3 }), FILM.portraitQHD);
+  assert.equal(filmSource({ width: 360, height: 740, dpr: 2 }), FILM.portraitHD);
   assert.equal(filmSource({ width: 390, height: 844, dpr: 3, effectiveType: '3g' }), FILM.portrait);
-  assert.equal(filmSource({ width: 360, height: 640, dpr: 1 }), FILM.portrait);
 });

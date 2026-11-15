@@ -9,16 +9,24 @@ export const LIVE_CUTS = [
   { secs: 4.2, time: .3, lens: [20, 24], keys: [{ cam: [3.15, 1.5, .08], look: [.03, 1.93, 1.3] }, { cam: [2.85, 1.75, .75], look: [.03, 1.93, 1.8] }] },
   { secs: 5.2, time: .32, lens: [28, 35], keys: [{ cam: [-7, -10, 5.5], look: [.03, 1.93, .8] }, { cam: [3.5, -6, 3.4], look: [6, 2.5, 1] }, { cam: [9.5, -6.5, 4.6], look: [14.68, 7.83, 1.8] }] },
 ];
-export const FILM = { landscape: 'media/opening3-16x9.mp4', landscapeHD: 'media/opening3-16x9-hd.mp4', portrait: 'media/opening3-9x16.mp4', portraitHD: 'media/opening3-9x16-hd.mp4', poster: 'media/opening-poster.jpg' };
+export const FILM = {
+  landscape: 'media/opening4-16x9.mp4', landscapeHD: 'media/opening4-16x9-hd.mp4', landscapeQHD: 'media/opening4-16x9-qhd.mp4',
+  portrait: 'media/opening4-9x16.mp4', portraitHD: 'media/opening4-9x16-hd.mp4', portraitQHD: 'media/opening4-9x16-qhd.mp4',
+  poster: 'media/opening-poster.jpg',
+};
 
-// Full HD on fast connections that aren't saving data (phones included); the lighter file otherwise.
+// From 4K masters: 1440p for sharp screens, 1080p for ordinary ones, 720p for slow or data-saving
+// connections. px is the screen's short side in real pixels.
 export function filmSource({ width, height, dpr = 1, effectiveType, saveData = false }) {
   const portrait = height > width * 1.05;
   const fast = !effectiveType || effectiveType === '4g';
-  const sharp = (portrait ? width : height) * dpr >= 600;
-  const hd = !saveData && fast && sharp;
-  return portrait ? (hd ? FILM.portraitHD : FILM.portrait) : (hd ? FILM.landscapeHD : FILM.landscape);
+  if (saveData || !fast) return portrait ? FILM.portrait : FILM.landscape;
+  const px = (portrait ? width : height) * dpr;
+  if (px >= 1100) return portrait ? FILM.portraitQHD : FILM.landscapeQHD;
+  if (px >= 600) return portrait ? FILM.portraitHD : FILM.landscapeHD;
+  return portrait ? FILM.portrait : FILM.landscape;
 }
+
 
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -89,7 +97,8 @@ export function installOpening({ reducedMotion = false } = {}) {
   const giveUp = () => { if (ctl.mode !== 'film' || ctl.playing) return; ctl.mode = 'live'; v.remove(); ctl.video = null; ctl.onFail?.(); };
   const fail = () => {
     if (ctl.mode !== 'film' || ctl.playing) return;
-    const lighter = v.src.endsWith(FILM.landscapeHD) ? FILM.landscape : v.src.endsWith(FILM.portraitHD) ? FILM.portrait : null;
+    const step = { [FILM.landscapeQHD]: FILM.landscapeHD, [FILM.landscapeHD]: FILM.landscape, [FILM.portraitQHD]: FILM.portraitHD, [FILM.portraitHD]: FILM.portrait };
+    const lighter = Object.entries(step).find(([from]) => v.src.endsWith(from))?.[1] ?? null;
     if (lighter) { v.src = lighter; v.play().catch(giveUp); arm(); return; }
     giveUp();
   };
