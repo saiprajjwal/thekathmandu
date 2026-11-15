@@ -63,7 +63,7 @@ body.arriving .letterbox i { transform: none; }
 }
 
 /* Opening film: full-bleed under the title, cross-fading into the live view. */
-.opening-film { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 20; background: #050403 url("/media/opening-poster.jpg") center / cover no-repeat; opacity: 1; transition: opacity .9s ease; pointer-events: none; }
+.opening-film { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 20; background: #050403 url("/media/opening-poster-day.jpg") center / cover no-repeat; opacity: 1; transition: opacity .9s ease; pointer-events: none; }
 .opening-film.on { opacity: 1; }
 .opening-film.out { opacity: 0; transition: opacity 1.8s ease; }
 /* A light vignette over film and live view while the opening runs (no grain: it reads as noise on video). */
