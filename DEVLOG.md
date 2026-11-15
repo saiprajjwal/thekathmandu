@@ -349,3 +349,4 @@ All ten landmarks now have a detailed zone, and all three tours are live.
 - Full-quality 9:16 source from 13 Nov is on the Mac in `~/Downloads/_to_delete/` (largest ~34 MB `.Q6L2SF6YDW...qqTrae`).
 - Still to check on screen: aarati priests (not visible in a test still), new Laxmi Narayan Sattal, Himalaya shot.
 - 13 Nov (later): opening re-rendered at `ss 2`; media now `opening3-*` (phone HD 1080×1920 12 MB, desktop HD 18 MB, 720p fallbacks), all H.264 High level 4.1. `filmSource()` gives phones HD on fast connections. Sources kept on the Mac in `web_opening/v3/`.
+- 15 Nov: opening rendered as 4K masters (3840×2160 / 2160×3840, 60 Mbps; kept on the Mac in `web_opening/v4/src4k-*`). Web files `opening4-*`: 1440p for sharp screens (short side ≥ 1100 real px), 1080p standard, 720p for slow/data-saver; each under Cloudflare's 25 MB file limit, falls back one step if a file won't play. Order stays night-first (Boudhanath lamps → dive → daylight → Durbar Square).
