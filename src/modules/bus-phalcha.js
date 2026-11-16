@@ -29,18 +29,19 @@ export const PHALCHA = { length: .44, depth: .18, posts: 4, eave: .2, plinth: .0
 
 // Where a shelter goes: on the nearest walkway within reach, set back from its centre line toward the side
 // with buildings (so the open front faces the road), long side along the walkway. null if nothing fits.
-export function placeStop(px, pz, walks, blocked, { reach = .9, back = .1 } = {}) {
+export function placeStop(px, pz, walks, blocked, { reach = .9, back = .1, kerb = .02 } = {}) {
   let best = null;
   for (const w of walks) for (let i = 1; i < w.pts.length; i++) {
     const a = w.pts[i - 1], b = w.pts[i], dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz;
     if (L2 < 1e-6) continue;
     const t = Math.max(0, Math.min(1, ((px - a.x) * dx + (pz - a.z) * dz) / L2)), x = a.x + dx * t, z = a.z + dz * t, d = Math.hypot(x - px, z - pz);
-    if (d < reach && (!best || d < best.d)) { const L = Math.sqrt(L2); best = { d, x, z, ux: dx / L, uz: dz / L }; }
+    if (d < reach && (!best || d < best.d)) { const L = Math.sqrt(L2); best = { d, x, z, ux: dx / L, uz: dz / L, half: w.half || 0 }; }
   }
   if (!best) return null;
-  const { x, z, ux, uz } = best, sideOf = s => { let n = 0; for (let k = .1; k <= .5; k += .05) if (blocked(x - uz * k * s, z + ux * k * s)) n++; return n; };
+  const { x, z, ux, uz } = best, setBack = best.half ? best.half + PHALCHA.depth / 2 + kerb : back, sideOf = s => { let n = 0; for (let k = (best.half || 0) + .1; k <= (best.half || 0) + .7; k += .05) if (blocked(x - uz * k * s, z + ux * k * s)) n++; return n; };
   const s = sideOf(1) >= sideOf(-1) ? 1 : -1;                 // the side with buildings is the back
-  const cx = x - uz * back * s, cz = z + ux * back * s, { length: Lh, depth: D } = PHALCHA;
+  // on a road, stand just past the kerb; on a walkway, a little back from its centre line
+  const cx = x - uz * setBack * s, cz = z + ux * setBack * s, { length: Lh, depth: D } = PHALCHA;
   for (const [a, b] of [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5], [0, 0]]) if (blocked(cx + ux * Lh * a - uz * D * b * s, cz + uz * Lh * a + ux * D * b * s)) return null;
   // the open front faces away from the buildings
   const fx = uz * s, fz = -ux * s;
@@ -58,7 +59,7 @@ function boardTexture(THREE, ne, en) {
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; return map;
 }
 
-export function installBusPhalchas({ THREE, scene, toWorld, collision, ground, walks, pedestrians }) {
+export function installBusPhalchas({ THREE, scene, toWorld, building, ground, roads, pedestrians }) {
   const group = new THREE.Group(); group.name = 'bus-phalchas'; scene.add(group);
   const stops = BUS_STOPS.map(([lat, lon, ne, en]) => { const w = toWorld(lat, lon); return { x: w.x, z: w.z, ne, en, done: false, tries: 0 }; });
   const { length: L, depth: D, eave: E, plinth: P } = PHALCHA;
@@ -94,8 +95,8 @@ export function installBusPhalchas({ THREE, scene, toWorld, collision, ground, w
   const merged = [...byMat].map(([mat, geos]) => [mergeGeos(THREE, geos), mat]);
 
   function build(s) {
-    const g0 = ground(s.x, s.z), blocked = (x, z) => !!collision.blocked(x, z, g0 + .05);
-    const p = placeStop(s.x, s.z, walks(), blocked);
+    const blocked = (x, z) => building(x, z) !== null;
+    const p = placeStop(s.x, s.z, roads(), blocked, { reach: 1.2 });
     if (!p) return false;
     const y = ground(p.x, p.z), obj = new THREE.Group();
     for (const [geo, mat] of merged) { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; obj.add(m); }
@@ -119,7 +120,7 @@ export function installBusPhalchas({ THREE, scene, toWorld, collision, ground, w
     update(dt = .016) {
       if ((timer -= dt) > 0) return;
       timer = 2;
-      if (!walks().length) return;
+      if (!roads().length || !building.ready()) return;
       for (const s of stops) if (!s.done && s.tries++ < 40) s.done = build(s);
     },
   };

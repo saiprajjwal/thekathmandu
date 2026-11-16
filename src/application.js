@@ -13,7 +13,9 @@ import {installPhotoMode} from '../photo-mode.js';
 import {installShareClip} from '../share-clip.js';
 import {installPlaceSounds} from '../place-sounds.js';
 import {installStreetStalls} from '../street-stalls.js';
-import {installVenueSigns} from '../venue-signs.js';
+import {installVenueSigns,buildingTopAt} from '../venue-signs.js';
+// Road centre lines with their half-width (in world units), from the traffic lanes.
+let streetCache=null;function streetLines(){const lanes=globalThis.__ek?.traffic?.lanes||[];if(!streetCache||streetCache.n!==lanes.length)streetCache={n:lanes.length,list:lanes.filter(l=>!l.bridge&&!(l.layer>0)).map(l=>({pts:l.p,half:(l.widthMetres||6)/24}))};return streetCache.list;}
 import {installBusPhalchas} from '../bus-phalcha.js';
 import {bestView} from '../camera-framing.js';
 import {composeFrame, drawCaptions, drawBeats, shotTime, timelapseAt} from '../film-styles.js';
@@ -13622,8 +13624,8 @@ async function od() {
     V = new Xc(),
     placeSounds = installPlaceSounds(V, (lat, lon) => Ae(lat, lon)),
     stalls = installStreetStalls({ THREE: Ar, scene: s, pedestrians: Q, toWorld: (lat, lon) => Ae(lat, lon), collision: { blocked: (x, z, y) => Q.collision?.blocked?.(x, z, y), surfaceHeight: (x, z) => (Te.collision || Q.collision)?.surfaceHeight?.(x, z) ?? Q.ground(x, z) } }),
-    venueSigns = installVenueSigns({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), walks: () => Q.walks || [], collision: { blocked: (x, z, y) => !!(Te.collision || Q.collision)?.blocked?.(x, z, y) } }),
-    busPhalchas = installBusPhalchas({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), walks: () => Q.walks || [], pedestrians: Q, collision: { blocked: (x, z, y) => !!(Te.collision || Q.collision)?.blocked?.(x, z, y) } }),
+    venueSigns = installVenueSigns({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: () => streetLines(), collision: () => Te.collision }),
+    busPhalchas = installBusPhalchas({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: () => streetLines(), pedestrians: Q, building: Object.assign((x, z) => buildingTopAt(Te.collision, x, z), { ready: () => !!Te.collision?.chunkGrid }) }),
     k = new Qc(s, a, u, V),
     P = new Yc({
       scene: s,

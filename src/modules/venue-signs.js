@@ -62,6 +62,24 @@ export function findFacade(px, pz, blocked, street, { search = .45, step = .03 }
   return null;
 }
 
+// The top of whatever building stands at a point (a mapped city block or a detailed model), or null.
+// Uses the collision world's own building index, so walk-mask "no entry" areas don't count as buildings.
+export function buildingTopAt(C, x, z) {
+  if (!C) return null;
+  let top = null;
+  for (const item of C.detailedGrid?.get(Math.floor(x / 4) + ',' + Math.floor(z / 4)) || []) {
+    const b = item.bounds;
+    if (x > b[0] && x < b[3] && z > b[1] && z < b[4] && b[5] - b[2] > .1) top = Math.max(top ?? -Infinity, b[5]);
+  }
+  const H = C.city?.H;
+  if (H && C.chunkGrid) for (const i of C.buildingCandidates(x, z)) {
+    const k = i * 8, w = H[k + 2], d = H[k + 3]; if (w <= 0 || d <= 0) continue;
+    const dx = x - H[k], dz = z - H[k + 1], c = Math.cos(H[k + 4]), s = Math.sin(H[k + 4]);
+    if (Math.abs(c * dx - s * dz) < w / 2 && Math.abs(s * dx + c * dz) < d / 2) top = Math.max(top ?? -Infinity, H[k + 6] + H[k + 5]);
+  }
+  return top;
+}
+
 // How tall the building is just inside a facade: climb until open air.
 export function roofHeight(x, z, ground, blockedAt, { max = 8, step = .02 } = {}) {
   let top = null;
@@ -83,14 +101,14 @@ function signTexture(THREE, text, kind) {
   return { map, aspect: Math.min(1024, g.measureText(text).width + 120) / 160 };
 }
 
-export function installVenueSigns({ THREE, scene, toWorld, collision, ground, walks }) {
+export function installVenueSigns({ THREE, scene, toWorld, collision, ground, roads }) {
   const group = new THREE.Group(); group.name = 'venue-signs'; scene.add(group);
   const items = VENUES.map(([lat, lon, text, kind]) => { const w = toWorld(lat, lon); return { x: w.x, z: w.z, text, kind, done: false, tries: 0 }; });
   const placed = [];
   let timer = 1.5;
   const nearestWalk = (x, z) => {
-    let best = null, bd = 1.2;
-    for (const w of walks()) for (let i = 1; i < w.pts.length; i++) {
+    let best = null, bd = 2.5;
+    for (const w of roads()) for (let i = 1; i < w.pts.length; i++) {
       const a = w.pts[i - 1], b = w.pts[i], dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz;
       const t = L ? Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L)) : 0, qx = a.x + dx * t, qz = a.z + dz * t, d = Math.hypot(qx - x, qz - z);
       if (d < bd) { bd = d; best = { x: qx, z: qz }; }
@@ -98,10 +116,10 @@ export function installVenueSigns({ THREE, scene, toWorld, collision, ground, wa
     return best;
   };
   function build(v) {
-    const g0 = ground(v.x, v.z), blocked = (x, z) => !!collision.blocked(x, z, g0 + .1);
-    const f = findFacade(v.x, v.z, blocked, nearestWalk(v.x, v.z));
+    const g0 = ground(v.x, v.z), C = collision(), blocked = (x, z) => buildingTopAt(C, x, z) !== null;
+    const f = findFacade(v.x, v.z, blocked, nearestWalk(v.x, v.z), { search: .6 });
     if (!f) return false;
-    const top = roofHeight(f.x - f.nx * .03, f.z - f.nz * .03, g0, (x, z, y) => !!collision.blocked(x, z, y));
+    const top = buildingTopAt(C, f.x - f.nx * .03, f.z - f.nz * .03);
     if (top === null || top - g0 < .22) return false;      // not a shopping building, just a wall or a shed
     // two signs for one building (a mall and its cinema): stack the second below the first
     const twin = placed.filter(p => Math.hypot(p.x - f.x, p.z - f.z) < .35).length;
@@ -120,7 +138,7 @@ export function installVenueSigns({ THREE, scene, toWorld, collision, ground, wa
     update(dt = .016) {
       if ((timer -= dt) > 0) return;
       timer = 2;
-      if (!walks().length) return;
+      if (!roads().length || !collision()?.chunkGrid) return;
       for (const v of items) if (!v.done && v.tries++ < 40) v.done = build(v);
     },
   };
