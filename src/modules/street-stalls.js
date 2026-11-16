@@ -154,7 +154,7 @@ export function planSeats(heightAt, site, { step = .05, minRise = .045, maxHeigh
     // a flat top: the step continues a little behind the edge
     const flat = (u, v) => Math.abs(heightAt(u, v) - ground - h) < .01;
     // room to sit: the step runs on behind the edge and to either side (not a corner or a narrow ledge)
-    if (best && flat(x - best.nx * step, z - best.nz * step) && flat(x - best.nx * .09, z - best.nz * .09) && flat(x + best.nz * .035 - best.nx * .03, z - best.nx * .035 - best.nz * .03) && flat(x - best.nz * .035 - best.nx * .03, z + best.nx * .035 - best.nz * .03)) cand.push({ x, z, y: h + ground, face: { x: best.nx, z: best.nz } });
+    if (best && flat(x - best.nx * step, z - best.nz * step) && flat(x - best.nx * .05, z - best.nz * .05) && flat(x + best.nz * .035 - best.nx * .03, z - best.nx * .035 - best.nz * .03) && flat(x - best.nz * .035 - best.nx * .03, z + best.nx * .035 - best.nz * .03)) cand.push({ x, z, y: h + ground, face: { x: best.nx, z: best.nz } });
   }
   // spread across every plinth in the site, not just the first ones scanned
   for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
@@ -304,7 +304,7 @@ export function installStreetStalls({ THREE, scene, pedestrians, toWorld, collis
     if (!seats.length) return 0;
     site.done = true;
     const people = seats.map((s, i) => {
-      const t = ((i * 0.618) + si * .21) % 1, inset = .05;   // sit back from the edge, folded legs on the step, not over it
+      const t = ((i * 0.618) + si * .21) % 1, inset = .035;   // sit back from the edge, folded legs on the step, not over it
       const x = s.x - s.face.x * inset, z = s.z - s.face.z * inset;
       return { pos: new THREE.Vector3(x, heightAt(x, z) + .003, z), yaw: Math.atan2(s.face.x, s.face.z) + (t - .5) * .7, gait: -1, type: t < .3 ? pick(TOURIST, t * 3) : pick(LOCAL, t) };
     });
