@@ -23,3 +23,8 @@ test('never inside a building, never crowded, stable between visits', () => {
 test('every zone kind has goods and tarps', () => {
   for (const z of STALL_ZONES) { assert.ok(GOODS[z[3]]?.length, z[3]); assert.ok(TARPS[z[3]]?.length, z[3]); }
 });
+test('with a wall check, stalls only stand where a building is just behind them', () => {
+  const wall = (x, z) => z > .3;           // a row of buildings north of the walkway
+  const s = planStalls(walks, [{ x: 0, z: 0, radius: 4, kind: 'market' }], { keep: 1, wallBehind: wall });
+  assert.ok(s.length > 3 && s.every(t => t.z > 0));
+});

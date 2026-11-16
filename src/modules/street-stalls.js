@@ -37,7 +37,7 @@ export function segDist(x, z, a, b) {
 }
 export const walkNear = (w, zone) => w.pts.some((p, i) => i && segDist(zone.x, zone.z, w.pts[i - 1], p) < zone.radius);
 
-export function planStalls(walks, zones, { spacing = .36, keep = .55, offset = .13, blocked = () => false, limit = 70, seed = 7 } = {}) {
+export function planStalls(walks, zones, { spacing = .36, keep = .55, offset = .13, blocked = () => false, wallBehind = null, limit = 70, seed = 7 } = {}) {
   const out = [];
   zones.forEach((zone, zi) => {
     const r = rng(seed + zi * 97), mine = [];
@@ -53,6 +53,8 @@ export function planStalls(walks, zones, { spacing = .36, keep = .55, offset = .
           if (Math.hypot(x - zone.x, z - zone.z) > zone.radius || r() > keep) continue;
           const side = r() < .5 ? -1 : 1, sx = x - dz * offset * side, sz = z + dx * offset * side;
           if (blocked(sx, sz) || mine.some(m => Math.hypot(m.x - sx, m.z - sz) < .2)) continue;
+          // only against a building: something solid within ~4 m behind the stall (not out in the road)
+          if (wallBehind && ![.12, .2, .28, .36].some(k => wallBehind(sx - dz * k * side, sz + dx * k * side))) continue;
           // the stall faces the walkway
           mine.push({ x: sx, z: sz, yaw: Math.atan2(dz * side, -dx * side) - Math.PI / 2, face: { x: dz * side, z: -dx * side }, kind: zone.kind, r: r() });
           if (mine.length >= limit) break;
@@ -84,7 +86,7 @@ export function installStreetStalls({ THREE, scene, pedestrians, toWorld, collis
 
   function buildZone(zone, zi) {
     const blocked = (x, z) => !!collision?.blocked?.(x, z, pedestrians.ground(x, z) + .05);
-    const spots = planStalls(pedestrians.walks, [zone], { blocked, seed: 7 + zi * 31 });
+    const spots = planStalls(pedestrians.walks, [zone], { blocked, wallBehind: blocked, seed: 7 + zi * 31 });
     zone.done = true;
     if (!spots.length) return 0;
     const n = spots.length, meshes = {};
