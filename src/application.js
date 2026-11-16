@@ -14050,7 +14050,7 @@ async function od() {
   if(Ce.cars)Ce.cars.masks=K.masks;
   Te.platform=installPlatform(Te,z);
   Te.liveTime=installLiveTime(Te,z);
-  Te.photo=installPhotoMode(Te,z);Te.clip=installShareClip(Te,z,Te.photo);
+  Te.photo=installPhotoMode(Te,z);Te.clip=installShareClip(Te,z,Te.photo);Te.placeSounds=placeSounds;Te.audio=V;
   Te.cityLife=installCityLife(Te,z);
 }
 od().catch(l => {
