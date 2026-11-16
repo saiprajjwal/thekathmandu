@@ -152,7 +152,9 @@ export function planSeats(heightAt, site, { step = .05, minRise = .045, maxHeigh
       if (drop >= minRise * .8 && drop < .25 && (!best || drop > best.drop)) best = { drop, nx, nz };
     }
     // a flat top: the step continues a little behind the edge
-    if (best && Math.abs(heightAt(x - best.nx * step, z - best.nz * step) - ground - h) < .01) cand.push({ x, z, y: h + ground, face: { x: best.nx, z: best.nz } });
+    const flat = (u, v) => Math.abs(heightAt(u, v) - ground - h) < .01;
+    // room to sit: the step runs on behind the edge (not a narrow ledge)
+    if (best && flat(x - best.nx * step, z - best.nz * step) && flat(x - best.nx * .05, z - best.nz * .05)) cand.push({ x, z, y: h + ground, face: { x: best.nx, z: best.nz } });
   }
   // spread across every plinth in the site, not just the first ones scanned
   for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
@@ -302,7 +304,7 @@ export function installStreetStalls({ THREE, scene, pedestrians, toWorld, collis
     if (!seats.length) return 0;
     site.done = true;
     const people = seats.map((s, i) => {
-      const t = ((i * 0.618) + si * .21) % 1, inset = .028;   // sit back from the edge
+      const t = ((i * 0.618) + si * .21) % 1, inset = .035;   // sit back from the edge, folded legs on the step, not over it
       const x = s.x - s.face.x * inset, z = s.z - s.face.z * inset;
       return { pos: new THREE.Vector3(x, heightAt(x, z) + .003, z), yaw: Math.atan2(s.face.x, s.face.z) + (t - .5) * .7, gait: -1, type: t < .3 ? pick(TOURIST, t * 3) : pick(LOCAL, t) };
     });
