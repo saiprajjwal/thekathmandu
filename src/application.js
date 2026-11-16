@@ -6900,7 +6900,7 @@ class PedestrianSystem {
   seed(e, t) {
     const s = Math.random() < .3;
     if (e.linger = s, s) {
-      const q = this.squares || [], a = (t ? q.filter(o => o.c.distanceTo(t) < 120) : q).map(o => this.prepSquare(o)).filter(o => o.n < o.cap);
+      const q = this.squares || [], a = (t ? q.filter(o => o.c.distanceTo(t) < (this.seedRange || 110) + 10) : q).map(o => this.prepSquare(o)).filter(o => o.n < o.cap);
       let i = Math.random() * a.reduce((o, r) => o + r.cap - r.n, 0),
         n = null;
       for (const o of a) if (i -= o.cap - o.n, i <= 0) {
@@ -6911,7 +6911,7 @@ class PedestrianSystem {
     }
     if (!e.linger) {
       e.sq && (e.sq.n--, e.sq = null);
-      const a = this.pickWalk(t, 110);
+      const a = this.pickWalk(t, this.seedRange || 110);
       e.w = a, e.s = Math.random() * a.len, e.dir = Math.random() < .5 ? 1 : -1, e.pause = 0;
     }
     e.show = null;
@@ -7008,10 +7008,14 @@ class PedestrianSystem {
       i = Math.round(a * this.density);
     if (s && (this.real.setView(s),this.real.assign(this.people, i, s.position)), this.reseedTimer -= e, this.reseedTimer <= 0 && s) {
       this.reseedTimer = .25;
-      let n = 12;
+      // walking at street level, bring everyone who is far away into the streets round you, so a lane in
+      // Thamel or Asan is as busy as it really is; from the air, spread them over the whole city
+      const street = s.position.y - this.ground(s.position.x, s.position.z) < .6;
+      this.seedRange = street ? 32 : 110;
+      let n = street ? 24 : 12;
       for (let o = 0; o < a && n > 0; o++) {
         const r = this.people[this.rr = ((this.rr || 0) + 1) % a];
-        (r.show || r.pos || this.focus).distanceTo(this.focus) > 140 && (this.seed(r, this.focus), n--);
+        (r.show || r.pos || this.focus).distanceTo(this.focus) > (street ? 40 : 140) && (this.seed(r, this.focus), n--);
       }
     }
     this.spacing.begin(this.people,i,this.groups||[]);
