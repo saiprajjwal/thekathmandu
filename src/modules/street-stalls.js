@@ -152,6 +152,8 @@ export function planSeats(heightAt, site, { step = .05, minRise = .045, maxHeigh
     // a flat top: the step continues a little behind the edge
     if (best && Math.abs(heightAt(x - best.nx * step, z - best.nz * step) - ground - h) < .01) cand.push({ x, z, y: h + ground, face: { x: best.nx, z: best.nz } });
   }
+  // spread across every plinth in the site, not just the first ones scanned
+  for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
   const out = [];
   for (const c of cand) {
     if (r() > keep || out.some(o => Math.hypot(o.x - c.x, o.z - c.z) < spacing)) continue;
@@ -284,7 +286,8 @@ export function installStreetStalls({ THREE, scene, pedestrians, toWorld, collis
   function buildSeats(site, si) {
     const heightAt = (x, z) => collision?.surfaceHeight ? collision.surfaceHeight(x, z) : pedestrians.ground(x, z);
     const ground = pedestrians.ground(site.x, site.z);
-    const seats = planSeats(heightAt, { ...site, ground }, { seed: 3 + si * 13 });
+    const seats = planSeats(heightAt, { ...site, ground }, { seed: 3 + si * 13, limit: Math.round(site.radius * 14) });
+    site.seats = seats;
     if (!seats.length) return 0;
     site.done = true;
     const people = seats.map((s, i) => {
