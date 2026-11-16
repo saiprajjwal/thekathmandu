@@ -46,5 +46,14 @@ test('people sit on the outer edge of each plinth step, facing out', () => {
   const s = planSeats(h, { x: 0, z: 0, radius: 1.3 }, { keep: 1 });
   assert.ok(s.length > 20);
   for (const p of s) { const d = Math.max(Math.abs(p.x), Math.abs(p.z)); assert.ok([.6, .8, 1].some(e => Math.abs(d - e) < .07), d); assert.ok(p.face.x * p.x + p.face.z * p.z > 0); }
-  for (const z of [...FLAG_ZONES, ...SEAT_SITES]) assert.equal(z.length, 3);
+  for (const z of [...FLAG_ZONES, ...SEAT_SITES]) assert.ok(z.length >= 3);
+});
+import { tierHeight } from '../src/modules/street-stalls.js';
+test('Nyatapola: people sit on the terraces, never on the staircase', () => {
+  const site = SEAT_SITES.find(z => z[3]?.tiers), o = site[3], [ex0, ez0, ex1, ez1] = o.exclude;
+  const cx = (o.tiers[0][0] + o.tiers[0][2]) / 2, cz = (o.tiers[0][1] + o.tiers[0][3]) / 2;
+  const s = planSeats(tierHeight(o.tiers, 0, o.exclude), { x: cx, z: cz, radius: site[2], ground: 0 }, { keep: 1, limit: 400 });
+  const levels = new Set(s.map(p => Math.round(p.y * 100)));
+  assert.ok(levels.size >= 4);
+  assert.ok(s.every(p => !(p.x >= ex0 && p.x <= ex1 && p.z >= ez0 && p.z <= ez1)));
 });

@@ -43,7 +43,9 @@ export const SEAT_SITES = [
   [27.70429, 85.30656, 15],    // Kathmandu Durbar Square and Basantapur (Maju Dega, Trailokya Mohan...)
   [27.67345, 85.32504, 7],     // Patan Durbar Square
   [27.67208, 85.42813, 7],     // Bhaktapur Durbar Square
-  [27.67141, 85.42937, 4],     // Nyatapola steps, Taumadhi
+  // Nyatapola: five terraces that the walk surfaces don't include, given here as boxes from the Blender model
+  // (world x, z ranges and rise above the square); nobody sits on the staircase up the west face.
+  [27.67141, 85.42937, 2.2, { tiers: [[1010.26, 300.05, 1013.54, 303.33, .23], [1010.49, 300.28, 1013.31, 303.1, .46], [1010.71, 300.5, 1013.09, 302.88, .69], [1010.94, 300.73, 1012.86, 302.65, .92], [1011.16, 300.95, 1012.64, 302.43, 1.15]], exclude: [1010.1, 300.85, 1011.5, 301.85] }],
 ];
 
 // Goods colours per kind (a stall picks one main colour and a second).
@@ -163,6 +165,14 @@ export function planSeats(heightAt, site, { step = .05, minRise = .045, maxHeigh
   return out;
 }
 
+// Height over stepped boxes [minX, minZ, maxX, maxZ, rise]: the highest box under the point, else the ground.
+export const tierHeight = (tiers, ground, exclude) => (x, z) => {
+  if (exclude && x >= exclude[0] && x <= exclude[2] && z >= exclude[1] && z <= exclude[3]) return ground - 1;   // never a seat here
+  let h = 0;
+  for (const [x0, z0, x1, z1, r] of tiers) if (x >= x0 && x <= x1 && z >= z0 && z <= z1 && r > h) h = r;
+  return ground + h;
+};
+
 const TOURIST = ['modernMan', 'modernWoman'];
 const LOCAL = ['sari', 'kurta', 'daura', 'haku', 'newarMan', 'modernMan', 'modernWoman', 'sari', 'modernWoman'];
 
@@ -170,7 +180,7 @@ export function installStreetStalls({ THREE, scene, pedestrians, toWorld, collis
   const mk = ([lat, lon, radius, kind]) => { const w = toWorld(lat, lon); return { x: w.x, z: w.z, radius, kind, done: false }; };
   const zones = STALL_ZONES.map(mk);
   const flagZones = FLAG_ZONES.map(z => ({ ...mk(z), kind: 'flags' }));
-  const seatSites = SEAT_SITES.map(z => ({ ...mk(z), kind: 'seats', tries: 0 }));
+  const seatSites = SEAT_SITES.map(z => ({ ...mk(z), ...(z[3] || {}), kind: 'seats', tries: 0 }));
   const group = new THREE.Group(); group.name = 'street-stalls'; scene.add(group);
   let total = 0, flags = 0, seated = 0, timer = 0, lastWalks = -1, seatTimer = 2;
   const placed = [];
@@ -284,8 +294,9 @@ export function installStreetStalls({ THREE, scene, pedestrians, toWorld, collis
   }
 
   function buildSeats(site, si) {
-    const heightAt = (x, z) => collision?.surfaceHeight ? collision.surfaceHeight(x, z) : pedestrians.ground(x, z);
-    const ground = pedestrians.ground(site.x, site.z);
+    const ground = site.tiers ? Math.min(...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => pedestrians.ground(site.x + a * site.radius, site.z + b * site.radius))) : pedestrians.ground(site.x, site.z);
+    const surface = (x, z) => collision?.surfaceHeight ? collision.surfaceHeight(x, z) : pedestrians.ground(x, z);
+    const heightAt = site.tiers ? tierHeight(site.tiers, ground, site.exclude) : surface;
     const seats = planSeats(heightAt, { ...site, ground }, { seed: 3 + si * 13, limit: Math.round(site.radius * 14) });
     site.seats = seats;
     if (!seats.length) return 0;
