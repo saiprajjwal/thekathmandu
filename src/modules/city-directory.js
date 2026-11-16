@@ -1,7 +1,12 @@
-export const cityCategories={area:'Neighbourhoods',bridge:'Footbridges',food:'Food & cafés',shop:'Shops',cinema:'Cinema & theatres'};
+export const cityCategories={area:'Neighbourhoods',bridge:'Footbridges',mall:'Malls & shopping centres',food:'Food & cafés',shop:'Shops',cinema:'Cinema & theatres'};
+// Malls are shops in the map data; this picks out malls, shopping centres and department stores.
+export const isMall=p=>p.category==='shop'&&(/^bhat-?bhateni super/i.test(p.name||'')||!/samsung|jewell?ery|store$|meat|cold store/i.test(p.name||'')&&(p.kind==='mall'||/\b(mall|shopping cent(er|re)|trade cent(er|re)|city centre|bishal bazaar)\b/i.test(p.name||'')));
+// The map lists some malls more than once (each entrance or block); keep one per name.
+const oncePerName=list=>{const seen=new Set();return list.filter(p=>{const k=(p.name||'').toLowerCase().replace(/[^a-z]/g,'').replace(/centre$/,'center');if(seen.has(k))return false;seen.add(k);return true;});};
 export function searchCityPlaces(data,{query='',category='',area=''}={}){
  const words=query.normalize('NFKC').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
- return [...data.areas,...data.places].filter(p=>(!category||p.category===category)&&(!area||p.area===area||p.id===area)&&words.every(w=>[p.name,p.local,p.kind,p.cuisine,...(p.aliases||[])].join(' ').normalize('NFKC').toLocaleLowerCase().includes(w)));
+ const found=[...data.areas,...data.places].filter(p=>(!category||(category==='mall'?isMall(p):p.category===category))&&(!area||p.area===area||p.id===area)&&words.every(w=>[p.name,p.local,p.kind,p.cuisine,...(p.aliases||[])].join(' ').normalize('NFKC').toLocaleLowerCase().includes(w)));
+ return category==='mall'?oncePerName(found):found;
 }
 export function safeWebsite(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:null;}catch{return null;}}
 export function closestRoad(point,roads,maxDistance=.9){
