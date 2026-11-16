@@ -18,7 +18,7 @@ export function openSpot(px, pz, blocked, road, { clear = .12 } = {}) {
 
 export function installNewRoad({ THREE, scene, toWorld, ground, building, roads, loadTree, pedestrians }) {
   const group = new THREE.Group(); group.name = 'new-road-pipal-bot'; scene.add(group);
-  const w = toWorld(PIPAL_BOT.lat, PIPAL_BOT.lon), state = { done: false, tries: 0, at: null };
+  const w = toWorld(PIPAL_BOT.lat, PIPAL_BOT.lon), state = { done: false, tries: 0, at: null, target: { x: w.x, z: w.z } };
   const std = (c, r = .6, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
   const M = { iron: std('#2f3b3a', .45, .6), bench: std('#3d5a52', .5, .5), wood: std('#6b4a2e', .8), tarp: std('#1e5aa8', .7), stone: std('#8f8a80', .9) };
   const nearestRoad = (x, z) => {

@@ -15,9 +15,10 @@ import {installPlaceSounds} from '../place-sounds.js';
 import {installStreetStalls} from '../street-stalls.js';
 import {installVenueSigns,buildingTopAt} from '../venue-signs.js';
 // Road centre lines near a point with their half-width (world units), from the valley-wide road network
-// (class 0 = main road ... 3 = lane); falls back to the traffic lanes before that has loaded.
+// (class 0 = main road ... 3 = lane) plus the detailed streets' traffic lanes (the network leaves out the
+// streets of the detailed districts, such as New Road).
 const ROAD_HALF=[.45,.35,.25,.15];   // half of the road LOD widths
-function streetLines(x,z,r=6){const all=globalThis.__ek?.roadLife?.roads;if(all?.length)return all.filter(o=>Math.abs(o.mx-x)<r+8&&Math.abs(o.mz-z)<r+8).map(o=>({pts:o.pts.map(([px,pz])=>({x:px,z:pz})),half:ROAD_HALF[o.c]??.22,c:o.c}));return (globalThis.__ek?.traffic?.lanes||[]).filter(l=>!l.bridge&&!(l.layer>0)&&Math.abs(l.p[0].x-x)<r+8&&Math.abs(l.p[0].z-z)<r+8).map(l=>({pts:l.p,half:(l.widthMetres||6)/24}));}
+function streetLines(x,z,r=6){const all=globalThis.__ek?.roadLife?.roads||[];const lod=all.filter(o=>Math.abs(o.mx-x)<r+8&&Math.abs(o.mz-z)<r+8).map(o=>({pts:o.pts.map(([px,pz])=>({x:px,z:pz})),half:ROAD_HALF[o.c]??.22,c:o.c}));const lanes=(globalThis.__ek?.traffic?.lanes||[]).filter(l=>!l.bridge&&!(l.layer>0)&&Math.abs(l.p[0].x-x)<r+8&&Math.abs(l.p[0].z-z)<r+8).map(l=>({pts:l.p,half:(l.widthMetres||9)/24}));return lod.concat(lanes);}
 import {installBusPhalchas} from '../bus-phalcha.js';
 import {installNewRoad} from '../new-road.js';
 let newRoadTree=null;
