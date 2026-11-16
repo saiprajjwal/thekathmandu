@@ -13615,7 +13615,7 @@ async function od() {
     Oe = new $c(s),
     V = new Xc(),
     placeSounds = installPlaceSounds(V, (lat, lon) => Ae(lat, lon)),
-    stalls = installStreetStalls({ THREE: Ar, scene: s, pedestrians: Q, toWorld: (lat, lon) => Ae(lat, lon), collision: { blocked: (x, z, y) => Q.collision?.blocked?.(x, z, y) } }),
+    stalls = installStreetStalls({ THREE: Ar, scene: s, pedestrians: Q, toWorld: (lat, lon) => Ae(lat, lon), collision: { blocked: (x, z, y) => Q.collision?.blocked?.(x, z, y), surfaceHeight: (x, z) => (Te.collision || Q.collision)?.surfaceHeight?.(x, z) ?? Q.ground(x, z) } }),
     k = new Qc(s, a, u, V),
     P = new Yc({
       scene: s,

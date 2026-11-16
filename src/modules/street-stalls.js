@@ -1,7 +1,12 @@
-// Everyday street stalls, the way Kathmandu shops in the open: offering stalls outside temples (marigold
-// garlands, red powder, brass lamps), the handicraft sellers of Basantapur, and the fabric, pot and vegetable
-// sellers of Asan, Indra Chowk and New Road. Each stall is about 1.7 m wide with a tarp over it, set at the
-// edge of a mapped walkway (never inside a building), with a vendor beside it and sometimes a shopper.
+// Everyday street life, the way Kathmandu shops, eats and sits out in the open:
+//  - offering stalls outside temples (marigold garlands, red powder, brass lamps), the handicraft sellers of
+//    Basantapur, the fabric, pot and vegetable sellers of Asan, Indra Chowk and New Road, and Thamel's
+//    pashmina, singing-bowl and trekking shops;
+//  - street food: momo steamers, pani puri carts, chiya (tea) and coffee stalls and café parasols, each with a
+//    cook and a few customers round it;
+//  - prayer-flag strings across the lanes of Thamel, Asan and Boudha;
+//  - people sitting on the stepped temple plinths of the Durbar Squares with their tea, as they do every day.
+// Stalls stand at the edge of a mapped walkway with a building just behind (never inside one or out in the road).
 
 // [lat, lon, radius (units, 1 = 12 m), kind]
 export const STALL_ZONES = [
@@ -14,6 +19,31 @@ export const STALL_ZONES = [
   [27.71494, 85.29039, 3, 'stupa'],      // Swayambhu
   [27.67141, 85.42937, 2.4, 'puja'],     // Taumadhi, Bhaktapur
   [27.70429, 85.30656, 2.2, 'puja'],     // Kathmandu Durbar Square
+  [27.71530, 85.31230, 5, 'thamel'],     // Thamel: pashmina, bowls, trekking gear
+  [27.70345, 85.30745, 2.4, 'food'],     // Basantapur: momo, pani puri, chiya and coffee
+  [27.70290, 85.30800, 1.8, 'food'],     // Freak Street (Jhochhen) cafés
+  [27.70700, 85.31200, 2.6, 'food'],     // Asan street food
+  [27.70250, 85.31250, 3, 'food'],       // New Road snacks
+  [27.71560, 85.31180, 3.6, 'food'],     // Thamel cafés and momo
+  [27.67250, 85.32480, 2, 'food'],       // Patan, Mangal Bazaar
+  [27.67180, 85.42880, 1.8, 'food'],     // Bhaktapur, juju dhau and chiya
+  [27.72110, 85.36180, 2.4, 'food'],     // Boudha, butter tea and momo
+];
+
+// Lanes strung with prayer flags overhead: [lat, lon, radius]
+export const FLAG_ZONES = [
+  [27.71530, 85.31230, 5],     // Thamel
+  [27.70728, 85.31228, 2.4],   // Asan
+  [27.72139, 85.36204, 3.6],   // Boudhanath
+  [27.71494, 85.29039, 2.6],   // Swayambhu
+];
+
+// Stepped temple plinths where people sit: [lat, lon, radius]
+export const SEAT_SITES = [
+  [27.70429, 85.30656, 10],    // Kathmandu Durbar Square and Basantapur (Maju Dega, Trailokya Mohan...)
+  [27.67345, 85.32504, 7],     // Patan Durbar Square
+  [27.67208, 85.42813, 7],     // Bhaktapur Durbar Square
+  [27.67141, 85.42937, 4],     // Nyatapola steps, Taumadhi
 ];
 
 // Goods colours per kind (a stall picks one main colour and a second).
@@ -22,14 +52,23 @@ export const GOODS = {
   curio: ['#b8860b', '#b87333', '#8b5a2b', '#c9a13b', '#7b1f1f', '#1f3a7b', '#a0522d'],
   puja: ['#ff9800', '#ffb300', '#ffc107', '#d32f2f', '#e65100', '#c9a13b'],
   stupa: ['#c62828', '#1565c0', '#f9a825', '#2e7d32', '#ffffff', '#b8860b', '#7b1f1f'],   // prayer flags, bowls, incense
+  thamel: ['#8e244d', '#1b5e20', '#0d47a1', '#e65100', '#4a148c', '#b71c1c', '#c9a13b', '#006064', '#f57f17'],   // pashmina, bowls, jackets
+  food: ['#f5deb3', '#e8c38a', '#ffe0b2', '#d7a86e', '#fff3e0'],     // momos, puris, glasses of tea
 };
-export const TARPS = { market: ['#1e88e5', '#e53935', '#fdd835', '#43a047', '#8e24aa'], curio: ['#6d4c41', '#c62828', '#37474f'], puja: ['#ffb300', '#e53935', '#ff7043'], stupa: ['#8d1c1c', '#f9a825', '#1e88e5'] };
+export const TARPS = {
+  market: ['#1e88e5', '#e53935', '#fdd835', '#43a047', '#8e24aa'], curio: ['#6d4c41', '#c62828', '#37474f'],
+  puja: ['#ffb300', '#e53935', '#ff7043'], stupa: ['#8d1c1c', '#f9a825', '#1e88e5'],
+  thamel: ['#c62828', '#1565c0', '#2e7d32', '#f9a825', '#37474f'], food: ['#e53935', '#1e88e5', '#fdd835', '#ffffff', '#43a047'],
+};
+export const FLAG_COLOURS = ['#1565c0', '#f5f5f5', '#c62828', '#2e7d32', '#f9a825'];   // sky, air, fire, water, earth
+
+// What a food stall is, by its random number: momo steamer, pani puri cart, chiya stall or café parasol.
+export const foodVariant = r => (r < .3 ? 'momo' : r < .55 ? 'panipuri' : r < .8 ? 'chiya' : 'cafe');
+export const variantFor = s => (s.kind === 'food' ? foodVariant(s.r) : 'stall');
 
 // Seeded random, so stalls stay where they are between visits.
 export function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
-// Stall spots along walkway segments inside a zone: every ~0.36 units on alternating sides, skipping a share
-// so it reads as a real street, and skipping anything a check function says is blocked.
 // Distance from a point to a walkway segment.
 export function segDist(x, z, a, b) {
   const dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz, t = L ? Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L)) : 0;
@@ -37,7 +76,9 @@ export function segDist(x, z, a, b) {
 }
 export const walkNear = (w, zone) => w.pts.some((p, i) => i && segDist(zone.x, zone.z, w.pts[i - 1], p) < zone.radius);
 
-export function planStalls(walks, zones, { spacing = .36, keep = .55, offset = .13, blocked = () => false, wallBehind = null, limit = 70, seed = 7 } = {}) {
+// Stall spots along walkway segments inside a zone: every ~0.36 units on alternating sides, skipping a share
+// so it reads as a real street, and skipping anything a check function says is blocked.
+export function planStalls(walks, zones, { spacing = .36, keep = .55, offset = .13, blocked = () => false, wallBehind = null, limit = 70, seed = 7, avoid = [] } = {}) {
   const out = [];
   zones.forEach((zone, zi) => {
     const r = rng(seed + zi * 97), mine = [];
@@ -52,7 +93,7 @@ export function planStalls(walks, zones, { spacing = .36, keep = .55, offset = .
           const x = a.x + dx * d, z = a.z + dz * d;
           if (Math.hypot(x - zone.x, z - zone.z) > zone.radius || r() > keep) continue;
           const side = r() < .5 ? -1 : 1, sx = x - dz * offset * side, sz = z + dx * offset * side;
-          if (blocked(sx, sz) || mine.some(m => Math.hypot(m.x - sx, m.z - sz) < .2)) continue;
+          if (blocked(sx, sz) || mine.some(m => Math.hypot(m.x - sx, m.z - sz) < .2) || avoid.some(m => Math.hypot(m.x - sx, m.z - sz) < .2)) continue;
           // only against a building: something solid within ~4 m behind the stall (not out in the road)
           if (wallBehind && ![.12, .2, .28, .36].some(k => wallBehind(sx - dz * k * side, sz + dx * k * side))) continue;
           // the stall faces the walkway
@@ -68,59 +109,208 @@ export function planStalls(walks, zones, { spacing = .36, keep = .55, offset = .
   return out;
 }
 
+// Prayer-flag strings across lanes: every ~0.8 units along a walkway, a string from the wall on one side to
+// the wall on the other, where both walls are close (a lane, not a wide road). Returns the string ends.
+export function planFlags(walks, zone, { spacing = .8, maxHalf = .42, blocked = () => false, limit = 60 } = {}) {
+  const out = [];
+  for (const w of walks) {
+    if (!walkNear(w, zone)) continue;
+    for (let i = 0; i < w.pts.length - 1; i++) {
+      const a = w.pts[i], b = w.pts[i + 1], len = Math.hypot(b.x - a.x, b.z - a.z);
+      if (len < 1e-3) continue;
+      const dx = (b.x - a.x) / len, dz = (b.z - a.z) / len;
+      for (let d = spacing / 2; d < len; d += spacing) {
+        const x = a.x + dx * d, z = a.z + dz * d;
+        if (Math.hypot(x - zone.x, z - zone.z) > zone.radius || blocked(x, z)) continue;
+        const wall = side => { for (let k = .04; k <= maxHalf; k += .02) if (blocked(x - dz * k * side, z + dx * k * side)) return k - .01; return null; };
+        const l = wall(1), rr = wall(-1);
+        if (l === null || rr === null || l + rr < .12) continue;
+        const p = { a: { x: x - dz * l, z: z + dx * l }, b: { x: x + dz * rr, z: z - dx * rr } };
+        if (out.some(o => Math.hypot((o.a.x + o.b.x) / 2 - x, (o.a.z + o.b.z) / 2 - z) < spacing * .6)) continue;
+        out.push(p);
+        if (out.length >= limit) return out;
+      }
+    }
+  }
+  return out;
+}
+
+// Places to sit on stepped plinths: the outer edge of each step (a raised flat surface with a drop just
+// beyond it), facing out over the drop, spaced like people who came separately or in twos.
+export function planSeats(heightAt, site, { step = .05, minRise = .045, maxHeight = 1.1, spacing = .075, keep = .5, limit = 80, seed = 3 } = {}) {
+  const r = rng(seed), cand = [];
+  const R = site.radius, ground = site.ground ?? 0;
+  for (let x = site.x - R; x <= site.x + R; x += step) for (let z = site.z - R; z <= site.z + R; z += step) {
+    if (Math.hypot(x - site.x, z - site.z) > R) continue;
+    const h = heightAt(x, z) - ground;
+    if (h < minRise || h > maxHeight) continue;
+    let best = null;
+    for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const drop = h - (heightAt(x + nx * step * 1.2, z + nz * step * 1.2) - ground);
+      if (drop >= minRise * .8 && drop < .25 && (!best || drop > best.drop)) best = { drop, nx, nz };
+    }
+    // a flat top: the step continues a little behind the edge
+    if (best && Math.abs(heightAt(x - best.nx * step, z - best.nz * step) - ground - h) < .01) cand.push({ x, z, y: h + ground, face: { x: best.nx, z: best.nz } });
+  }
+  const out = [];
+  for (const c of cand) {
+    if (r() > keep || out.some(o => Math.hypot(o.x - c.x, o.z - c.z) < spacing)) continue;
+    out.push(c);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+const TOURIST = ['modernMan', 'modernWoman'];
+const LOCAL = ['sari', 'kurta', 'daura', 'haku', 'newarMan', 'modernMan', 'modernWoman', 'sari', 'modernWoman'];
+
 export function installStreetStalls({ THREE, scene, pedestrians, toWorld, collision }) {
-  const zones = STALL_ZONES.map(([lat, lon, radius, kind]) => { const w = toWorld(lat, lon); return { x: w.x, z: w.z, radius, kind, done: false }; });
+  const mk = ([lat, lon, radius, kind]) => { const w = toWorld(lat, lon); return { x: w.x, z: w.z, radius, kind, done: false }; };
+  const zones = STALL_ZONES.map(mk);
+  const flagZones = FLAG_ZONES.map(z => ({ ...mk(z), kind: 'flags' }));
+  const seatSites = SEAT_SITES.map(z => ({ ...mk(z), kind: 'seats', tries: 0 }));
   const group = new THREE.Group(); group.name = 'street-stalls'; scene.add(group);
-  let total = 0, timer = 0, lastWalks = -1;
-  const std = (c, r = .85) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
-  const mats = { table: std('#6b4a2e'), goods: std('#ffffff', .8), goods2: std('#ffffff', .6), hang: std('#ffffff', .9), tarp: new THREE.MeshStandardMaterial({ roughness: .7, side: THREE.DoubleSide }), poles: std('#444444') };
-  const geos = {
-    table: new THREE.BoxGeometry(.14, .062, .085).translate(0, .031, 0),
-    goods: new THREE.BoxGeometry(.13, .02, .075).translate(0, .072, 0),
-    goods2: new THREE.BoxGeometry(.05, .03, .04).translate(.03, .095, -.01),
-    hang: new THREE.BoxGeometry(.12, .04, .004).translate(0, .14, -.042),        // garlands, flags or cloth at the back
-    tarp: new THREE.BoxGeometry(.18, .004, .13).translate(0, .175, .01),
-    poles: new THREE.CylinderGeometry(.0035, .0035, .175, 4).translate(.08, .0875, -.05),
+  let total = 0, flags = 0, seated = 0, timer = 0, lastWalks = -1, seatTimer = 2;
+  const placed = [];
+  const std = (c, r = .85, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+  const M = { wood: std('#6b4a2e'), tint: std('#ffffff', .8), tint2: std('#ffffff', .6), cloth: std('#ffffff', .9), tarp: new THREE.MeshStandardMaterial({ roughness: .7, side: THREE.DoubleSide }), pole: std('#444444'), steel: std('#c9ccd0', .35, .8), black: std('#2a2623', .6, .3), glass: new THREE.MeshStandardMaterial({ color: '#d9eef5', roughness: .1, transparent: true, opacity: .35 }), cart: std('#1f6fb2', .6), white: std('#f4f1ea', .5), flag: new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide }), brass: std('#c9a13b', .35, .7) };
+  const B = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+  const Cy = (r1, r2, h, x = 0, y = 0, z = 0, seg = 10) => new THREE.CylinderGeometry(r1, r2, h, seg).translate(x, y, z);
+  // [geometry, material, colour list for per-stall tint or null]
+  const VARIANTS = {
+    stall: [
+      [B(.14, .062, .085, 0, .031), M.wood], [B(.13, .02, .075, 0, .072), M.tint, 'goods'], [B(.05, .03, .04, .03, .095, -.01), M.tint2, 'goods2'],
+      [B(.12, .04, .004, 0, .14, -.042), M.cloth, 'goods3'],      // garlands, flags or cloth at the back
+      [B(.18, .004, .13, 0, .175, .01), M.tarp, 'tarp'], [Cy(.0035, .0035, .175, .08, .0875, -.05, 4), M.pole],
+    ],
+    momo: [
+      [B(.12, .058, .07, 0, .029), M.wood], [Cy(.017, .02, .03, -.025, .073, 0), M.black],
+      [Cy(.021, .021, .013, -.025, .095, 0), M.steel], [Cy(.021, .021, .013, -.025, .109, 0), M.steel], [Cy(.021, .021, .013, -.025, .123, 0), M.steel], [Cy(.012, .021, .008, -.025, .133, 0), M.steel],
+      [B(.05, .012, .04, .03, .064), M.tint, 'goods'],              // a tray of momos
+      [B(.16, .004, .12, 0, .175, .01), M.tarp, 'tarp'], [Cy(.0035, .0035, .175, .07, .0875, -.045, 4), M.pole],
+    ],
+    panipuri: [
+      [B(.11, .05, .06, 0, .05), M.cart], [new THREE.CylinderGeometry(.02, .02, .006, 12).rotateZ(Math.PI / 2).translate(.058, .02, 0), M.black], [new THREE.CylinderGeometry(.02, .02, .006, 12).rotateZ(Math.PI / 2).translate(-.058, .02, 0), M.black],
+      [B(.09, .04, .05, 0, .095), M.glass], [B(.08, .02, .04, 0, .085), M.tint, 'goods'],     // puris behind the glass
+      [Cy(.012, .012, .02, .045, .085, 0), M.steel],                // the pani pot
+      [Cy(.0025, .0025, .12, -.05, .12, 0, 4), M.pole], [new THREE.ConeGeometry(.07, .03, 10).translate(-.05, .19, 0), M.tarp, 'tarp'],
+    ],
+    chiya: [
+      [B(.11, .058, .07, 0, .029), M.wood], [new THREE.SphereGeometry(.013, 10, 8).scale(1, .9, 1).translate(-.03, .072, 0), M.brass],
+      [Cy(.008, .009, .02, .0, .068, .01), M.black], [B(.05, .012, .012, .03, .064, .015), M.white],    // a row of glasses
+      [B(.1, .03, .028, 0, .015, .09), M.wood],                     // the bench in front
+      [B(.15, .004, .11, 0, .17, .02), M.tarp, 'tarp'], [Cy(.0035, .0035, .17, .065, .085, -.04, 4), M.pole],
+    ],
+    cafe: [
+      [Cy(.028, .028, .006, 0, .058, 0, 14), M.white], [Cy(.004, .006, .058, 0, .029, 0, 6), M.pole],
+      [Cy(.003, .003, .19, 0, .095, 0, 4), M.pole], [new THREE.ConeGeometry(.1, .035, 12).translate(0, .2, 0), M.tarp, 'tarp'],
+      [Cy(.012, .012, .035, .05, .0175, .02, 8), M.wood], [Cy(.012, .012, .035, -.05, .0175, -.02, 8), M.wood],   // stools
+      [B(.012, .012, .012, .008, .067, 0), M.white],                // two cups
+    ],
   };
   const pick = (list, t) => list[Math.floor(t * list.length) % list.length];
+  const colourOf = (key, s) => ({ goods: pick(GOODS[s.kind], s.r), goods2: pick(GOODS[s.kind], (s.r * 7.3) % 1), goods3: pick(GOODS[s.kind], (s.r * 3.1) % 1), tarp: pick(TARPS[s.kind], (s.r * 5.7) % 1) })[key];
+  const blockedAt = (x, z) => !!collision?.blocked?.(x, z, pedestrians.ground(x, z) + .05);
+  const typeFor = (kind, t) => (kind === 'thamel' || (kind === 'food' && t < .25) ? pick(TOURIST, t * 3 % 1) : pick(LOCAL, t));
+
+  function addVariant(name, spots) {
+    const n = spots.length; if (!n) return;
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
+    for (const [geo, mat, tint] of VARIANTS[name]) {
+      const mesh = new THREE.InstancedMesh(geo, mat, n);
+      spots.forEach((s, i) => {
+        P.set(s.x, pedestrians.ground(s.x, s.z), s.z); q.setFromAxisAngle(up, s.yaw); m4.compose(P, q, S); mesh.setMatrixAt(i, m4);
+        if (tint) mesh.setColorAt(i, col.set(colourOf(tint, s)));
+      });
+      mesh.castShadow = true; mesh.receiveShadow = true; mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      mesh.userData.variant = name; group.add(mesh);
+    }
+  }
+
+  // The seller behind the stall, and the customers in front of it (more of them round food).
+  function peopleFor(s) {
+    const out = [], at = (dx, dz) => { const x = s.x + dx, z = s.z + dz; return new THREE.Vector3(x, pedestrians.ground(x, z), z); };
+    const v = variantFor(s), fx = s.face.x, fz = s.face.z, sx = -fz, sz = fx;   // face and sideways
+    const facing = (p, tx, tz) => Math.atan2(tx - p.x, tz - p.z);
+    if (v === 'cafe') {
+      for (const k of [1, -1]) { const p = at(sx * .05 * k + fx * .02 * k, sz * .05 * k + fz * .02 * k); p.y += .035; out.push({ pos: p, yaw: facing(p, s.x, s.z), gait: -1, type: typeFor(s.kind, (s.r * (k > 0 ? 11 : 13)) % 1) }); }
+      return out;
+    }
+    const seller = at(-fx * .07, -fz * .07);
+    out.push({ pos: seller, yaw: Math.atan2(fx, fz), gait: 0, type: s.kind === 'thamel' || s.kind === 'curio' ? pick(['newarMan', 'kurta', 'daura', 'modernMan'], s.r) : pick(['sari', 'kurta', 'daura', 'newarMan', 'haku'], s.r) });
+    const n = s.kind === 'food' ? 2 + Math.floor(s.r * 7) % 3 : s.r < .45 ? 1 : 0;
+    for (let i = 0; i < n; i++) {
+      const spread = (i - (n - 1) / 2) * .055, t = (s.r * (17 + i * 5)) % 1;
+      if (v === 'chiya' && i < 2) { const p = at(fx * .09 + sx * spread * 1.2, fz * .09 + sz * spread * 1.2); p.y += .03; out.push({ pos: p, yaw: Math.atan2(fx, fz) + (t - .5) * .6, gait: -1, type: typeFor(s.kind, t) }); continue; }
+      const p = at(fx * (.1 + t * .03) + sx * spread, fz * (.1 + t * .03) + sz * spread);
+      out.push({ pos: p, yaw: facing(p, s.x, s.z) + (t - .5) * .4, gait: 0, type: typeFor(s.kind, t) });
+    }
+    return out;
+  }
 
   function buildZone(zone, zi) {
-    const blocked = (x, z) => !!collision?.blocked?.(x, z, pedestrians.ground(x, z) + .05);
-    const spots = planStalls(pedestrians.walks, [zone], { blocked, wallBehind: blocked, seed: 7 + zi * 31 });
+    const spots = planStalls(pedestrians.walks, [zone], { blocked: blockedAt, wallBehind: blockedAt, seed: 7 + zi * 31, avoid: placed, keep: zone.kind === 'food' ? .45 : .55, limit: zone.kind === 'food' ? 26 : 70 });
     zone.done = true;
     if (!spots.length) return 0;
-    const n = spots.length, meshes = {};
-    for (const k of Object.keys(geos)) meshes[k] = new THREE.InstancedMesh(geos[k], mats[k], n);
-    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
-    const people = [];
-    spots.forEach((s, i) => {
-      P.set(s.x, pedestrians.ground(s.x, s.z), s.z); Q.setFromAxisAngle(up, s.yaw); M.compose(P, Q, S);
-      for (const m of Object.values(meshes)) m.setMatrixAt(i, M);
-      meshes.goods.setColorAt(i, col.set(pick(GOODS[s.kind], s.r)));
-      meshes.goods2.setColorAt(i, col.set(pick(GOODS[s.kind], (s.r * 7.3) % 1)));
-      meshes.hang.setColorAt(i, col.set(pick(GOODS[s.kind], (s.r * 3.1) % 1)));
-      meshes.tarp.setColorAt(i, col.set(pick(TARPS[s.kind], (s.r * 5.7) % 1)));
-      // the vendor stands behind the stall facing the street; now and then a shopper in front of it
-      const bx = s.x - s.face.x * .07, bz = s.z - s.face.z * .07;
-      people.push({ pos: new THREE.Vector3(bx, pedestrians.ground(bx, bz), bz), yaw: Math.atan2(s.face.x, s.face.z), gait: 0 });
-      if (s.r < .45) { const fx = s.x + s.face.x * .1, fz = s.z + s.face.z * .1; people.push({ pos: new THREE.Vector3(fx, pedestrians.ground(fx, fz), fz), yaw: Math.atan2(-s.face.x, -s.face.z), gait: 0 }); }
-    });
-    for (const m of Object.values(meshes)) { m.castShadow = true; m.receiveShadow = true; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; group.add(m); }
+    placed.push(...spots);
+    const by = {};
+    for (const s of spots) (by[variantFor(s)] ||= []).push(s);
+    for (const [name, list] of Object.entries(by)) addVariant(name, list);
+    const people = spots.flatMap(peopleFor);
     if (pedestrians.makeGroup && people.length) pedestrians.makeGroup(people).commit();
-    return n;
+    return spots.length;
   }
+
+  function buildFlags(zone) {
+    zone.done = true;
+    const strings = planFlags(pedestrians.walks, zone, { blocked: blockedAt });
+    const items = [];
+    for (const s of strings) {
+      const len = Math.hypot(s.b.x - s.a.x, s.b.z - s.a.z), n = Math.max(3, Math.round(len / .03)), yaw = Math.atan2(s.b.x - s.a.x, s.b.z - s.a.z);
+      const h0 = Math.max(pedestrians.ground(s.a.x, s.a.z), pedestrians.ground(s.b.x, s.b.z)) + .36;
+      for (let i = 0; i < n; i++) {
+        const t = (i + .5) / n, x = s.a.x + (s.b.x - s.a.x) * t, z = s.a.z + (s.b.z - s.a.z) * t;
+        items.push({ x, y: h0 - Math.sin(Math.PI * t) * .05, z, yaw, c: FLAG_COLOURS[i % FLAG_COLOURS.length] });   // the string sags in the middle
+      }
+    }
+    if (!items.length) return 0;
+    const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(.022, .026).translate(0, -.013, 0), M.flag, items.length);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), e = new THREE.Euler(), col = new THREE.Color();
+    items.forEach((f, i) => { e.set((Math.random() - .5) * .5, f.yaw + Math.PI / 2, 0, 'YXZ'); q.setFromEuler(e); P.set(f.x, f.y, f.z); m4.compose(P, q, S); mesh.setMatrixAt(i, m4); mesh.setColorAt(i, col.set(f.c)); });
+    mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; mesh.userData.variant = 'flags'; group.add(mesh);
+    return strings.length;
+  }
+
+  function buildSeats(site, si) {
+    const heightAt = (x, z) => collision?.surfaceHeight ? collision.surfaceHeight(x, z) : pedestrians.ground(x, z);
+    const ground = pedestrians.ground(site.x, site.z);
+    const seats = planSeats(heightAt, { ...site, ground }, { seed: 3 + si * 13 });
+    if (!seats.length) return 0;
+    site.done = true;
+    const people = seats.map((s, i) => {
+      const t = ((i * 0.618) + si * .21) % 1, inset = .028;   // sit back from the edge
+      const x = s.x - s.face.x * inset, z = s.z - s.face.z * inset;
+      return { pos: new THREE.Vector3(x, heightAt(x, z) + .003, z), yaw: Math.atan2(s.face.x, s.face.z) + (t - .5) * .7, gait: -1, type: t < .3 ? pick(TOURIST, t * 3) : pick(LOCAL, t) };
+    });
+    if (pedestrians.makeGroup) pedestrians.makeGroup(people).commit();
+    return people.length;
+  }
+
   return {
-    group, zones,
-    get count() { return total; },
+    group, zones, flagZones, seatSites,
+    get count() { return total; }, get flags() { return flags; }, get seated() { return seated; },
     // Walkways arrive area by area as the valley loads; build a zone's stalls once its walkways are in.
     update(dt = .016) {
+      // seats need the walk surfaces (stepped plinths), which load once; retry a few times until they are in
+      if ((seatTimer -= dt) <= 0) {
+        seatTimer = 2;
+        seatSites.forEach((s, i) => { if (!s.done && s.tries++ < 30) seated += buildSeats(s, i); });
+      }
       const walks = pedestrians.walks?.length || 0;
       if (walks !== lastWalks) { lastWalks = walks; timer = .8; return; }   // wait for a batch of walkways to settle
       if (timer > 0) { timer -= dt; return; }
-      zones.forEach((z, i) => {
-        if (z.done) return;
-        if (pedestrians.walks.some(w => walkNear(w, z))) total += buildZone(z, i);
-      });
+      zones.forEach((z, i) => { if (!z.done && pedestrians.walks.some(w => walkNear(w, z))) total += buildZone(z, i); });
+      flagZones.forEach(z => { if (!z.done && pedestrians.walks.some(w => walkNear(w, z))) flags += buildFlags(z); });
     },
   };
 }

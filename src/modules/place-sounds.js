@@ -23,6 +23,10 @@ export const SOUND_PLACES = [
   ['dakshinkali', 27.60526, 85.26349, 9, 'forest'],
   ['changunarayan', 27.71635, 85.42790, 8, 'forest'],
   ['kirtipur', 27.67948, 85.27650, 8, 'square'],
+  ['thamel', 27.71530, 85.31230, 9, 'thamel'],
+  ['basantapur', 27.70345, 85.30745, 4, 'bazaar'],
+  ['freak-street', 27.70290, 85.30800, 3, 'bazaar'],
+  ['mangal-bazaar', 27.67250, 85.32480, 3, 'bazaar'],
 ];
 
 // What each profile is made of: continuous beds (0..1 level) and one-off events (mean seconds between).
@@ -32,7 +36,9 @@ export const PROFILES = {
   ghat:      { beds: { river: .8, crowd: .3 },            events: { bell: 3.5, conch: 26 } },
   square:    { beds: { crowd: .7 },                       events: { pigeon: 5, bell: 9, flutter: 12 } },
   pottery:   { beds: { crowd: .35, wheel: .7 },           events: { tap: 1.6, pigeon: 14 } },
-  market:    { beds: { crowd: 1 },                        events: { shutter: 9, bell: 20, hawker: 7 } },
+  market:    { beds: { crowd: 1 },                        events: { shutter: 9, bell: 20, hawker: 7, horn: 9, sizzle: 14, clink: 16 } },
+  bazaar:    { beds: { crowd: .85 },                      events: { sizzle: 5, clink: 6, hawker: 8, pigeon: 7, bell: 16 } },     // street food and tea
+  thamel:    { beds: { crowd: .9 },                       events: { horn: 5, music: 16, hawker: 9, sizzle: 9, clink: 11, bowl: 20 } },
   water:     { beds: { river: .55, crowd: .2 },           events: { bell: 8 } },
   forest:    { beds: { river: .25 },                      events: { bell: 10, bird: 3 } },
 };
@@ -114,6 +120,14 @@ export function installPlaceSounds(audio, toWorld) {
     tap: (t, k) => { burst(t, .06, 240, 3, .06 * k); burst(t + .02, .04, 1600, 4, .02 * k); },                            // clay being shaped
     shutter: (t, k) => { const n = 14; for (let i = 0; i < n; i++) burst(t + i * .045, .035, 1900 + i * 25, 2, .035 * k * (1 - i / n)); },
     hawker: (t, k) => { const base = 190 + Math.random() * 80, n = 2 + (Math.random() * 2 | 0); for (let i = 0; i < n; i++) { const { ctx } = built, o = ctx.createOscillator(), bp = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(base * (i % 2 ? 1.12 : 1), t + i * .34); bp.type = 'bandpass'; bp.frequency.value = 800 + Math.random() * 500; bp.Q.value = 3; env(g, t + i * .34, .022 * k, .03, .26); o.connect(bp); bp.connect(g); g.connect(built.out); o.start(t + i * .34); o.stop(t + i * .34 + .35); } },
+    // oil and steam at a food stall: a hiss that rises and settles
+    sizzle: (t, k) => { const { ctx } = built, src = noise(ctx, 'pink', 2), hp = ctx.createBiquadFilter(), g = ctx.createGain(); hp.type = 'highpass'; hp.frequency.value = 3200; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.035 * k, t + .15); g.gain.exponentialRampToValueAtTime(1e-4, t + 1.6); src.connect(hp); hp.connect(g); g.connect(built.out); src.stop(t + 1.8); },
+    // tea glasses set down and stirred
+    clink: (t, k) => { const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const f = 2800 + Math.random() * 1400; tone(t + i * .13, f, 'sine', .022 * k, .002, .25); tone(t + i * .13, f * 2.4, 'sine', .008 * k, .002, .12); } },
+    // a motorbike horn somewhere down the lane, one or two beeps
+    horn: (t, k) => { const n = 1 + (Math.random() * 2 | 0), f = 380 + Math.random() * 120; for (let i = 0; i < n; i++) { tone(t + i * .22, f, 'square', .012 * k, .01, .14); tone(t + i * .22, f * 1.26, 'square', .008 * k, .01, .14); } },
+    // a few notes of a song from a shop doorway (a bansuri-like pentatonic phrase)
+    music: (t, k) => { const scale = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2], base = 392; let at = t; for (let i = 0; i < 7; i++) { const d = .32 + Math.random() * .3; tone(at, base * scale[Math.random() * scale.length | 0], 'sine', .02 * k, .06, d); at += d * .85; } },
     bird: (t, k) => { const f = 2400 + Math.random() * 1800; for (let i = 0; i < 2 + (Math.random() * 3 | 0); i++) tone(t + i * .11, f * (1 + i * .06), 'sine', .025 * k, .01, .07, null, .7); },
   };
 
