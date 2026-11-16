@@ -45,7 +45,7 @@ export const SEAT_SITES = [
   [27.67208, 85.42813, 7],     // Bhaktapur Durbar Square
   // Nyatapola: five terraces that the walk surfaces don't include, given here as boxes from the Blender model
   // (world x, z ranges and rise above the square); nobody sits on the staircase up the west face.
-  [27.67141, 85.42937, 2.2, { tiers: [[1010.26, 300.05, 1013.54, 303.33, .23], [1010.49, 300.28, 1013.31, 303.1, .46], [1010.71, 300.5, 1013.09, 302.88, .69], [1010.94, 300.73, 1012.86, 302.65, .92], [1011.16, 300.95, 1012.64, 302.43, 1.15]], exclude: [1010.1, 300.85, 1011.5, 301.85], base: 1.78 }],
+  [27.67141, 85.42937, 2.2, { tiers: [[1010.26, 300.05, 1013.54, 303.33, .23], [1010.49, 300.28, 1013.31, 303.1, .46], [1010.71, 300.5, 1013.09, 302.88, .69], [1010.94, 300.73, 1012.86, 302.65, .92], [1011.16, 300.95, 1012.64, 302.43, 1.15]], exclude: [1010.1, 300.85, 1011.5, 301.85], base: 1.78, limit: 70 }],
 ];
 
 // Goods colours per kind (a stall picks one main colour and a second).
@@ -297,7 +297,7 @@ export function installStreetStalls({ THREE, scene, pedestrians, toWorld, collis
     const ground = site.base ?? (site.tiers ? Math.min(...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => pedestrians.ground(site.x + a * site.radius, site.z + b * site.radius))) : pedestrians.ground(site.x, site.z));
     const surface = (x, z) => collision?.surfaceHeight ? collision.surfaceHeight(x, z) : pedestrians.ground(x, z);
     const heightAt = site.tiers ? tierHeight(site.tiers, ground, site.exclude) : surface;
-    const seats = planSeats(heightAt, { ...site, ground }, { seed: 3 + si * 13, limit: Math.round(site.radius * 14) });
+    const seats = planSeats(heightAt, { ...site, ground }, { seed: 3 + si * 13, limit: site.limit ?? Math.round(site.radius * 14) });
     site.seats = seats;
     if (!seats.length) return 0;
     site.done = true;
