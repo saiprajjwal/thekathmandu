@@ -8,7 +8,7 @@
 // [lat, lon, Nepali name, English name]
 export const BUS_STOPS = [
   [27.70600, 85.31405, 'रत्नपार्क', 'Ratnapark'],          // Kanti Path at Ratna Park
-  [27.70876, 85.31463, 'जमल', 'Jamal'],                    // OSM node 4940227523
+  [27.70820, 85.31440, 'जमल', 'Jamal'],                    // Kanti Path just south of the Jamal footbridge
   [27.70040, 85.31200, 'सुन्धारा', 'Sundhara'],
   [27.70580, 85.31950, 'बागबजार', 'Bagbazar'],
   [27.70450, 85.32255, 'पुतलीसडक', 'Putalisadak'],

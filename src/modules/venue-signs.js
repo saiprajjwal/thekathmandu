@@ -136,10 +136,10 @@ export function installVenueSigns({ THREE, scene, toWorld, collision, ground, ro
     if (top === null || top - g0 < .15) return false;      // not a shopping building, just a wall or a shed
     // two signs for one building (a mall and its cinema): stack the second below the first
     const twin = placed.filter(p => Math.hypot(p.x - f.x, p.z - f.z) < .35).length;
-    const { map, aspect } = signTexture(THREE, v.text, v.kind), h = v.kind === 'cinema' ? .075 : .085, w = Math.min(h * aspect, 1.6);
-    const mat = new THREE.MeshStandardMaterial({ map, roughness: .55, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: .25 });
+    const { map, aspect } = signTexture(THREE, v.text, v.kind), h = v.kind === 'cinema' ? .14 : .16, w = Math.min(h * aspect, 2.6);
+    const mat = new THREE.MeshStandardMaterial({ map, roughness: .55, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: .45 });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-    mesh.position.set(f.x + f.nx * .012, top - .06 - twin * .11, f.z + f.nz * .012);
+    mesh.position.set(f.x + f.nx * .012, top - .1 - twin * .19, f.z + f.nz * .012);
     mesh.rotation.y = f.yaw; mesh.userData.venue = v.text; group.add(mesh);
     placed.push({ x: f.x, z: f.z });
     v.sign = { x: mesh.position.x, y: mesh.position.y, z: mesh.position.z, top };

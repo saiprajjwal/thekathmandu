@@ -31,3 +31,12 @@ test('a falcha stands at the walkway edge, back to the buildings, open to the ro
   assert.equal(placeStop(.2, 0, walks, () => true), null);             // would stand inside a building
   assert.ok(BUS_STOPS.length >= 12 && BUS_STOPS.every(s => s.length === 4));
 });
+import { openSpot, PIPAL_BOT } from '../src/modules/new-road.js';
+test('Pipal Bot stands on open ground by the road, never inside a building', () => {
+  const shops = (x, z) => z > .3;
+  assert.deepEqual(openSpot(0, 0, shops, null), { x: 0, z: 0 });
+  const s = openSpot(0, .5, shops, { x: 0, z: -.4 });
+  assert.ok(s && s.z <= .3 - .12 + 1e-9);
+  assert.equal(openSpot(0, .5, shops, null), null);
+  assert.ok(PIPAL_BOT.height > 1 && PIPAL_BOT.lat > 27.70 && PIPAL_BOT.lon > 85.30);
+});
