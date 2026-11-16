@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { planStalls, STALL_ZONES, GOODS, TARPS } from '../src/modules/street-stalls.js';
+
+const P = (x, z) => ({ x, z });
+const walks = [{ pts: [P(-5, 0), P(5, 0)] }, { pts: [P(50, 0), P(60, 0)] }];
+test('stalls line a walkway inside the zone, on both sides, facing it', () => {
+  const s = planStalls(walks, [{ x: 0, z: 0, radius: 4, kind: 'market' }], { keep: 1 });
+  assert.ok(s.length >= 10);
+  assert.ok(s.every(t => Math.hypot(t.x, t.z) < 4.2));
+  assert.ok(s.some(t => t.z > 0) && s.some(t => t.z < 0));
+  for (const t of s) assert.ok(Math.abs(Math.abs(t.z) - .13) < 1e-6);
+  for (const t of s) assert.ok(Math.sign(t.face.z) === -Math.sign(t.z));   // facing the walkway
+});
+test('never inside a building, never crowded, stable between visits', () => {
+  const blocked = x => x > 0;
+  const s = planStalls(walks, [{ x: 0, z: 0, radius: 4, kind: 'puja' }], { keep: 1, blocked });
+  assert.ok(s.length && s.every(t => t.x <= 0));
+  for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) assert.ok(Math.hypot(s[i].x - s[j].x, s[i].z - s[j].z) >= .2);
+  const again = planStalls(walks, [{ x: 0, z: 0, radius: 4, kind: 'puja' }], { keep: 1, blocked });
+  assert.deepEqual(again.map(t => [t.x, t.z]), s.map(t => [t.x, t.z]));
+});
+test('every zone kind has goods and tarps', () => {
+  for (const z of STALL_ZONES) { assert.ok(GOODS[z[3]]?.length, z[3]); assert.ok(TARPS[z[3]]?.length, z[3]); }
+});
