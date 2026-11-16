@@ -4,7 +4,9 @@ const key='explore-kathmandu-comfort-v1';
 // `near` on the nearest open ground to that point, and `face` turns the walker toward a landmark.
 export const WALK_SPOTS={
   durbar:{name:'Basantapur, Kathmandu Durbar Square',zone:'kathmandu-core',near:[3.53,-.88],look:'kathmandu-durbar',search:1},
-  asan:{name:'Asan Tole',zone:'kathmandu-core',near:[14,-14],search:2},
+  asan:{name:'Asan Tole',zone:'kathmandu-core',near:[50.2,-29.8],search:2},
+  'new-road':{name:'New Road',zone:'kathmandu-core',near:[55.7,8.3],search:2},
+  thamel:{name:'Thamel',zone:'thamel',near:[50.3,-103.9],search:2},
   pashupati:{name:'Pashupatinath courtyard',zone:'pashupatinath',source:'PSP_Courtyard',near:[347,-61]},
   swayambhu:{name:'Swayambhu stairs',zone:'swayambhu',source:'SWY_Stairs',near:[-106,-96]},
   boudha:{name:'Boudhanath kora',zone:'boudha',near:[459.11,-155],look:'boudhanath',keepOut:4.8},   // the stupa has no walls to stop you
