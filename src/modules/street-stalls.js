@@ -40,7 +40,7 @@ export const FLAG_ZONES = [
 
 // Stepped temple plinths where people sit: [lat, lon, radius]
 export const SEAT_SITES = [
-  [27.70429, 85.30656, 10],    // Kathmandu Durbar Square and Basantapur (Maju Dega, Trailokya Mohan...)
+  [27.70429, 85.30656, 15],    // Kathmandu Durbar Square and Basantapur (Maju Dega, Trailokya Mohan...)
   [27.67345, 85.32504, 7],     // Patan Durbar Square
   [27.67208, 85.42813, 7],     // Bhaktapur Durbar Square
   [27.67141, 85.42937, 4],     // Nyatapola steps, Taumadhi
@@ -111,7 +111,7 @@ export function planStalls(walks, zones, { spacing = .36, keep = .55, offset = .
 
 // Prayer-flag strings across lanes: every ~0.8 units along a walkway, a string from the wall on one side to
 // the wall on the other, where both walls are close (a lane, not a wide road). Returns the string ends.
-export function planFlags(walks, zone, { spacing = .8, maxHalf = .42, blocked = () => false, limit = 60 } = {}) {
+export function planFlags(walks, zone, { spacing = .5, maxHalf = .5, blocked = () => false, limit = 120 } = {}) {
   const out = [];
   for (const w of walks) {
     if (!walkNear(w, zone)) continue;
@@ -268,7 +268,7 @@ export function installStreetStalls({ THREE, scene, pedestrians, toWorld, collis
     const strings = planFlags(pedestrians.walks, zone, { blocked: blockedAt });
     const items = [];
     for (const s of strings) {
-      const len = Math.hypot(s.b.x - s.a.x, s.b.z - s.a.z), n = Math.max(3, Math.round(len / .03)), yaw = Math.atan2(s.b.x - s.a.x, s.b.z - s.a.z);
+      const len = Math.hypot(s.b.x - s.a.x, s.b.z - s.a.z), n = Math.max(3, Math.round(len / .034)), yaw = Math.atan2(s.b.x - s.a.x, s.b.z - s.a.z);
       const h0 = Math.max(pedestrians.ground(s.a.x, s.a.z), pedestrians.ground(s.b.x, s.b.z)) + .36;
       for (let i = 0; i < n; i++) {
         const t = (i + .5) / n, x = s.a.x + (s.b.x - s.a.x) * t, z = s.a.z + (s.b.z - s.a.z) * t;
@@ -276,7 +276,7 @@ export function installStreetStalls({ THREE, scene, pedestrians, toWorld, collis
       }
     }
     if (!items.length) return 0;
-    const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(.022, .026).translate(0, -.013, 0), M.flag, items.length);
+    const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(.026, .03).translate(0, -.015, 0), M.flag, items.length);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), e = new THREE.Euler(), col = new THREE.Color();
     items.forEach((f, i) => { e.set((Math.random() - .5) * .5, f.yaw + Math.PI / 2, 0, 'YXZ'); q.setFromEuler(e); P.set(f.x, f.y, f.z); m4.compose(P, q, S); mesh.setMatrixAt(i, m4); mesh.setColorAt(i, col.set(f.c)); });
     mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; mesh.userData.variant = 'flags'; group.add(mesh);
