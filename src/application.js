@@ -11,6 +11,7 @@ import {installNarrator} from '../narrator.js';
 import {installLiveTime} from '../live-time.js';
 import {installPhotoMode} from '../photo-mode.js';
 import {installShareClip} from '../share-clip.js';
+import {installPlaceSounds} from '../place-sounds.js';
 import {bestView} from '../camera-framing.js';
 import {composeFrame, drawCaptions, drawBeats, shotTime, timelapseAt} from '../film-styles.js';
 import {refineGuardians,refineVajra,refineShrineCaps} from '../guardian-detail.js';
@@ -13616,6 +13617,7 @@ async function od() {
     Ve = new AirportSystem(s, p),
     Oe = new $c(s),
     V = new Xc(),
+    placeSounds = installPlaceSounds(V, (lat, lon) => Ae(lat, lon)),
     k = new Qc(s, a, u, V),
     P = new Yc({
       scene: s,
@@ -14005,7 +14007,7 @@ async function od() {
         templeProx: Ka,
         night: Vt.night,
         traffic: Va
-      });frameProfile?.mark("audio");
+      });placeSounds.update(T, { x: me.x, z: me.z, altitude: Ft });frameProfile?.mark("audio");
       // Shadows: redraw every other frame while exploring (the sun barely moves between frames; this halves
       // the shadow pass). Film renders update them every frame so videos stay frame-exact.
       t.shadowMap.autoUpdate = !1, Mt.shadowTick = (Mt.shadowTick || 0) + 1, (Be.active || Mt.shadowTick % 2 === 0) && (t.shadowMap.needsUpdate = !0);
