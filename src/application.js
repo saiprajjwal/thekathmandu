@@ -13,6 +13,8 @@ import {installPhotoMode} from '../photo-mode.js';
 import {installShareClip} from '../share-clip.js';
 import {installPlaceSounds} from '../place-sounds.js';
 import {installStreetStalls} from '../street-stalls.js';
+import {installVenueSigns} from '../venue-signs.js';
+import {installBusPhalchas} from '../bus-phalcha.js';
 import {bestView} from '../camera-framing.js';
 import {composeFrame, drawCaptions, drawBeats, shotTime, timelapseAt} from '../film-styles.js';
 import {refineGuardians,refineVajra,refineShrineCaps} from '../guardian-detail.js';
@@ -13620,6 +13622,8 @@ async function od() {
     V = new Xc(),
     placeSounds = installPlaceSounds(V, (lat, lon) => Ae(lat, lon)),
     stalls = installStreetStalls({ THREE: Ar, scene: s, pedestrians: Q, toWorld: (lat, lon) => Ae(lat, lon), collision: { blocked: (x, z, y) => Q.collision?.blocked?.(x, z, y), surfaceHeight: (x, z) => (Te.collision || Q.collision)?.surfaceHeight?.(x, z) ?? Q.ground(x, z) } }),
+    venueSigns = installVenueSigns({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), walks: () => Q.walks || [], collision: { blocked: (x, z, y) => !!(Te.collision || Q.collision)?.blocked?.(x, z, y) } }),
+    busPhalchas = installBusPhalchas({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), walks: () => Q.walks || [], pedestrians: Q, collision: { blocked: (x, z, y) => !!(Te.collision || Q.collision)?.blocked?.(x, z, y) } }),
     k = new Qc(s, a, u, V),
     P = new Yc({
       scene: s,
@@ -14009,7 +14013,7 @@ async function od() {
         templeProx: Ka,
         night: Vt.night,
         traffic: Va
-      });placeSounds.update(T, { x: me.x, z: me.z, altitude: Ft });stalls.update(T);frameProfile?.mark("audio");
+      });placeSounds.update(T, { x: me.x, z: me.z, altitude: Ft });stalls.update(T);venueSigns.update(T);busPhalchas.update(T);frameProfile?.mark("audio");
       // Shadows: redraw every other frame while exploring (the sun barely moves between frames; this halves
       // the shadow pass). Film renders update them every frame so videos stay frame-exact.
       t.shadowMap.autoUpdate = !1, Mt.shadowTick = (Mt.shadowTick || 0) + 1, (Be.active || Mt.shadowTick % 2 === 0) && (t.shadowMap.needsUpdate = !0);
@@ -14052,7 +14056,7 @@ async function od() {
   if(Ce.cars)Ce.cars.masks=K.masks;
   Te.platform=installPlatform(Te,z);
   Te.liveTime=installLiveTime(Te,z);
-  Te.photo=installPhotoMode(Te,z);Te.clip=installShareClip(Te,z,Te.photo);Te.placeSounds=placeSounds;Te.stalls=stalls;Te.audio=V;
+  Te.photo=installPhotoMode(Te,z);Te.clip=installShareClip(Te,z,Te.photo);Te.placeSounds=placeSounds;Te.stalls=stalls;Te.venueSigns=venueSigns;Te.busPhalchas=busPhalchas;Te.audio=V;
   Te.cityLife=installCityLife(Te,z);
 }
 od().catch(l => {

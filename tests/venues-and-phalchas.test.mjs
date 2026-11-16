@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { VENUES, SIGN_STYLE, findFacade, roofHeight } from '../src/modules/venue-signs.js';
+import { BUS_STOPS, placeStop, PHALCHA } from '../src/modules/bus-phalcha.js';
+
+test('every venue has a name, a sign style and a point in the valley', () => {
+  for (const [lat, lon, text, kind] of VENUES) {
+    assert.ok(lat > 27.6 && lat < 27.8 && lon > 85.25 && lon < 85.45, text);
+    assert.ok(text.length > 3 && SIGN_STYLE[kind], text);
+  }
+  for (const n of ['THE KATHMANDU MALL', 'LABIM MALL', 'BIG MOVIES', 'QFX CHHAYA CINEMA', 'CITY CENTRE']) assert.ok(VENUES.some(v => v[2] === n), n);
+});
+test('a sign goes on the facade facing the street, at the roofline', () => {
+  const building = (x, z) => x > 0 && x < 1 && z > 0 && z < 1;           // a 1×1 block
+  const f = findFacade(.5, -.1, building, { x: .5, z: -.6 });           // venue point just south, street further south
+  assert.ok(f && Math.abs(f.z - 0) < .02 && f.nz < -.9);
+  assert.equal(findFacade(5, 5, building, { x: 5, z: 4 }), null);       // nothing built there: no sign
+  const top = roofHeight(.5, .5, 0, (x, z, y) => building(x, z) && y < .6);
+  assert.ok(Math.abs(top - .6) < .03);
+});
+test('a falcha stands at the walkway edge, back to the buildings, open to the road', () => {
+  const walks = [{ pts: [{ x: -3, z: 0 }, { x: 3, z: 0 }] }];
+  const shops = (x, z) => z > .25;                                      // buildings north of the walkway
+  const p = placeStop(.2, .3, walks, shops);
+  assert.ok(p && p.z > 0 && p.z < .25 - PHALCHA.depth / 2 + .01);
+  assert.ok(p.face.z < -.9);                                            // facing south, away from the shops
+  assert.equal(placeStop(.2, 5, walks, shops), null);                  // no walkway nearby
+  assert.equal(placeStop(.2, 0, walks, () => true), null);             // would stand inside a building
+  assert.ok(BUS_STOPS.length >= 12 && BUS_STOPS.every(s => s.length === 4));
+});
