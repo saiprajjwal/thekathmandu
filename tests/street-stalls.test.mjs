@@ -28,3 +28,23 @@ test('with a wall check, stalls only stand where a building is just behind them'
   const s = planStalls(walks, [{ x: 0, z: 0, radius: 4, kind: 'market' }], { keep: 1, wallBehind: wall });
   assert.ok(s.length > 3 && s.every(t => t.z > 0));
 });
+import { planFlags, planSeats, foodVariant, FLAG_ZONES, SEAT_SITES } from '../src/modules/street-stalls.js';
+test('food stalls come as momo, pani puri, chiya and cafés', () => {
+  const v = new Set(Array.from({ length: 100 }, (_, i) => foodVariant(i / 100)));
+  assert.deepEqual([...v].sort(), ['cafe', 'chiya', 'momo', 'panipuri']);
+});
+test('prayer flags only cross narrow lanes, wall to wall', () => {
+  const lane = (x, z) => Math.abs(z) > .2;                   // walls .2 either side
+  const f = planFlags(walks, { x: 0, z: 0, radius: 4 }, { blocked: lane });
+  assert.ok(f.length >= 4);
+  for (const s of f) { assert.ok(Math.abs(s.a.z) > .15 && Math.abs(s.a.z) < .22); assert.ok(Math.sign(s.a.z) !== Math.sign(s.b.z)); }
+  assert.equal(planFlags(walks, { x: 0, z: 0, radius: 4 }, { blocked: () => false }).length, 0);   // open road: none
+});
+test('people sit on the outer edge of each plinth step, facing out', () => {
+  // a three-step square plinth, .1 high per step, 2, 1.6 and 1.2 units across
+  const h = (x, z) => { const d = Math.max(Math.abs(x), Math.abs(z)); return d < .6 ? .3 : d < .8 ? .2 : d < 1 ? .1 : 0; };
+  const s = planSeats(h, { x: 0, z: 0, radius: 1.3 }, { keep: 1 });
+  assert.ok(s.length > 20);
+  for (const p of s) { const d = Math.max(Math.abs(p.x), Math.abs(p.z)); assert.ok([.6, .8, 1].some(e => Math.abs(d - e) < .07), d); assert.ok(p.face.x * p.x + p.face.z * p.z > 0); }
+  for (const z of [...FLAG_ZONES, ...SEAT_SITES]) assert.equal(z.length, 3);
+});
