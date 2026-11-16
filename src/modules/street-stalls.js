@@ -153,8 +153,8 @@ export function planSeats(heightAt, site, { step = .05, minRise = .045, maxHeigh
     }
     // a flat top: the step continues a little behind the edge
     const flat = (u, v) => Math.abs(heightAt(u, v) - ground - h) < .01;
-    // room to sit: the step runs on behind the edge and to either side (not a corner or a narrow ledge)
-    if (best && flat(x - best.nx * step, z - best.nz * step) && flat(x - best.nx * .05, z - best.nz * .05) && flat(x + best.nz * .035 - best.nx * .03, z - best.nx * .035 - best.nz * .03) && flat(x - best.nz * .035 - best.nx * .03, z + best.nx * .035 - best.nz * .03)) cand.push({ x, z, y: h + ground, face: { x: best.nx, z: best.nz } });
+    // room to sit: the step runs on behind the edge (not a narrow ledge)
+    if (best && flat(x - best.nx * step, z - best.nz * step) && flat(x - best.nx * .05, z - best.nz * .05)) cand.push({ x, z, y: h + ground, face: { x: best.nx, z: best.nz } });
   }
   // spread across every plinth in the site, not just the first ones scanned
   for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
