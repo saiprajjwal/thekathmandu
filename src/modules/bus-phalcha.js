@@ -2,23 +2,23 @@
 // traditional-style falchas: an open shelter on carved timber posts under a tiered, pagoda-style tiled roof,
 // with rows of benches inside (the first at Bijulibazaar, May 2024; about two dozen done by early 2026).
 // We put one at each of the valley's busiest stops, on the walkway edge with its back to the buildings and
-// open to the road, with a name board and people waiting. Points are approximate stop locations; each shelter
+// open to the road, with a name board and people waiting. Points are approximate stop locations placed on the named road (checked against the mapped streets); each shelter
 // is snapped to the nearest mapped walkway and skipped if it would stand inside a building.
 
 // [lat, lon, Nepali name, English name]
 export const BUS_STOPS = [
-  [27.70580, 85.31470, 'रत्नपार्क', 'Ratnapark'],          // Kanti Path at Ratna Park
+  [27.70600, 85.31405, 'रत्नपार्क', 'Ratnapark'],          // Kanti Path at Ratna Park
   [27.70876, 85.31463, 'जमल', 'Jamal'],                    // OSM node 4940227523
   [27.70040, 85.31200, 'सुन्धारा', 'Sundhara'],
   [27.70580, 85.31950, 'बागबजार', 'Bagbazar'],
-  [27.70500, 85.32180, 'पुतलीसडक', 'Putalisadak'],
-  [27.70880, 85.32150, 'कमलादी', 'Kamaladi'],
+  [27.70450, 85.32255, 'पुतलीसडक', 'Putalisadak'],
+  [27.70790, 85.31950, 'कमलादी', 'Kamaladi'],
   [27.71340, 85.31875, 'दरबारमार्ग', 'Durbar Marg'],       // OSM node 4824360524
-  [27.69400, 85.31500, 'त्रिपुरेश्वर', 'Tripureshwor'],
-  [27.69870, 85.31630, 'भद्रकाली', 'Bhadrakali'],
+  [27.69420, 85.31414, 'त्रिपुरेश्वर', 'Tripureshwor'],     // south end of Kanti Path
+  [27.69900, 85.31760, 'भद्रकाली', 'Bhadrakali'],
   [27.69500, 85.32070, 'माइतीघर', 'Maitighar'],
-  [27.71680, 85.31500, 'लैनचौर', 'Lainchaur'],
-  [27.69270, 85.32960, 'बिजुलीबजार', 'Bijulibazaar'],     // the first falcha bus stop (2024)
+  [27.71690, 85.31580, 'लैनचौर', 'Lainchaur'],
+  [27.69052, 85.32811, 'बिजुलीबजार', 'Bijulibazaar'],     // the first falcha bus stop (2024)
   [27.71692, 85.33037, 'टंगाल', 'Tangal'],                 // OSM node 1898593311
   [27.66700, 85.32330, 'लगनखेल', 'Lagankhel'],
   [27.67300, 85.31400, 'जावलाखेल', 'Jawalakhel'],
@@ -39,13 +39,17 @@ export function placeStop(px, pz, walks, blocked, { reach = .9, back = .1, kerb 
   }
   if (!best) return null;
   const { x, z, ux, uz } = best, setBack = best.half ? best.half + PHALCHA.depth / 2 + kerb : back, sideOf = s => { let n = 0; for (let k = (best.half || 0) + .1; k <= (best.half || 0) + .7; k += .05) if (blocked(x - uz * k * s, z + ux * k * s)) n++; return n; };
-  const s = sideOf(1) >= sideOf(-1) ? 1 : -1;                 // the side with buildings is the back
-  // on a road, stand just past the kerb; on a walkway, a little back from its centre line
-  const cx = x - uz * setBack * s, cz = z + ux * setBack * s, { length: Lh, depth: D } = PHALCHA;
-  for (const [a, b] of [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5], [0, 0]]) if (blocked(cx + ux * Lh * a - uz * D * b * s, cz + uz * Lh * a + ux * D * b * s)) return null;
-  // the open front faces away from the buildings
-  const fx = uz * s, fz = -ux * s;
-  return { x: cx, z: cz, yaw: Math.atan2(fx, fz), face: { x: fx, z: fz }, along: { x: ux, z: uz } };
+  const pref = sideOf(1) >= sideOf(-1) ? 1 : -1;               // the side with buildings is the back
+  const { length: Lh, depth: D } = PHALCHA;
+  // on a road, stand just past the kerb; on a walkway, a little back from its centre line. If a building is
+  // in the way, slide along the street a little, then try the other side.
+  for (const s of [pref, -pref]) for (const slide of [0, .15, -.15, .3, -.3, .45, -.45, .6, -.6]) {
+    const cx = x + ux * slide - uz * setBack * s, cz = z + uz * slide + ux * setBack * s;
+    if ([[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5], [0, 0]].some(([a, b]) => blocked(cx + ux * Lh * a - uz * D * b * s, cz + uz * Lh * a + ux * D * b * s))) continue;
+    const fx = uz * s, fz = -ux * s;                              // the open front faces the road
+    return { x: cx, z: cz, yaw: Math.atan2(fx, fz), face: { x: fx, z: fz }, along: { x: ux, z: uz } };
+  }
+  return null;
 }
 
 function boardTexture(THREE, ne, en) {

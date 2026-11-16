@@ -55,7 +55,7 @@ export function findFacade(px, pz, blocked, street, { search = .45, step = .03 }
   let nx = street.x - core.x, nz = street.z - core.z;
   const L = Math.hypot(nx, nz); if (L < 1e-6) return null;
   nx /= L; nz /= L;
-  for (let t = 0; t < 2.5; t += .01) {
+  for (let t = 0; t < 4; t += .01) {
     const x = core.x + nx * t, z = core.z + nz * t;
     if (!blocked(x, z)) return { x, z, nx, nz, core, yaw: Math.atan2(nx, nz) };
   }
@@ -117,10 +117,10 @@ export function installVenueSigns({ THREE, scene, toWorld, collision, ground, ro
   };
   function build(v) {
     const g0 = ground(v.x, v.z), C = collision(), blocked = (x, z) => buildingTopAt(C, x, z) !== null;
-    const f = findFacade(v.x, v.z, blocked, nearestWalk(v.x, v.z), { search: .6 });
+    const f = findFacade(v.x, v.z, blocked, nearestWalk(v.x, v.z), { search: .9 });
     if (!f) return false;
     const top = buildingTopAt(C, f.x - f.nx * .03, f.z - f.nz * .03);
-    if (top === null || top - g0 < .22) return false;      // not a shopping building, just a wall or a shed
+    if (top === null || top - g0 < .15) return false;      // not a shopping building, just a wall or a shed
     // two signs for one building (a mall and its cinema): stack the second below the first
     const twin = placed.filter(p => Math.hypot(p.x - f.x, p.z - f.z) < .35).length;
     const { map, aspect } = signTexture(THREE, v.text, v.kind), h = v.kind === 'cinema' ? .075 : .085, w = Math.min(h * aspect, 1.6);
