@@ -19,6 +19,7 @@ export function openSpot(px, pz, blocked, road, { clear = .12 } = {}) {
 export function installNewRoad({ THREE, scene, toWorld, ground, building, roads, loadTree, pedestrians }) {
   const group = new THREE.Group(); group.name = 'new-road-pipal-bot'; scene.add(group);
   const w = toWorld(PIPAL_BOT.lat, PIPAL_BOT.lon), state = { done: false, tries: 0, at: null, target: { x: w.x, z: w.z } };
+  const at = (mesh, x, y, z) => { mesh.position.set(x, y, z); return mesh; };
   const std = (c, r = .6, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
   const M = { iron: std('#2f3b3a', .45, .6), bench: std('#3d5a52', .5, .5), wood: std('#6b4a2e', .8), tarp: std('#1e5aa8', .7), stone: std('#8f8a80', .9) };
   const nearestRoad = (x, z) => {
@@ -61,9 +62,9 @@ export function installNewRoad({ THREE, scene, toWorld, ground, building, roads,
     const people = [], seat = .036, benches = 5, R = PIPAL_BOT.ring + .07;
     for (let i = 0; i < benches; i++) {
       const a = i / benches * Math.PI * 2 + .3, b = new THREE.Group();
-      b.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(.13, .006, .035), M.bench), { position: new THREE.Vector3(0, seat, 0) }));
-      b.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(.13, .03, .004), M.bench), { position: new THREE.Vector3(0, seat + .02, -.017) }));
-      for (const sx of [-.055, .055]) b.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(.006, seat, .03), M.iron), { position: new THREE.Vector3(sx, seat / 2, 0) }));
+      b.add(at(new THREE.Mesh(new THREE.BoxGeometry(.13, .006, .035), M.bench), 0, seat, 0));
+      b.add(at(new THREE.Mesh(new THREE.BoxGeometry(.13, .03, .004), M.bench), 0, seat + .02, -.017));
+      for (const sx of [-.055, .055]) b.add(at(new THREE.Mesh(new THREE.BoxGeometry(.006, seat, .03), M.iron), sx, seat / 2, 0));
       b.position.set(Math.cos(a) * R, 0, Math.sin(a) * R); b.rotation.y = Math.PI / 2 - a; root.add(b);
       // one or two people on each bench: reading the paper, drinking tea
       for (const off of i % 2 ? [-.03, .03] : [0]) {
@@ -73,12 +74,12 @@ export function installNewRoad({ THREE, scene, toWorld, ground, building, roads,
     }
     // the last book and newspaper stall at the tree's foot
     const sa = -.6, stall = new THREE.Group();
-    stall.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(.12, .055, .06), M.wood), { position: new THREE.Vector3(0, .0275, 0) }));
+    stall.add(at(new THREE.Mesh(new THREE.BoxGeometry(.12, .055, .06), M.wood), 0, .0275, 0));
     const books = new THREE.InstancedMesh(new THREE.BoxGeometry(.016, .004, .022), std('#ffffff', .8), 18), m4 = new THREE.Matrix4(), col = new THREE.Color();
     for (let i = 0; i < 18; i++) { m4.makeTranslation(-.05 + (i % 6) * .02, .058 + Math.floor(i / 6) * .0045, -.015 + (i % 3) * .015); books.setMatrixAt(i, m4); books.setColorAt(i, col.set(['#c62828', '#1565c0', '#f9a825', '#2e7d32', '#eeeeee', '#6a1b9a'][i % 6])); }
     stall.add(books);
-    stall.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(.16, .004, .1), M.tarp), { position: new THREE.Vector3(0, .17, 0) }));
-    for (const sx of [-.07, .07]) stall.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(.003, .003, .17, 4), M.iron), { position: new THREE.Vector3(sx, .085, -.04) }));
+    stall.add(at(new THREE.Mesh(new THREE.BoxGeometry(.16, .004, .1), M.tarp), 0, .17, 0));
+    for (const sx of [-.07, .07]) stall.add(at(new THREE.Mesh(new THREE.CylinderGeometry(.003, .003, .17, 4), M.iron), sx, .085, -.04));
     const sr = R + .12; stall.position.set(Math.cos(sa) * sr, 0, Math.sin(sa) * sr); stall.rotation.y = Math.PI / 2 - sa; root.add(stall);
     people.push({ pos: new THREE.Vector3(spot.x + Math.cos(sa) * (sr - .05), y, spot.z + Math.sin(sa) * (sr - .05)), yaw: Math.atan2(Math.cos(sa), Math.sin(sa)), gait: 0, type: 'newarMan' });
     // a knot of people standing and talking, as there always is
@@ -99,7 +100,7 @@ export function installNewRoad({ THREE, scene, toWorld, ground, building, roads,
       timer = 2;
       if (!building.ready() || state.tries++ > 300) return;
       busy = true;
-      build().then(ok => { state.done = ok; }).catch(e => console.warn('new road', e)).finally(() => { busy = false; });
+      build().then(ok => { state.done = ok; }).catch(e => { console.warn('new road', e); group.clear(); }).finally(() => { busy = false; });
     },
   };
 }
