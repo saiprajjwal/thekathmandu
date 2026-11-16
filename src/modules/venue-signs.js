@@ -108,7 +108,7 @@ export function installVenueSigns({ THREE, scene, toWorld, collision, ground, ro
   let timer = 1.5;
   const nearestWalk = (x, z) => {
     let best = null, bd = 2.5;
-    for (const w of roads()) for (let i = 1; i < w.pts.length; i++) {
+    for (const w of roads(x, z)) for (let i = 1; i < w.pts.length; i++) {
       const a = w.pts[i - 1], b = w.pts[i], dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz;
       const t = L ? Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L)) : 0, qx = a.x + dx * t, qz = a.z + dz * t, d = Math.hypot(qx - x, qz - z);
       if (d < bd) { bd = d; best = { x: qx, z: qz }; }
@@ -138,8 +138,8 @@ export function installVenueSigns({ THREE, scene, toWorld, collision, ground, ro
     update(dt = .016) {
       if ((timer -= dt) > 0) return;
       timer = 2;
-      if (!roads().length || !collision()?.chunkGrid) return;
-      for (const v of items) if (!v.done && v.tries++ < 40) v.done = build(v);
+      if (!collision()?.chunkGrid) return;
+      for (const v of items) if (!v.done && v.tries++ < 300) v.done = build(v);
     },
   };
 }

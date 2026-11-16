@@ -14,8 +14,10 @@ import {installShareClip} from '../share-clip.js';
 import {installPlaceSounds} from '../place-sounds.js';
 import {installStreetStalls} from '../street-stalls.js';
 import {installVenueSigns,buildingTopAt} from '../venue-signs.js';
-// Road centre lines with their half-width (in world units), from the traffic lanes.
-let streetCache=null;function streetLines(){const lanes=globalThis.__ek?.traffic?.lanes||[];if(!streetCache||streetCache.n!==lanes.length)streetCache={n:lanes.length,list:lanes.filter(l=>!l.bridge&&!(l.layer>0)).map(l=>({pts:l.p,half:(l.widthMetres||6)/24}))};return streetCache.list;}
+// Road centre lines near a point with their half-width (world units), from the valley-wide road network
+// (class 0 = main road ... 3 = lane); falls back to the traffic lanes before that has loaded.
+const ROAD_HALF=[.45,.35,.25,.15];   // half of the road LOD widths
+function streetLines(x,z,r=6){const all=globalThis.__ek?.roadLife?.roads;if(all?.length)return all.filter(o=>Math.abs(o.mx-x)<r+8&&Math.abs(o.mz-z)<r+8).map(o=>({pts:o.pts.map(([px,pz])=>({x:px,z:pz})),half:ROAD_HALF[o.c]??.22,c:o.c}));return (globalThis.__ek?.traffic?.lanes||[]).filter(l=>!l.bridge&&!(l.layer>0)&&Math.abs(l.p[0].x-x)<r+8&&Math.abs(l.p[0].z-z)<r+8).map(l=>({pts:l.p,half:(l.widthMetres||6)/24}));}
 import {installBusPhalchas} from '../bus-phalcha.js';
 import {bestView} from '../camera-framing.js';
 import {composeFrame, drawCaptions, drawBeats, shotTime, timelapseAt} from '../film-styles.js';
@@ -13624,8 +13626,8 @@ async function od() {
     V = new Xc(),
     placeSounds = installPlaceSounds(V, (lat, lon) => Ae(lat, lon)),
     stalls = installStreetStalls({ THREE: Ar, scene: s, pedestrians: Q, toWorld: (lat, lon) => Ae(lat, lon), collision: { blocked: (x, z, y) => Q.collision?.blocked?.(x, z, y), surfaceHeight: (x, z) => (Te.collision || Q.collision)?.surfaceHeight?.(x, z) ?? Q.ground(x, z) } }),
-    venueSigns = installVenueSigns({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: () => streetLines(), collision: () => Te.collision }),
-    busPhalchas = installBusPhalchas({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: () => streetLines(), pedestrians: Q, building: Object.assign((x, z) => buildingTopAt(Te.collision, x, z), { ready: () => !!Te.collision?.chunkGrid }) }),
+    venueSigns = installVenueSigns({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), collision: () => Te.collision }),
+    busPhalchas = installBusPhalchas({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), pedestrians: Q, building: Object.assign((x, z) => buildingTopAt(Te.collision, x, z), { ready: () => !!Te.collision?.chunkGrid }) }),
     k = new Qc(s, a, u, V),
     P = new Yc({
       scene: s,

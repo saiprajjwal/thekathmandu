@@ -7,20 +7,20 @@
 
 // [lat, lon, Nepali name, English name]
 export const BUS_STOPS = [
-  [27.70590, 85.31560, 'रत्नपार्क', 'Ratnapark'],
+  [27.70580, 85.31470, 'रत्नपार्क', 'Ratnapark'],          // Kanti Path at Ratna Park
   [27.70876, 85.31463, 'जमल', 'Jamal'],                    // OSM node 4940227523
   [27.70040, 85.31200, 'सुन्धारा', 'Sundhara'],
   [27.70580, 85.31950, 'बागबजार', 'Bagbazar'],
   [27.70500, 85.32180, 'पुतलीसडक', 'Putalisadak'],
   [27.70880, 85.32150, 'कमलादी', 'Kamaladi'],
   [27.71340, 85.31875, 'दरबारमार्ग', 'Durbar Marg'],       // OSM node 4824360524
-  [27.69460, 85.31380, 'त्रिपुरेश्वर', 'Tripureshwor'],
-  [27.69850, 85.31720, 'भद्रकाली', 'Bhadrakali'],
-  [27.69460, 85.32150, 'माइतीघर', 'Maitighar'],
-  [27.71680, 85.31430, 'लैनचौर', 'Lainchaur'],
-  [27.69350, 85.32850, 'बिजुलीबजार', 'Bijulibazaar'],     // the first falcha bus stop (2024)
+  [27.69400, 85.31500, 'त्रिपुरेश्वर', 'Tripureshwor'],
+  [27.69870, 85.31630, 'भद्रकाली', 'Bhadrakali'],
+  [27.69500, 85.32070, 'माइतीघर', 'Maitighar'],
+  [27.71680, 85.31500, 'लैनचौर', 'Lainchaur'],
+  [27.69270, 85.32960, 'बिजुलीबजार', 'Bijulibazaar'],     // the first falcha bus stop (2024)
   [27.71692, 85.33037, 'टंगाल', 'Tangal'],                 // OSM node 1898593311
-  [27.66680, 85.32280, 'लगनखेल', 'Lagankhel'],
+  [27.66700, 85.32330, 'लगनखेल', 'Lagankhel'],
   [27.67300, 85.31400, 'जावलाखेल', 'Jawalakhel'],
   [27.67810, 85.31640, 'पुल्चोक', 'Pulchowk'],
 ];
@@ -96,7 +96,7 @@ export function installBusPhalchas({ THREE, scene, toWorld, building, ground, ro
 
   function build(s) {
     const blocked = (x, z) => building(x, z) !== null;
-    const p = placeStop(s.x, s.z, roads(), blocked, { reach: 1.2 });
+    const p = placeStop(s.x, s.z, roads(s.x, s.z), blocked, { reach: 1.2 });
     if (!p) return false;
     const y = ground(p.x, p.z), obj = new THREE.Group();
     for (const [geo, mat] of merged) { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; obj.add(m); }
@@ -120,8 +120,8 @@ export function installBusPhalchas({ THREE, scene, toWorld, building, ground, ro
     update(dt = .016) {
       if ((timer -= dt) > 0) return;
       timer = 2;
-      if (!roads().length || !building.ready()) return;
-      for (const s of stops) if (!s.done && s.tries++ < 40) s.done = build(s);
+      if (!building.ready()) return;
+      for (const s of stops) if (!s.done && s.tries++ < 300) s.done = build(s);
     },
   };
 }
