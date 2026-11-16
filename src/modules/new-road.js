@@ -4,7 +4,7 @@
 // (Kathmandu Post, "A tree grows in New Road", 2018). The point is approximate (opposite Ranjana Galli);
 // the tree is set on open ground next to the road, never inside a building.
 
-export const PIPAL_BOT = { lat: 27.70358, lon: 85.31040, height: 1.45, ring: .2 };   // ~17 m tree, ~2.4 m fence ring
+export const PIPAL_BOT = { lat: 27.70359, lon: 85.31059, height: 1.45, ring: .2 };   // ~17 m tree, ~2.4 m fence ring
 
 // Open ground for the tree: the point itself if clear, else the nearest clear point toward the road.
 export function openSpot(px, pz, blocked, road, { clear = .12 } = {}) {
