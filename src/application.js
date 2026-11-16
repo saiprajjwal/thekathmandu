@@ -9501,7 +9501,11 @@ class PashupatiLifeSystem {
       yaw: w.yaw,
       gait: -.3,
       type: "priest"
-    }))), this.priestGrp.commit(), this.priestGrp.setVisible(!1), this.priests.forEach((w, S) => {
+    }))), this.priestGrp.commit(), (() => {
+      // the priest figure is modelled at half life-size; stand them at full height on their platforms
+      const M = new Matrix4(), two = new Vector3(2, 2, 2);
+      for (const it of this.priestGrp.items) { it.mesh.getMatrixAt(it.idx, M); M.scale(two); it.mesh.setMatrixAt(it.idx, M); it.mesh.instanceMatrix.needsUpdate = !0; }
+    })(), this.priestGrp.setVisible(!1), this.priests.forEach((w, S) => {
       const A = this.priestGrp.items[S];
       w.phase = A.mesh.userData.attrs.aPhase.getX(A.idx);
       const C = new oe();
@@ -9723,7 +9727,7 @@ class PashupatiLifeSystem {
     const f = this.pedestrians.uTime.value;
     if (this.priests.forEach((u, p) => {
       const m = Hc(f, u.phase);
-      u.lamp.position.set(u.pos.x + Math.sin(u.yaw) * m.z, u.pos.y + m.y, u.pos.z + Math.cos(u.yaw) * m.z), u.lamp.visible = this.aarati > .05, u.light.intensity=.12*this.aarati*(.94+.06*Math.sin(f*7+p)), u.lamp.getWorldPosition(d);this.riverLampPositions.set([d.x,d.y,d.z],p*3);
+      u.lamp.position.set(u.pos.x + Math.sin(u.yaw) * m.z * 2, u.pos.y + m.y * 2, u.pos.z + Math.cos(u.yaw) * m.z * 2), u.lamp.visible = this.aarati > .05, u.light.intensity=.12*this.aarati*(.94+.06*Math.sin(f*7+p)), u.lamp.getWorldPosition(d);this.riverLampPositions.set([d.x,d.y,d.z],p*3);
       for (let g = 0; g < 24; g++) {
         const b = g % 8 / 8 * Math.PI * 2,
           v = Math.floor(g / 8);
