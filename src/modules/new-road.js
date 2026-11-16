@@ -4,7 +4,7 @@
 // (Kathmandu Post, "A tree grows in New Road", 2018). The point is approximate (opposite Ranjana Galli);
 // the tree is set on open ground next to the road, never inside a building.
 
-export const PIPAL_BOT = { lat: 27.70392, lon: 85.31040, height: 1.45, ring: .2 };   // ~17 m tree, ~2.4 m fence ring
+export const PIPAL_BOT = { lat: 27.70358, lon: 85.31040, height: 1.45, ring: .2 };   // ~17 m tree, ~2.4 m fence ring
 
 // Open ground for the tree: the point itself if clear, else the nearest clear point toward the road.
 export function openSpot(px, pz, blocked, road, { clear = .12 } = {}) {
@@ -26,15 +26,22 @@ export function installNewRoad({ THREE, scene, toWorld, ground, building, roads,
     for (const r of roads(x, z)) for (let i = 1; i < r.pts.length; i++) {
       const a = r.pts[i - 1], b = r.pts[i], dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz;
       const t = L ? Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L)) : 0, qx = a.x + dx * t, qz = a.z + dz * t, d = Math.hypot(qx - x, qz - z);
-      if (d < bd) { bd = d; best = { x: qx, z: qz }; }
+      if (d < bd) { bd = d; best = { x: qx, z: qz, d, half: r.half || .25 }; }
     }
     return best;
   };
 
   async function build() {
     const blocked = (x, z) => building(x, z) !== null;
-    const spot = openSpot(w.x, w.z, blocked, nearestRoad(w.x, w.z));
+    let spot = openSpot(w.x, w.z, blocked, nearestRoad(w.x, w.z));
     if (!spot) return false;
+    // off the carriageway: if the road is too close, step back from it until the fence clears the kerb
+    const rd = nearestRoad(spot.x, spot.z), need = rd ? rd.half + PIPAL_BOT.ring + .06 : 0;
+    if (rd && rd.d < need) {
+      const L = rd.d || 1e-6, ux = (spot.x - rd.x) / L, uz = (spot.z - rd.z) / L, x = rd.x + ux * need, z = rd.z + uz * need;
+      if (blocked(x, z)) return false;
+      spot = { x, z };
+    }
     const y = ground(spot.x, spot.z), root = new THREE.Group();
     root.position.set(spot.x, y, spot.z); group.add(root);
     // the tree: the valley's broadleaf model, grown to the size of an old peepal, with a thick buttressed trunk
