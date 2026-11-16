@@ -51,7 +51,20 @@ export function findFacade(px, pz, blocked, street, { search = .45, step = .03 }
     const d = Math.hypot(dx, dz);
     if (d < best && d <= search && blocked(px + dx, pz + dz)) { best = d; core = { x: px + dx, z: pz + dz }; }
   }
-  if (!core || !street) return null;
+  if (!core) return null;
+  // no mapped road near (a mall set back in its own compound): face the most open side instead
+  if (!street) {
+    let open = null;
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * Math.PI * 2, dx = Math.sin(a), dz = Math.cos(a);
+      let t = 0; while (t < 4 && blocked(core.x + dx * t, core.z + dz * t)) t += .02;
+      if (t >= 4) continue;
+      let run = 0; while (run < 1.2 && !blocked(core.x + dx * (t + run), core.z + dz * (t + run))) run += .05;
+      if (run >= .3 && (!open || t - run * .2 < open.score)) open = { score: t - run * .2, x: core.x + dx * (t + 1), z: core.z + dz * (t + 1) };
+    }
+    if (!open) return null;
+    street = open;
+  }
   let nx = street.x - core.x, nz = street.z - core.z;
   const L = Math.hypot(nx, nz); if (L < 1e-6) return null;
   nx /= L; nz /= L;

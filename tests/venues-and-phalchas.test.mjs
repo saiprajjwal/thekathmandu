@@ -15,6 +15,9 @@ test('a sign goes on the facade facing the street, at the roofline', () => {
   const f = findFacade(.5, -.1, building, { x: .5, z: -.6 });           // venue point just south, street further south
   assert.ok(f && Math.abs(f.z - 0) < .02 && f.nz < -.9);
   assert.equal(findFacade(5, 5, building, { x: 5, z: 4 }), null);       // nothing built there: no sign
+  const yard = (x, z) => building(x, z) || (z > -2 && z < 3 && (x < -.3 || x > 1.3));   // walled in except to the north
+  const g = findFacade(.5, .5, yard, null);                               // no road nearby: faces the open side
+  assert.ok(g && g.nz > .9);
   const top = roofHeight(.5, .5, 0, (x, z, y) => building(x, z) && y < .6);
   assert.ok(Math.abs(top - .6) < .03);
 });
