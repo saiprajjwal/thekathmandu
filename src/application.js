@@ -5536,7 +5536,7 @@ class Tc {
     } else if (t.enabled) {
       const s = this.keys,
         a = this.camera.position.distanceTo(t.target),
-        i = (s.has("ShiftLeft") || s.has("ShiftRight") ? 2.6 : 1) * (this.walkMode?.11:Math.max(8, a * .9)) * e;
+        i = (s.has("ShiftLeft") || s.has("ShiftRight") ? (this.walkMode?3:2.6) : 1) * (this.walkMode?.22:Math.max(8, a * .9)) * e;
       this.camera.getWorldDirection(this.fwd), this.fwd.y = 0, this.fwd.normalize(), this.right.crossVectors(this.fwd, this.camera.up).normalize(), this.tmp.set(0, 0, 0), (s.has("KeyW") || s.has("ArrowUp")) && this.tmp.add(this.fwd), (s.has("KeyS") || s.has("ArrowDown")) && this.tmp.sub(this.fwd), (s.has("KeyD") || s.has("ArrowRight")) && this.tmp.add(this.right), (s.has("KeyA") || s.has("ArrowLeft")) && this.tmp.sub(this.right), !this.walkMode && s.has("KeyE") && (this.tmp.y += .7), !this.walkMode && s.has("KeyQ") && (this.tmp.y -= .7);
       let n = 1;
       const o = this.joy;
