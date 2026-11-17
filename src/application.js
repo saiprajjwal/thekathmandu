@@ -7022,6 +7022,13 @@ class PedestrianSystem {
       const street = s.position.y - this.ground(s.position.x, s.position.z) < .6;
       this.seedRange = street ? 32 : 110;
       let n = street ? 24 : 12;
+      // at street level, about two thirds of everyone gather round you (enough for a busy lane, without
+      // drawing every figure in the valley at once); the rest stay spread over the city
+      if (street) {
+        let near = 0;
+        for (const p of this.people) (p.show || p.pos) && (p.show || p.pos).distanceTo(this.focus) < 40 && near++;
+        n = Math.min(n, Math.max(0, Math.round(a * .64) - near));
+      }
       for (let o = 0; o < a && n > 0; o++) {
         const r = this.people[this.rr = ((this.rr || 0) + 1) % a];
         (r.show || r.pos || this.focus).distanceTo(this.focus) > (street ? 40 : 140) && (this.seed(r, this.focus), n--);
