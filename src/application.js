@@ -6995,11 +6995,15 @@ class PedestrianSystem {
           o.yaw = c, o.at.copy(r), o.real ? i.m.makeScale(0, 0, 0) : (i.q.setFromAxisAngle(i.up, c), i.m.compose(r, i.q, i.one)), o.mesh.setMatrixAt(o.idx, i.m);
         },
         commit() {
-          for (const o of a) o.instanceMatrix.needsUpdate = !0, o.userData.attrs.aGait.needsUpdate = !0;
+          for (const o of a) {
+            o.instanceMatrix.needsUpdate = !0, o.userData.attrs.aGait.needsUpdate = !0;
+            // a sphere round all its people, so off-screen and far-away crowds are skipped when drawing
+            o.computeBoundingSphere(), o.boundingSphere.radius += .2, o.frustumCulled = !0;
+          }
         },
         setVisible(o) {
           n.visible = o;
-          for (const r of a) r.visible = o;
+          for (const r of a) r.visible = o && !r.userData.far;
         }
       };
     for (const o of e) o.grp = n, o.at = o.pos.clone(), o.yaw === void 0 && (o.yaw = 0);
@@ -7012,6 +7016,17 @@ class PedestrianSystem {
     for (const a of this.groups) if (a.visible) for (const i of a.items) i.real && this.real.pose(i, i.at, i.yaw, Math.max(0, i.gait ?? 0), i.speed ?? .07, e);
   }
   update(e, t, s) {
+    // Fixed crowds (temple steps, stalls, bus stops, squares) are only drawn within a few hundred metres;
+    // beyond that a person is a pixel or two, and there are thousands of them across the valley.
+    if (s && (this.farTimer = (this.farTimer ?? 0) - Math.min(e, .1)) <= 0) {
+      this.farTimer = .25;
+      const range = this.max <= 200 ? 22 : 34, cp = s.position;
+      for (const g of this.groups || []) for (const m of g.meshes) {
+        const bs = m.boundingSphere; if (!bs) continue;
+        const far = Math.hypot(cp.x - bs.center.x, cp.z - bs.center.z) - bs.radius > range || cp.y - bs.center.y > range * 1.6;
+        if (far !== !!m.userData.far) m.userData.far = far, m.visible = g.visible && !far;
+      }
+    }
     if (!this.people.length) return;
     e = Math.min(e, .1);
     const a = this.people.length,
