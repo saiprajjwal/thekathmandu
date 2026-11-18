@@ -91,3 +91,14 @@ html[lang="ne"] body { font-feature-settings: normal; }
 html[lang="ne"] .intro-caption { font-family: "Noto Serif Devanagari", "Noto Sans Devanagari", Georgia, serif; font-style: normal; }
 /* Devanagari joins its letters: no tracking or capitals in Nepali */
 html[lang="ne"] *:not(.intro-title):not(.intro-title *):not(.intro-local) { letter-spacing: normal !important; text-transform: none !important; }
+
+/* Walking on a phone or tablet: the city fills the screen. Only a small place pill with Exit stays at the top
+   (the tip fades after a few seconds), and the stick sits low in the corner. Everything else comes back on exit. */
+@media (pointer:coarse),(max-width:760px){
+  body.walking #topbar,body.walking #bottombar,body.walking #card,body.walking #panel,body.walking #tourbar,body.walking .minimap,body.walking .joy-ud{display:none!important}
+  body.walking .walk-hud{top:calc(10px + env(safe-area-inset-top));left:10px;transform:none;gap:8px;padding:6px 6px 6px 12px;border-radius:20px;max-width:calc(100vw - 20px)}
+  body.walking .walk-hud .walk-where{max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+  body.walking .walk-hud .walk-hint{max-width:none;font-size:11px;opacity:.85;transition:opacity .6s,max-width .6s}
+  body.walking .walk-hud.quiet .walk-hint{opacity:0;max-width:0;overflow:hidden;white-space:nowrap}
+  body.walking .walk-hud button{padding:7px 12px;font-size:12px}
+}
