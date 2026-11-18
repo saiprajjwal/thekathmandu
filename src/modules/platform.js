@@ -80,11 +80,17 @@ export function installPlatform(app,store){
   let orbitPose=null;
   const walkHud=document.createElement('section');walkHud.className='walk-hud glass';walkHud.hidden=true;walkHud.setAttribute('aria-label','Walking controls');
   const touch=typeof matchMedia!=='undefined'&&matchMedia('(pointer: coarse)').matches;
-  walkHud.innerHTML=`<span class="walk-where"></span><span class="walk-hint">${touch?'Left thumb to walk · drag on the right to look':'Walking · W A S D or arrows · Shift to hurry · drag to look'}</span><button type="button" aria-label="Return to aerial view">${touch?'✕ Exit':'Return to aerial view'}</button>`;
-  document.body.append(walkHud);walkHud.querySelector('button').addEventListener('click',()=>{exitWalking();canvas.focus();});
+  // How fast to get about: walk (2.6 m/s), run (8 m/s) or ride a scooter like half of Kathmandu (about 40 km/h)
+  const GEARS=[{k:1,label:'🚶 Walk'},{k:3,label:'🏃 Run'},{k:4.4,label:'🛵 Scooter'}];
+  walkHud.innerHTML=`<span class="walk-where"></span><span class="walk-hint">${touch?'Left thumb to move · drag on the right to look':'W A S D or arrows · Shift to run · V for scooter · drag to look'}</span><button type="button" class="walk-gear" aria-label="Change speed: walk, run or scooter">🚶 Walk</button><button type="button" class="walk-exit" aria-label="Return to aerial view">${touch?'✕ Exit':'Return to aerial view'}</button>`;
+  const gearBtn=walkHud.querySelector('.walk-gear');let gear=0;
+  const setGear=g=>{gear=g;app.rig.walkGear=GEARS[g].k;gearBtn.textContent=GEARS[g].label;store.emit('walk-gear',GEARS[g].label);};
+  gearBtn.addEventListener('click',()=>{setGear((gear+1)%GEARS.length);canvas.focus();});
+  addEventListener('keydown',e=>{if(!app.rig.walkMode||e.repeat||/input|textarea|select/i.test(e.target?.tagName||''))return;if(e.code==='KeyV')setGear(gear===2?0:2);});
+  document.body.append(walkHud);walkHud.querySelector('.walk-exit').addEventListener('click',()=>{exitWalking();canvas.focus();});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&app.rig.walkMode&&!panelOpen()){event.preventDefault();exitWalking();canvas.focus();}});
 
-  function exitWalking(restore=true){stopMovement();walkHud.hidden=true;document.body.classList.remove('walking');app.rig.walkMode=false;app.rig.controls.minDistance=3;app.camera.near=.3;app.camera.far=30000;app.camera.updateProjectionMatrix();if(restore&&orbitPose){app.camera.position.copy(orbitPose.position);app.rig.controls.target.copy(orbitPose.target);}walking.textContent='Walk near this place';walkStatus.textContent='Returned to the aerial view.';store.emit('walking',false);}
+  function exitWalking(restore=true){stopMovement();setGear(0);walkHud.hidden=true;document.body.classList.remove('walking');app.rig.walkMode=false;app.rig.controls.minDistance=3;app.camera.near=.3;app.camera.far=30000;app.camera.updateProjectionMatrix();if(restore&&orbitPose){app.camera.position.copy(orbitPose.position);app.rig.controls.target.copy(orbitPose.target);}walking.textContent='Walk near this place';walkStatus.textContent='Returned to the aerial view.';store.emit('walking',false);}
   const originalFlyTo=app.rig.flyTo.bind(app.rig);app.rig.flyTo=(...args)=>{if(app.rig.walkMode)exitWalking(false);return originalFlyTo(...args);};
   walking.addEventListener('click',()=>{if(app.rig.walkMode){exitWalking();return;}enterWalk(walkPlace.value,{fromDialog:true});});
   const say=text=>{walkStatus.textContent=text;if(!dialog.open)store.emit('toast',text);};
