@@ -7951,8 +7951,9 @@ function th(l, {
   }, !t) return;
   const s = document.createElement("style");
   s.textContent = `
-    .joy { position: fixed; left: 18px; bottom: calc(236px + env(safe-area-inset-bottom)); width: 116px; height: 116px; border-radius: 50%;
-      transition: opacity .2s; }
+    .joy { position: fixed; left: 16px; bottom: calc(230px + env(safe-area-inset-bottom)); width: 100px; height: 100px; border-radius: 50%;
+      transition: opacity .2s; opacity: .7; }
+    .joy.drag { opacity: 1; }
     body.walking .joy { left: 22px; bottom: calc(30px + env(safe-area-inset-bottom)); width: 104px; height: 104px; opacity: .55; }
     body.walking .joy.drag { opacity: 1; }
     .joy-zone { position: fixed; left: 0; bottom: 0; width: 46vw; height: 42vh; z-index: 29; touch-action: none; display: none; }
@@ -7967,9 +7968,9 @@ function th(l, {
     .joy .hint { position: absolute; inset: 0; color: rgba(255,255,255,.55); font: 600 10px/1 system-ui; letter-spacing: .08em; pointer-events: none; }
     .joy .hint span { position: absolute; left: 50%; transform: translateX(-50%); }
     .joy .hint .f { top: 8px; } .joy .hint .b { bottom: 8px; }
-    .joy-ud { position: fixed; left: 146px; bottom: calc(246px + env(safe-area-inset-bottom)); display: none; flex-direction: column; gap: 10px; z-index: 30; }
+    .joy-ud { position: fixed; left: 126px; bottom: calc(236px + env(safe-area-inset-bottom)); opacity: .75; display: none; flex-direction: column; gap: 10px; z-index: 30; }
     .joy-ud.on { display: flex; }
-    .joy-ud button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(20,18,16,.32);
+    .joy-ud button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(20,18,16,.32);
       backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; font-size: 18px; touch-action: none; }
   `, document.head.appendChild(s);
   const a = document.createElement("div");
