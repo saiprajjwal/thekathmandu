@@ -14028,7 +14028,7 @@ async function od() {
         templeProx: Ka,
         night: Vt.night,
         traffic: Va
-      });placeSounds.update(T, { x: me.x, z: me.z, altitude: Ft });stalls.update(T);venueSigns.update(T);busPhalchas.update(T);newRoad.update(T);frameProfile?.mark("audio");
+      });placeSounds.update(T, { x: me.x, z: me.z, altitude: Ft });stalls.update(T);venueSigns.update(T);busPhalchas.update(T);newRoad.update(T);durbarMarg.update(T);frameProfile?.mark("audio");
       // Shadows: redraw every other frame while exploring (the sun barely moves between frames; this halves
       // the shadow pass). Film renders update them every frame so videos stay frame-exact.
       t.shadowMap.autoUpdate = !1, Mt.shadowTick = (Mt.shadowTick || 0) + 1, (Be.active || Mt.shadowTick % 2 === 0) && (t.shadowMap.needsUpdate = !0);
