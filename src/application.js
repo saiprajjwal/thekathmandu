@@ -6336,9 +6336,10 @@ function q(l, {
   for (let d = 0; d < n; d++) o.set(e, d * 3);
   return i.setAttribute("color", new H(o, 3)), i.setAttribute("aPart", new H(r, 1)), i.setAttribute("aTint", new H(c, 1)), i.setAttribute("aSkinM", new H(h, 1)), i;
 }
-const Bc = 12,
-  Yt = (l, e, t, s, a = 0, i = 0, n = 10) => new CylinderGeometry(e * ee, l * ee, (s - t) * ee, n, 1, !1).translate(a * ee, (t + s) / 2 * ee, i * ee),
-  Ze = (l, e, t = 0, s = 0, a = 1, i = 1, n = 1, o = 10, r = 7) => new SphereGeometry(l * ee, o, r).scale(a, i, n).translate(t * ee, e * ee, s * ee);
+// crowd figures are small on screen; 10 sides per lathed body part reads as round (was 12)
+const Bc = 10,
+  Yt = (l, e, t, s, a = 0, i = 0, n = 8) => new CylinderGeometry(e * ee, l * ee, (s - t) * ee, n, 1, !1).translate(a * ee, (t + s) / 2 * ee, i * ee),
+  Ze = (l, e, t = 0, s = 0, a = 1, i = 1, n = 1, o = 8, r = 6) => new SphereGeometry(l * ee, o, r).scale(a, i, n).translate(t * ee, e * ee, s * ee);
 function js(l, e = .72, t = 0, s = Bc) {
   const a = new yr(l.map(([i, n]) => new re(i * ee, n * ee)), s);
   return a.scale(1, 1, e), a.translate(0, 0, t * ee), a;
@@ -6995,11 +6996,15 @@ class PedestrianSystem {
           o.yaw = c, o.at.copy(r), o.real ? i.m.makeScale(0, 0, 0) : (i.q.setFromAxisAngle(i.up, c), i.m.compose(r, i.q, i.one)), o.mesh.setMatrixAt(o.idx, i.m);
         },
         commit() {
-          for (const o of a) o.instanceMatrix.needsUpdate = !0, o.userData.attrs.aGait.needsUpdate = !0;
+          for (const o of a) {
+            o.instanceMatrix.needsUpdate = !0, o.userData.attrs.aGait.needsUpdate = !0;
+            // a sphere round all its people, so off-screen and far-away crowds are skipped when drawing
+            o.computeBoundingSphere(), o.boundingSphere.radius += .2, o.frustumCulled = !0;
+          }
         },
         setVisible(o) {
           n.visible = o;
-          for (const r of a) r.visible = o;
+          for (const r of a) r.visible = o && !r.userData.far;
         }
       };
     for (const o of e) o.grp = n, o.at = o.pos.clone(), o.yaw === void 0 && (o.yaw = 0);
@@ -7012,6 +7017,17 @@ class PedestrianSystem {
     for (const a of this.groups) if (a.visible) for (const i of a.items) i.real && this.real.pose(i, i.at, i.yaw, Math.max(0, i.gait ?? 0), i.speed ?? .07, e);
   }
   update(e, t, s) {
+    // Fixed crowds (temple steps, stalls, bus stops, squares) are only drawn within a few hundred metres;
+    // beyond that a person is a pixel or two, and there are thousands of them across the valley.
+    if (s && (this.farTimer = (this.farTimer ?? 0) - Math.min(e, .1)) <= 0) {
+      this.farTimer = .25;
+      const range = this.max <= 200 ? 22 : 34, cp = s.position;
+      for (const g of this.groups || []) for (const m of g.meshes) {
+        const bs = m.boundingSphere; if (!bs) continue;
+        const far = Math.hypot(cp.x - bs.center.x, cp.z - bs.center.z) - bs.radius > range || cp.y - bs.center.y > range * 1.6;
+        if (far !== !!m.userData.far) m.userData.far = far, m.visible = g.visible && !far;
+      }
+    }
     if (!this.people.length) return;
     e = Math.min(e, .1);
     const a = this.people.length,
