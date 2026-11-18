@@ -6336,9 +6336,10 @@ function q(l, {
   for (let d = 0; d < n; d++) o.set(e, d * 3);
   return i.setAttribute("color", new H(o, 3)), i.setAttribute("aPart", new H(r, 1)), i.setAttribute("aTint", new H(c, 1)), i.setAttribute("aSkinM", new H(h, 1)), i;
 }
-const Bc = 12,
-  Yt = (l, e, t, s, a = 0, i = 0, n = 10) => new CylinderGeometry(e * ee, l * ee, (s - t) * ee, n, 1, !1).translate(a * ee, (t + s) / 2 * ee, i * ee),
-  Ze = (l, e, t = 0, s = 0, a = 1, i = 1, n = 1, o = 10, r = 7) => new SphereGeometry(l * ee, o, r).scale(a, i, n).translate(t * ee, e * ee, s * ee);
+// crowd figures are small on screen; 10 sides per lathed body part reads as round (was 12)
+const Bc = 10,
+  Yt = (l, e, t, s, a = 0, i = 0, n = 8) => new CylinderGeometry(e * ee, l * ee, (s - t) * ee, n, 1, !1).translate(a * ee, (t + s) / 2 * ee, i * ee),
+  Ze = (l, e, t = 0, s = 0, a = 1, i = 1, n = 1, o = 8, r = 6) => new SphereGeometry(l * ee, o, r).scale(a, i, n).translate(t * ee, e * ee, s * ee);
 function js(l, e = .72, t = 0, s = Bc) {
   const a = new yr(l.map(([i, n]) => new re(i * ee, n * ee)), s);
   return a.scale(1, 1, e), a.translate(0, 0, t * ee), a;
