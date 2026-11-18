@@ -21,6 +21,7 @@ const ROAD_HALF=[.45,.35,.25,.15];   // half of the road LOD widths
 function streetLines(x,z,r=6){const all=globalThis.__ek?.roadLife?.roads||[];const lod=all.filter(o=>Math.abs(o.mx-x)<r+8&&Math.abs(o.mz-z)<r+8).map(o=>({pts:o.pts.map(([px,pz])=>({x:px,z:pz})),half:ROAD_HALF[o.c]??.22,c:o.c}));const lanes=(globalThis.__ek?.traffic?.lanes||[]).filter(l=>!l.bridge&&!(l.layer>0)&&Math.abs(l.p[0].x-x)<r+8&&Math.abs(l.p[0].z-z)<r+8).map(l=>({pts:l.p,half:(l.widthMetres||9)/24}));return lod.concat(lanes);}
 import {installBusPhalchas} from '../bus-phalcha.js';
 import {installNewRoad} from '../new-road.js';
+import {installDurbarMarg} from '../durbar-marg.js';
 let newRoadTree=null;
 import {bestView} from '../camera-framing.js';
 import {composeFrame, drawCaptions, drawBeats, shotTime, timelapseAt} from '../film-styles.js';
@@ -13639,6 +13640,7 @@ async function od() {
     venueSigns = installVenueSigns({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), collision: () => Te.collision }),
     busPhalchas = installBusPhalchas({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), pedestrians: Q, building: Object.assign((x, z) => buildingTopAt(Te.collision, x, z), { ready: () => !!Te.collision?.chunkGrid }) }),
     newRoad = installNewRoad({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), pedestrians: Q, loadTree: () => (newRoadTree ||= Hs("assets/trees/tree_broadleaf.glb").then(g => g.scene)), building: Object.assign((x, z) => buildingTopAt(Te.collision, x, z), { ready: () => !!Te.collision?.chunkGrid }) }),
+    durbarMarg = installDurbarMarg({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), lanes: () => Te.traffic?.lanes || [], collision: () => Te.collision, loadTree: () => (newRoadTree ||= Hs("assets/trees/tree_broadleaf.glb").then(g => g.scene)) }),
     k = new Qc(s, a, u, V),
     P = new Yc({
       scene: s,
@@ -14071,7 +14073,7 @@ async function od() {
   if(Ce.cars)Ce.cars.masks=K.masks;
   Te.platform=installPlatform(Te,z);
   Te.liveTime=installLiveTime(Te,z);
-  Te.photo=installPhotoMode(Te,z);Te.clip=installShareClip(Te,z,Te.photo);Te.placeSounds=placeSounds;Te.stalls=stalls;Te.venueSigns=venueSigns;Te.busPhalchas=busPhalchas;Te.newRoad=newRoad;Te.audio=V;
+  Te.photo=installPhotoMode(Te,z);Te.clip=installShareClip(Te,z,Te.photo);Te.placeSounds=placeSounds;Te.stalls=stalls;Te.venueSigns=venueSigns;Te.busPhalchas=busPhalchas;Te.newRoad=newRoad;Te.durbarMarg=durbarMarg;Te.audio=V;
   Te.cityLife=installCityLife(Te,z);
 }
 od().catch(l => {
