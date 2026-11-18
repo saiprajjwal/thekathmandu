@@ -41,10 +41,15 @@ export function createCivicArchitecture(T,data,terrain){
  roof(T,group,px,py+1.43,pz,1.44,1.04,.16,roofMat);roof(T,group,px,py+1.61,pz,.73,.56,.1,roofMat);batch.column(iron,px,py+1.78,pz,.012,.12);
  colliders.push({id:'CivicNarayanhiti_Pavilion',bounds:[px-.73,pz-.54,py+.64,px+.73,pz+.54,py+1.84]},{id:'CivicNarayanhiti_Spire',bounds:[px+1.12,pz-.02,py+.63,px+1.34,pz+.22,py+2.3]});
  // Separate slender ceremonial tower is characteristic of the real facade.
- for(const [y,h,w]of [[1.18,1.08,.17],[1.76,.35,.13],[2.02,.2,.09]])batch.box(pink,px+1.23,py+y,pz+.1,w,h,w);batch.column(iron,px+1.23,py+2.2,pz+.1,.009,.16);
+ for(const [y,h,w]of [[1.18,1.08,.17],[1.76,.35,.13],[2.02,.2,.09]])batch.box(pink,px+1.23,py+y,pz+.1,w,h,w);
+ // the tower's tiered, temple-style roofs with deep eaves, crowned by a gilded finial
+ for(const [y,w,r]of [[1.72,.27,.05],[1.935,.21,.045],[2.12,.15,.05]])roof(T,group,px+1.23,py+y,pz+.1,w,w,r,roofMat);
+ const gilt=batch.material('gilded finial',0xd4a63a,.3,.85);batch.column(gilt,px+1.23,py+2.2,pz+.1,.012,.06);batch.column(gilt,px+1.23,py+2.25,pz+.1,.007,.05);batch.column(gilt,px,py+1.74,pz,.014,.05);
  // The mapped south entrance replaces the oversized gate at the obsolete eastern location.
  const entrance=mappedPoints([data.narayanhitiGate.point])[0],ey=terrain.heightAt(entrance.x,entrance.z);
  for(const side of [-1,1]){batch.box(pink,entrance.x+side*.37,ey+.18,entrance.z,.09,.36,.12);batch.box(iron,entrance.x+side*.22,ey+.11,entrance.z,.29,.22,.012);}roof(T,group,entrance.x,ey+.37,entrance.z,.93,.34,.08,roofMat);
+ // the gate's lanterns on the piers and gilded crowns on the roof, where Durbar Marg ends
+ {const lamp=batch.material('gate lanterns',0xfff1c4);lamp.emissive?.set?.(0xffcf70);if('emissiveIntensity' in lamp)lamp.emissiveIntensity=1;const gold=batch.material('gate gilt',0xd4a63a,.3,.85);for(const side of [-1,1]){batch.box(lamp,entrance.x+side*.37,ey+.39,entrance.z,.035,.05,.035);batch.column(gold,entrance.x+side*.37,ey+.43,entrance.z,.008,.03);}batch.column(gold,entrance.x,ey+.46,entrance.z,.01,.05);}
  boundary(data.narayanhitiBoundary,[data.narayanhitiGate],'Narayanhiti');
  for(const drive of data.narayanhitiApproaches){const points=mappedPoints(drive.points);for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],length=Math.hypot(b.x-a.x,b.z-a.z);batch.box(path,(a.x+b.x)/2,terrain.heightAt((a.x+b.x)/2,(a.z+b.z)/2)+.009,(a.z+b.z)/2,.45,.012,length,Math.atan2(b.x-a.x,b.z-a.z));}}
  // Continuous window rhythm across the broad, low palace wings.
