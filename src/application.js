@@ -5518,6 +5518,13 @@ class Tc {
       };
     });
   }
+  // The thumb-stick, eased so walking starts and stops smoothly instead of jumping to speed.
+  smoothJoy(e) {
+    const j = this.joy; if (!j) return j;
+    const s = this.joyEase || (this.joyEase = { x: 0, y: 0, up: 0 }), k = Math.min(1, e * (j.x || j.y || j.up ? 9 : 14));
+    for (const c of ["x", "y", "up"]) s[c] += (j[c] - s[c]) * k, Math.abs(s[c]) < .003 && !j[c] && (s[c] = 0);
+    return s;
+  }
   cancelFlight() {
     if (this.flight) {
       const e = this.flight.resolve;
@@ -5540,8 +5547,8 @@ class Tc {
         i = (s.has("ShiftLeft") || s.has("ShiftRight") ? (this.walkMode?3:2.6) : 1) * (this.walkMode?.22:Math.max(8, a * .9)) * e;
       this.camera.getWorldDirection(this.fwd), this.fwd.y = 0, this.fwd.normalize(), this.right.crossVectors(this.fwd, this.camera.up).normalize(), this.tmp.set(0, 0, 0), (s.has("KeyW") || s.has("ArrowUp")) && this.tmp.add(this.fwd), (s.has("KeyS") || s.has("ArrowDown")) && this.tmp.sub(this.fwd), (s.has("KeyD") || s.has("ArrowRight")) && this.tmp.add(this.right), (s.has("KeyA") || s.has("ArrowLeft")) && this.tmp.sub(this.right), !this.walkMode && s.has("KeyE") && (this.tmp.y += .7), !this.walkMode && s.has("KeyQ") && (this.tmp.y -= .7);
       let n = 1;
-      const o = this.joy;
-      if (o && (o.x || o.y || o.up) && (this.tmp.addScaledVector(this.fwd, o.y).addScaledVector(this.right, o.x), this.tmp.y += this.walkMode?0:o.up * .7, n = Math.min(1, Math.hypot(o.x, o.y, o.up * .7)), n *= n), this.tmp.lengthSq() > 0 && (this.tmp.normalize().multiplyScalar(i * n), t.target.add(this.tmp), this.camera.position.add(this.tmp)), this.autoOrbit && !getPreferences().reducedMotion && !getPreferences().calmScene) {
+      const o = this.smoothJoy(e);
+      if (o && (o.x || o.y || o.up) && (this.tmp.addScaledVector(this.fwd, o.y).addScaledVector(this.right, o.x), this.tmp.y += this.walkMode?0:o.up * .7, n = Math.min(1, Math.hypot(o.x, o.y, o.up * .7)), n = n < .1 ? 0 : Math.pow((n - .1) / .9, 1.35)), this.tmp.lengthSq() > 0 && (this.tmp.normalize().multiplyScalar(i * n), t.target.add(this.tmp), this.camera.position.add(this.tmp)), this.autoOrbit && !getPreferences().reducedMotion && !getPreferences().calmScene) {
         const r = this.camera.position.clone().sub(t.target);
         r.applyAxisAngle(Ha.DEFAULT_UP, this.autoOrbit * e), this.camera.position.copy(t.target).add(r);
       }
@@ -7944,7 +7951,14 @@ function th(l, {
   }, !t) return;
   const s = document.createElement("style");
   s.textContent = `
-    .joy { position: fixed; left: 18px; bottom: calc(236px + env(safe-area-inset-bottom)); width: 116px; height: 116px; border-radius: 50%;
+    .joy { position: fixed; left: 16px; bottom: calc(230px + env(safe-area-inset-bottom)); width: 100px; height: 100px; border-radius: 50%;
+      transition: opacity .2s; opacity: .7; }
+    .joy.drag { opacity: 1; }
+    body.walking .joy { left: 22px; bottom: calc(30px + env(safe-area-inset-bottom)); width: 104px; height: 104px; opacity: .55; }
+    body.walking .joy.drag { opacity: 1; }
+    .joy-zone { position: fixed; left: 0; bottom: 0; width: 46vw; height: 42vh; z-index: 29; touch-action: none; display: none; }
+    body.walking .joy-zone { display: block; }
+    .joy {
       background: rgba(20,18,16,.32); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       touch-action: none; z-index: 30; display: none; }
     .joy.on { display: block; }
@@ -7954,9 +7968,9 @@ function th(l, {
     .joy .hint { position: absolute; inset: 0; color: rgba(255,255,255,.55); font: 600 10px/1 system-ui; letter-spacing: .08em; pointer-events: none; }
     .joy .hint span { position: absolute; left: 50%; transform: translateX(-50%); }
     .joy .hint .f { top: 8px; } .joy .hint .b { bottom: 8px; }
-    .joy-ud { position: fixed; left: 146px; bottom: calc(246px + env(safe-area-inset-bottom)); display: none; flex-direction: column; gap: 10px; z-index: 30; }
+    .joy-ud { position: fixed; left: 126px; bottom: calc(236px + env(safe-area-inset-bottom)); opacity: .75; display: none; flex-direction: column; gap: 10px; z-index: 30; }
     .joy-ud.on { display: flex; }
-    .joy-ud button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(20,18,16,.32);
+    .joy-ud button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(20,18,16,.32);
       backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; font-size: 18px; touch-action: none; }
   `, document.head.appendChild(s);
   const a = document.createElement("div");
@@ -7964,6 +7978,7 @@ function th(l, {
   const i = a.querySelector(".knob"),
     n = document.createElement("div");
   n.className = "joy-ud", n.innerHTML = '<button aria-label="Rise">↑</button><button aria-label="Descend">↓</button>', document.body.append(a, n);
+  const zone = document.createElement("div"); zone.className = "joy-zone"; zone.setAttribute("aria-hidden", "true"); document.body.append(zone);
   z.on("walking",active=>n.classList.toggle("on",!active&&a.classList.contains("on")));
   let o = null,
     r = 0,
@@ -7976,16 +7991,27 @@ function th(l, {
       A > h && (w *= h / A, S *= h / A), i.style.transform = `translate(${w}px, ${S}px)`, l.joy.x = w / h, l.joy.y = -S / h;
     };
   a.addEventListener("pointerdown", x => {
-    o = x.pointerId, a.setPointerCapture(o), i.classList.add("drag");
+    o = x.pointerId, a.setPointerCapture(o), i.classList.add("drag"), a.classList.add("drag");
     const w = a.getBoundingClientRect();
     r = w.left + w.width / 2, c = w.top + w.height / 2, d(x), l.cancelFlight(), x.preventDefault(), x.stopPropagation();
   }), a.addEventListener("pointermove", x => {
     x.pointerId === o && (d(x), x.preventDefault());
   });
+  // walking: put a thumb down anywhere in the lower left and the stick centres under it
+  zone.addEventListener("pointerdown", x => {
+    o = x.pointerId, zone.setPointerCapture(o), i.classList.add("drag"), a.classList.add("drag");
+    r = x.clientX, c = x.clientY;
+    a.style.left = r - a.offsetWidth / 2 + "px", a.style.top = c - a.offsetHeight / 2 + "px", a.style.bottom = "auto";
+    d(x), l.cancelFlight(), x.preventDefault(), x.stopPropagation();
+  }), zone.addEventListener("pointermove", x => {
+    x.pointerId === o && (d(x), x.preventDefault());
+  });
+  const home = () => { a.style.left = a.style.top = a.style.bottom = ""; a.classList.remove("drag"); };
   const f = x => {
-    x.pointerId === o && (o = null, i.classList.remove("drag"), i.style.transform = "", l.joy.x = l.joy.y = 0);
+    x.pointerId === o && (o = null, i.classList.remove("drag"), i.style.transform = "", l.joy.x = l.joy.y = 0, home());
   };
-  const resetTouch=()=>{o=null;i.classList.remove("drag");i.style.transform="";l.joy.x=l.joy.y=l.joy.up=0;};
+  zone.addEventListener("pointerup", f), zone.addEventListener("pointercancel", f), zone.addEventListener("lostpointercapture", f);
+  const resetTouch=()=>{o=null;i.classList.remove("drag");i.style.transform="";l.joy.x=l.joy.y=l.joy.up=0;home();};
   a.addEventListener("lostpointercapture",resetTouch);
   addEventListener("blur",resetTouch);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)resetTouch();});
