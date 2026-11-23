@@ -40,3 +40,20 @@ test('Pipal Bot stands on open ground by the road, never inside a building', () 
   assert.equal(openSpot(0, .5, shops, null), null);
   assert.ok(PIPAL_BOT.height > 1 && PIPAL_BOT.lat > 27.70 && PIPAL_BOT.lon > 85.30);
 });
+import { westRoundabout } from '../src/modules/new-road.js';
+import { leanFor, engineHz } from '../src/modules/scooter.js';
+test('the Juddha statue goes in the small loop at New Road\'s west end', () => {
+  const lanes = [{ name: 'New Road', p: [{ x: 60, z: 8 }, { x: 40, z: 6 }, { x: 26.2, z: 4.5 }, { x: 25.2, z: 3.9 }, { x: 26.2, z: 4.0 }] }, { name: 'Other', p: [{ x: 0, z: 0 }, { x: 1, z: 1 }] }];
+  const c = westRoundabout(lanes);
+  assert.ok(c && c.x > 25 && c.x < 26.3 && c.z > 3.8 && c.z < 4.6);
+  const ring = { p: Array.from({ length: 24 }, (_, i) => ({ x: 24.35 + Math.cos(i / 24 * 6.283) * .85, z: 3.75 + Math.sin(i / 24 * 6.283) * .85 })) };
+  const r = westRoundabout([...lanes, ring]);
+  assert.ok(Math.abs(r.x - 24.35) < .02 && Math.abs(r.z - 3.75) < .02 && r.r > .2 && r.r < .5);
+  assert.equal(westRoundabout([]), null);
+});
+test('the scooter leans into turns and its engine climbs with speed', () => {
+  assert.equal(leanFor(0, 10), 0);
+  assert.ok(leanFor(1, 10) < 0 && leanFor(-1, 10) > 0);
+  assert.ok(Math.abs(leanFor(50, 30)) <= .16 + 1e-9);
+  assert.ok(engineHz(0) < engineHz(5) && engineHz(5) < engineHz(11));
+});

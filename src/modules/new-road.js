@@ -16,7 +16,28 @@ export function openSpot(px, pz, blocked, road, { clear = .12 } = {}) {
   return null;
 }
 
-export function installNewRoad({ THREE, scene, toWorld, ground, building, roads, loadTree, pedestrians }) {
+// The statue of Juddha Shumsher Rana, the prime minister who built New Road after the 1934 earthquake (it was
+// first called Juddha Sadak), stands on the road's westernmost roundabout. We find that roundabout from the
+// mapped New Road lanes (the small loop at its west end) and set the statue in its middle: a bronze figure in
+// Rana court dress with the plumed crown, on a stone pedestal inside a low railing.
+export function westRoundabout(lanes, name = 'New Road') {
+  const pts = lanes.filter(l => l.name === name).flatMap(l => l.p);
+  if (pts.length < 3) return null;
+  const w = pts.reduce((a, p) => (p.x < a.x ? p : a));
+  // the roundabout is the ring of unnamed lanes the road runs into at its west end
+  const ring = lanes.filter(l => !l.name).flatMap(l => l.p).filter(p => Math.hypot(p.x - w.x, p.z - w.z) < 2.2);
+  if (ring.length >= 8) {
+    // the middle of the ring's extent (its points are not evenly spaced round it)
+    const xs = ring.map(p => p.x), zs = ring.map(p => p.z), x = (Math.min(...xs) + Math.max(...xs)) / 2, z = (Math.min(...zs) + Math.max(...zs)) / 2;
+    const r = ring.reduce((a, p) => a + Math.hypot(p.x - x, p.z - z), 0) / ring.length;
+    if (r > .2 && r < 1.8) return { x, z, r: Math.max(.08, Math.min(.3, r - .4)) };
+  }
+  const end = pts.filter(p => p.x < w.x + 1.2);
+  const x = end.reduce((a, p) => a + p.x, 0) / end.length, z = end.reduce((a, p) => a + p.z, 0) / end.length;
+  return { x, z, r: .1 };
+}
+
+export function installNewRoad({ THREE, scene, toWorld, ground, building, roads, loadTree, pedestrians, lanes = () => [] }) {
   const group = new THREE.Group(); group.name = 'new-road-pipal-bot'; scene.add(group);
   const w = toWorld(PIPAL_BOT.lat, PIPAL_BOT.lon), state = { done: false, tries: 0, at: null, target: { x: w.x, z: w.z } };
   const at = (mesh, x, y, z) => { mesh.position.set(x, y, z); return mesh; };
@@ -92,10 +113,37 @@ export function installNewRoad({ THREE, scene, toWorld, ground, building, roads,
     state.at = { x: spot.x, y, z: spot.z };
     return true;
   }
-  let timer = 2, busy = false;
+  function buildStatue() {
+    const c = westRoundabout(lanes()); if (!c) return false;
+    const y = ground(c.x, c.z), root = new THREE.Group(); root.position.set(c.x, y, c.z);
+    const stone = std('#a49d90', .85), dark = std('#6f6a62', .9), bronze = std('#5a4a2c', .45, .75), gilt = std('#b08a3c', .35, .85), rail = std('#2b2b2b', .5, .5);
+    const m = (geo, mat, x, yy, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, yy, z); o.castShadow = true; o.receiveShadow = true; root.add(o); return o; };
+    // round kerb with flowers, a stepped pedestal and the column
+    m(new THREE.CylinderGeometry(c.r, c.r + .006, .012, 32), dark, 0, .006, 0);
+    m(new THREE.TorusGeometry(c.r * .78, .012, 6, 32), std('#d9822b', .9), 0, .016, 0).rotation.x = Math.PI / 2;   // marigolds
+    for (const [w, h, yy] of [[.085, .02, .022], [.07, .02, .042], [.05, .2, .152]]) m(new THREE.BoxGeometry(w, h, w), stone, 0, yy, 0);
+    m(new THREE.BoxGeometry(.058, .012, .058), stone, 0, .258, 0);
+    for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; m(new THREE.CylinderGeometry(.0018, .0018, .03, 4), rail, Math.cos(a) * c.r * .92, .027, Math.sin(a) * c.r * .92); }
+    m(new THREE.TorusGeometry(c.r * .92, .0016, 4, 40), rail, 0, .04, 0).rotation.x = Math.PI / 2;
+    // the figure (about 2.2 m): legs, long court coat, sash, arms, head, plumed crown
+    const f = .264;
+    for (const s of [-1, 1]) m(new THREE.CylinderGeometry(.0065, .0075, .07, 10), bronze, s * .009, f + .035, 0);
+    m(new THREE.CylinderGeometry(.016, .022, .085, 14), bronze, 0, f + .105, 0);
+    m(new THREE.CylinderGeometry(.017, .016, .04, 14), bronze, 0, f + .165, 0);
+    m(new THREE.BoxGeometry(.004, .05, .036), gilt, .006, f + .155, .01).rotation.z = .6;                         // sash
+    for (const s of [-1, 1]) { const arm = m(new THREE.CylinderGeometry(.005, .0045, .07, 8), bronze, s * .022, f + .15, s > 0 ? .008 : 0); arm.rotation.z = s * .12; if (s > 0) arm.rotation.x = -.25; }
+    m(new THREE.SphereGeometry(.011, 12, 10), bronze, 0, f + .198, 0);
+    m(new THREE.CylinderGeometry(.012, .011, .012, 12), gilt, 0, f + .212, 0);                                   // crown
+    const plume = m(new THREE.ConeGeometry(.007, .05, 8), gilt, -.004, f + .24, -.004); plume.rotation.z = .35;   // the bird-of-paradise plume
+    root.rotation.y = Math.PI / 2;     // facing east, down New Road
+    group.add(root); state.statue = { x: c.x, z: c.z };
+    return true;
+  }
+  let timer = 2, busy = false, statueTries = 0;
   return {
     group, state,
     update(dt = .016) {
+      if (!state.statue && lanes().length && statueTries++ < 400) buildStatue();
       if (state.done || busy || (timer -= dt) > 0) return;
       timer = 2;
       if (!building.ready() || state.tries++ > 300) return;
