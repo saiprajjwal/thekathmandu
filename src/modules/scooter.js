@@ -38,17 +38,19 @@ export function installScooter({ THREE, scene, camera, rig, audio }) {
   const mat = (color, rough = .5, metal = 0) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, depthTest: false });
   const body = mat('#b3261e', .35, .1), black = mat('#1a1a1a', .6), chrome = mat('#cfd3d6', .2, .9), glass = mat('#9fd3ff', .1, .3);
   const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.renderOrder = 999; cockpit.add(o); return o; };
-  // handlebar, grips, headset with the speedometer, mirrors on stalks, front panel
-  add(new THREE.CylinderGeometry(.0016, .0016, .07, 10), chrome, 0, -.036, -.058, 0, 0, Math.PI / 2);
+  // handlebar, grips, headset with the speedometer, mirrors on stalks, front panel; laid out to sit along the
+  // bottom of a 42° view (the camera's field), the way you see your own bars when riding
+  add(new THREE.CylinderGeometry(.0012, .0012, .066, 10), chrome, 0, -.0195, -.06, 0, 0, Math.PI / 2);
   for (const s of [-1, 1]) {
-    add(new THREE.CylinderGeometry(.0024, .0024, .014, 10), black, s * .032, -.036, -.058, 0, 0, Math.PI / 2);
-    add(new THREE.CylinderGeometry(.0007, .0007, .02, 6), chrome, s * .026, -.027, -.06, 0, 0, s * .35);
-    add(new THREE.CylinderGeometry(.0055, .0055, .0012, 16), glass, s * .03, -.017, -.061, Math.PI / 2 - .15, 0, 0);
+    add(new THREE.CylinderGeometry(.0019, .0019, .012, 10), black, s * .03, -.0195, -.06, 0, 0, Math.PI / 2);
+    add(new THREE.CylinderGeometry(.0005, .0005, .012, 6), chrome, s * .024, -.0135, -.061, 0, 0, s * .4);
+    add(new THREE.CircleGeometry(.0032, 18), glass, s * .028, -.0075, -.0615, -.1, s * -.25, 0);
+    add(new THREE.RingGeometry(.0032, .0038, 18), black, s * .028, -.0075, -.0614, -.1, s * -.25, 0);
   }
-  add(new THREE.BoxGeometry(.03, .012, .018), body, 0, -.042, -.062, -.25);
+  add(new THREE.BoxGeometry(.022, .006, .012), body, 0, -.0225, -.059, -.3);
   const dial = dialTexture(THREE);
-  add(new THREE.CircleGeometry(.0065, 24), new THREE.MeshBasicMaterial({ map: dial.map, depthTest: false, transparent: true }), 0, -.0345, -.0595, -.6);
-  add(new THREE.BoxGeometry(.05, .03, .006), body, 0, -.062, -.07, -.35);          // the front panel below
+  add(new THREE.CircleGeometry(.0042, 24), new THREE.MeshBasicMaterial({ map: dial.map, depthTest: false, transparent: true }), 0, -.0195, -.0565, -.55);
+  add(new THREE.BoxGeometry(.05, .02, .006), body, 0, -.034, -.066, -.35);          // the front panel below
   cockpit.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; } });
 
   let on = false, last = null, lastYaw = null, lean = 0, speed = 0, dialT = 0, engine = null;
