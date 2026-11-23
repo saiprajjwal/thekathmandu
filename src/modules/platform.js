@@ -134,7 +134,7 @@ export function installPlatform(app,store){
   app.rig.update=delta=>{
     cameraBefore.copy(app.camera.position);if(panelOpen())stopMovement();originalUpdate(delta);
     if(app.rig.walkMode&&app.collision){
-      const desired=app.camera.position.clone(),resolved=resolveWalk(app.collision,cameraBefore,desired);
+      const desired=app.camera.position.clone(),resolved=resolveWalk(app.collision,cameraBefore,desired,{eyeHeight:app.rig.eyeHeight??.15});
       app.camera.position.set(resolved.x,resolved.y,resolved.z);
       app.rig.controls.target.add(app.camera.position.clone().sub(desired));
       app.camera.lookAt(app.rig.controls.target);
