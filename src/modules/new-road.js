@@ -23,10 +23,17 @@ export function openSpot(px, pz, blocked, road, { clear = .12 } = {}) {
 export function westRoundabout(lanes, name = 'New Road') {
   const pts = lanes.filter(l => l.name === name).flatMap(l => l.p);
   if (pts.length < 3) return null;
-  const minX = Math.min(...pts.map(p => p.x)), end = pts.filter(p => p.x < minX + 1.2);
-  if (end.length < 3) return null;
+  const w = pts.reduce((a, p) => (p.x < a.x ? p : a));
+  // the roundabout is the ring of unnamed lanes the road runs into at its west end
+  const ring = lanes.filter(l => !l.name).flatMap(l => l.p).filter(p => Math.hypot(p.x - w.x, p.z - w.z) < 2.2);
+  if (ring.length >= 8) {
+    const x = ring.reduce((a, p) => a + p.x, 0) / ring.length, z = ring.reduce((a, p) => a + p.z, 0) / ring.length;
+    const r = ring.reduce((a, p) => a + Math.hypot(p.x - x, p.z - z), 0) / ring.length;
+    if (r > .2 && r < 1.8) return { x, z, r: Math.max(.08, Math.min(.3, r - .4)) };
+  }
+  const end = pts.filter(p => p.x < w.x + 1.2);
   const x = end.reduce((a, p) => a + p.x, 0) / end.length, z = end.reduce((a, p) => a + p.z, 0) / end.length;
-  return { x, z, r: Math.max(.08, Math.max(...end.map(p => Math.hypot(p.x - x, p.z - z))) * .55) };
+  return { x, z, r: .1 };
 }
 
 export function installNewRoad({ THREE, scene, toWorld, ground, building, roads, loadTree, pedestrians, lanes = () => [] }) {
