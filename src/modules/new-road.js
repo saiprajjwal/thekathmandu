@@ -27,7 +27,8 @@ export function westRoundabout(lanes, name = 'New Road') {
   // the roundabout is the ring of unnamed lanes the road runs into at its west end
   const ring = lanes.filter(l => !l.name).flatMap(l => l.p).filter(p => Math.hypot(p.x - w.x, p.z - w.z) < 2.2);
   if (ring.length >= 8) {
-    const x = ring.reduce((a, p) => a + p.x, 0) / ring.length, z = ring.reduce((a, p) => a + p.z, 0) / ring.length;
+    // the middle of the ring's extent (its points are not evenly spaced round it)
+    const xs = ring.map(p => p.x), zs = ring.map(p => p.z), x = (Math.min(...xs) + Math.max(...xs)) / 2, z = (Math.min(...zs) + Math.max(...zs)) / 2;
     const r = ring.reduce((a, p) => a + Math.hypot(p.x - x, p.z - z), 0) / ring.length;
     if (r > .2 && r < 1.8) return { x, z, r: Math.max(.08, Math.min(.3, r - .4)) };
   }
