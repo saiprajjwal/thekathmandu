@@ -325,6 +325,9 @@ export function installStreetStalls({ THREE, scene, pedestrians, toWorld, collis
       const walks = pedestrians.walks?.length || 0;
       if (walks !== lastWalks) { lastWalks = walks; timer = .8; return; }   // wait for a batch of walkways to settle
       if (timer > 0) { timer -= dt; return; }
+      // look again in a second, not every frame: until its area loads, a zone's check scans every walkway
+      timer = 1;
+      if (zones.every(z => z.done) && flagZones.every(z => z.done)) timer = 1e9;
       zones.forEach((z, i) => { if (!z.done && pedestrians.walks.some(w => walkNear(w, z))) total += buildZone(z, i); });
       flagZones.forEach(z => { if (!z.done && pedestrians.walks.some(w => walkNear(w, z))) flags += buildFlags(z); });
     },

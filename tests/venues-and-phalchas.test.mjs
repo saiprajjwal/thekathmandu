@@ -57,3 +57,10 @@ test('the scooter leans into turns and its engine climbs with speed', () => {
   assert.ok(Math.abs(leanFor(50, 30)) <= .16 + 1e-9);
   assert.ok(engineHz(0) < engineHz(5) && engineHz(5) < engineHz(11));
 });
+import { farFor } from '../src/modules/decor-cull.js';
+test('street decoration is hidden only when it is far from the camera', () => {
+  const at = { x: 0, y: 0, z: 0, r: 1 };
+  assert.equal(farFor(at, { x: 10, y: 1, z: 0 }, 30), false);
+  assert.equal(farFor(at, { x: 40, y: 1, z: 0 }, 30), true);
+  assert.equal(farFor(at, { x: 0, y: 60, z: 0 }, 30), true);      // high above
+});

@@ -23,6 +23,7 @@ import {installBusPhalchas} from '../bus-phalcha.js';
 import {installNewRoad} from '../new-road.js';
 import {installDurbarMarg} from '../durbar-marg.js';
 import {installScooter} from '../scooter.js';
+import {installDecorCull} from '../decor-cull.js';
 let newRoadTree=null;
 import {bestView} from '../camera-framing.js';
 import {composeFrame, drawCaptions, drawBeats, shotTime, timelapseAt} from '../film-styles.js';
@@ -7030,6 +7031,9 @@ class PedestrianSystem {
     if (s && (this.farTimer = (this.farTimer ?? 0) - Math.min(e, .1)) <= 0) {
       this.farTimer = .25;
       const range = this.max <= 200 ? 22 : 34, cp = s.position;
+      // walkers too: from a few hundred metres up they are specks, so skip drawing them
+      const high = cp.y - this.ground(cp.x, cp.z) > (this.max <= 200 ? 16 : 24);
+      for (const m of this.meshes.values()) m.userData.high !== high && (m.userData.high = high, m.visible = !high);
       for (const g of this.groups || []) for (const m of g.meshes) {
         const bs = m.boundingSphere; if (!bs) continue;
         const far = Math.hypot(cp.x - bs.center.x, cp.z - bs.center.z) - bs.radius > range || cp.y - bs.center.y > range * 1.6;
@@ -7059,8 +7063,18 @@ class PedestrianSystem {
         (r.show || r.pos || this.focus).distanceTo(this.focus) > (street ? 40 : 140) && (this.seed(r, this.focus), n--);
       }
     }
+    this.tick = (this.tick || 0) + 1;
     this.spacing.begin(this.people,i,this.groups||[]);
     for (let n = 0; n < a; n++) {
+      // People more than ~180 m from the camera move on every third frame (with the time that passed), which
+      // looks the same at that distance and saves most of the work when a street is full.
+      let ee = e;
+      { const o0 = this.people[n];
+        if (s && o0.show && !o0.real && n < i && !o0.culled) {
+          const fx = o0.show.x - s.position.x, fz = o0.show.z - s.position.z;
+          if (fx * fx + fz * fz > 225) { o0.acc = (o0.acc || 0) + e; if ((this.tick + n) % 3) continue; ee = o0.acc; o0.acc = 0; }
+          else o0.acc = 0;
+        } }
       const o = this.people[n],
         r = o.mesh,
         c = r.userData.attrs,
@@ -7083,10 +7097,10 @@ class PedestrianSystem {
         const u = this.d.subVectors(o.goal, o.pos);
         u.y = 0;
         const p = u.length();
-        p < .04 ? (h = !1, o.wait -= e, o.wait <= 0 && (o.goal.copy(this.inSquare(o.sq, o.pos)), o.wait = 3 + Math.random() * 9)) : (u.divideScalar(p), this.masks.clear(o.pos.x, o.pos.z, o.pos.x + u.x * Math.min(p, o.speed * .7 * e), o.pos.z + u.z * Math.min(p, o.speed * .7 * e)) ? o.pos.addScaledVector(u, Math.min(p, o.speed * .7 * e)) : (o.goal.copy(o.pos), h = !1), o.pos.y = this.ground(o.pos.x, o.pos.z), o.face = Math.atan2(u.x, u.z)), this.p.copy(o.pos);
+        p < .04 ? (h = !1, o.wait -= ee, o.wait <= 0 && (o.goal.copy(this.inSquare(o.sq, o.pos)), o.wait = 3 + Math.random() * 9)) : (u.divideScalar(p), this.masks.clear(o.pos.x, o.pos.z, o.pos.x + u.x * Math.min(p, o.speed * .7 * ee), o.pos.z + u.z * Math.min(p, o.speed * .7 * ee)) ? o.pos.addScaledVector(u, Math.min(p, o.speed * .7 * ee)) : (o.goal.copy(o.pos), h = !1), o.pos.y = this.ground(o.pos.x, o.pos.z), o.face = Math.atan2(u.x, u.z)), this.p.copy(o.pos);
       } else {
         const u = o.w;
-        if (o.pause > 0) o.pause -= e, h = !1;else if (o.s += o.speed * o.dir * e, o.s > u.len || o.s < 0) {
+        if (o.pause > 0) o.pause -= ee, h = !1;else if (o.s += o.speed * o.dir * ee, o.s > u.len || o.s < 0) {
           const w = u.next[o.s > u.len ? 0 : 1];
           if (w.length && Math.random() < .85) {
             const S = w[Math.random() * w.length | 0];
@@ -7107,15 +7121,15 @@ class PedestrianSystem {
         for (let w = 0; w < 3 && this.masks.blocked(this.p.x - this.d.z * x, this.p.z + this.d.x * x); w++) x *= w < 1 ? .5 : 0;
         this.p.x += -this.d.z * x, this.p.z += this.d.x * x, this.p.y = this.ground(this.p.x, this.p.z), h && (o.face = Math.atan2(this.d.x * o.dir, this.d.z * o.dir));
       }
-      o.show ? (o.linger?o.show.copy(this.p):o.show.lerp(this.p, 1 - Math.exp(-e * 6))) : o.show = this.p.clone();
-      const spaced=this.spacing.resolve(o,o.show.x,o.show.z,o.speed*e,this.spacingClear);
+      o.show ? (o.linger?o.show.copy(this.p):o.show.lerp(this.p, 1 - Math.exp(-ee * 6))) : o.show = this.p.clone();
+      const spaced=this.spacing.resolve(o,o.show.x,o.show.z,o.speed*ee,this.spacingClear);
       if(!spaced){o.real&&this.real.release(o);this.m.makeScale(0,0,0);r.setMatrixAt(o.idx,this.m);o.show=null;continue;}
       o.show.set(spaced.x,this.ground(spaced.x,spaced.z),spaced.z);
       if(o.linger)o.pos.copy(o.show);
       else if(spaced.avoidance){o.w=priorWalk;o.s=priorProgress;o.dir=priorDirection;}
       h=h&&spaced.travelled>1e-6;
       if(h)o.face=Math.atan2(spaced.dx,spaced.dz);
-      o.gait+=((h?1:0)-o.gait)*Math.min(1,e*4);c.aGait.setX(o.idx,o.gait);
+      o.gait+=((h?1:0)-o.gait)*Math.min(1,ee*4);c.aGait.setX(o.idx,o.gait);
       if (this.masks.blocked(o.show.x, o.show.z)) {
         o.real && this.real.release(o);
         this.m.makeScale(0, 0, 0);
@@ -7125,12 +7139,12 @@ class PedestrianSystem {
       const d = o.face ?? 0;
       o.yaw === void 0 && (o.yaw = d);
       let f = d - o.yaw;
-      if (f = Math.atan2(Math.sin(f), Math.cos(f)), o.yaw += f * Math.min(1, e * 4), s && o.d2 < Pa && s.position.y - o.show.y < 1.5) {
+      if (f = Math.atan2(Math.sin(f), Math.cos(f)), o.yaw += f * Math.min(1, ee * 4), s && o.d2 < Pa && s.position.y - o.show.y < 1.5) {
         this.m.makeScale(0, 0, 0), r.setMatrixAt(o.idx, this.m);
         continue;
       }
       if (o.real) {
-        this.real.pose(o, o.show, o.yaw, o.gait, e>1e-4?spaced.travelled/e:o.speed, e), this.m.makeScale(0, 0, 0), r.setMatrixAt(o.idx, this.m);
+        this.real.pose(o, o.show, o.yaw, o.gait, ee>1e-4?spaced.travelled/ee:o.speed, ee), this.m.makeScale(0, 0, 0), r.setMatrixAt(o.idx, this.m);
         continue;
       }
       this.q.setFromAxisAngle(this.up, o.yaw), this.m.compose(o.show, this.q, this.one), r.setMatrixAt(o.idx, this.m);
@@ -13685,6 +13699,7 @@ async function od() {
     newRoad = installNewRoad({ lanes: () => Te.traffic?.lanes || [], THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), pedestrians: Q, loadTree: () => (newRoadTree ||= Hs("assets/trees/tree_broadleaf.glb").then(g => g.scene)), building: Object.assign((x, z) => buildingTopAt(Te.collision, x, z), { ready: () => !!Te.collision?.chunkGrid }) }),
     durbarMarg = installDurbarMarg({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), lanes: () => Te.traffic?.lanes || [], collision: () => Te.collision, loadTree: () => (newRoadTree ||= Hs("assets/trees/tree_broadleaf.glb").then(g => g.scene)) }),
     scooter = installScooter({ THREE: Ar, scene: s, camera: a, rig: w, audio: V }),
+    decorCull = installDecorCull({ THREE: Ar, camera: a, groups: () => [{ group: busPhalchas.group, range: 30 }, { group: venueSigns.group, range: 60 }, { group: durbarMarg.group, range: 30 }, { group: newRoad.group, range: 30 }, { group: stalls.group, range: 32 }] }),
     k = new Qc(s, a, u, V),
     P = new Yc({
       scene: s,
@@ -14074,7 +14089,7 @@ async function od() {
         templeProx: Ka,
         night: Vt.night,
         traffic: Va
-      });placeSounds.update(T, { x: me.x, z: me.z, altitude: Ft });stalls.update(T);venueSigns.update(T);busPhalchas.update(T);newRoad.update(T);durbarMarg.update(T);scooter.update(T);frameProfile?.mark("audio");
+      });placeSounds.update(T, { x: me.x, z: me.z, altitude: Ft });stalls.update(T);venueSigns.update(T);busPhalchas.update(T);newRoad.update(T);durbarMarg.update(T);scooter.update(T);decorCull.update(T);frameProfile?.mark("audio");
       // Shadows: redraw every other frame while exploring (the sun barely moves between frames; this halves
       // the shadow pass). Film renders update them every frame so videos stay frame-exact.
       t.shadowMap.autoUpdate = !1, Mt.shadowTick = (Mt.shadowTick || 0) + 1, (Be.active || Mt.shadowTick % 2 === 0) && (t.shadowMap.needsUpdate = !0);

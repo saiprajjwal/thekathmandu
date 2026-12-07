@@ -1,2 +1,30 @@
+# Cloudflare Pages caching.
+# Fingerprinted files (name.<16 hex>.ext, and the vendored three-*.js / index-*.css) never change under the same
+# name, so browsers keep them for a year without asking again. Everything else is revalidated, but may be shown
+# from cache while the check runs, so a repeat visit never waits on a round trip per file.
+
+/*.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/valley/*.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+
+/assets/valley/urban.png
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+
+/media/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
 /data/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
   Cache-Control: public, max-age=0, must-revalidate
