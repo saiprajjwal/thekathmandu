@@ -14,3 +14,7 @@ test('texture preparation yields, deduplicates uploads and compiles against dest
 test('discarded district resources are disposed once even when shared across meshes',()=>{
  const seen=[],texture={isTexture:true,dispose(){seen.push('texture');}},material={map:texture,dispose(){seen.push('material');}},geometry={dispose(){seen.push('geometry');}},mesh={isMesh:true,geometry,material},root={traverse(fn){fn(mesh);fn(mesh);},removeFromParent(){seen.push('detach');}};disposeAsset(root);assert.deepEqual(seen,['detach','texture','material','geometry']);
 });
+test('a texture shared between landmarks is only freed when its last landmark is discarded',()=>{
+ const seen=[],texture={isTexture:true,userData:{shared:true,users:2},dispose(){seen.push('texture');}},root=()=>({traverse(fn){fn({isMesh:true,geometry:{dispose(){}},material:{map:texture,dispose(){}}});}});
+ disposeAsset(root());assert.deepEqual(seen,[]);assert.equal(texture.userData.users,1);disposeAsset(root());assert.deepEqual(seen,['texture']);
+});

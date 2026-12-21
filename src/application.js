@@ -6,7 +6,6 @@ import {refineRiversideRoofs} from '../riverside-roofs.js';
 import {naturalSurface,earthShader,stoneShader,asphaltShader} from '../natural-surfaces.js';
 import {insideFootprint} from '../district-layout.js';
 import {installCityLife} from '../city-life.js';
-import {installStudio} from '../film-studio.js';
 import {installNarrator} from '../narrator.js';
 import {installLiveTime} from '../live-time.js';
 import {installPhotoMode} from '../photo-mode.js';
@@ -26,7 +25,11 @@ import {installScooter} from '../scooter.js';
 import {installDecorCull} from '../decor-cull.js';
 let newRoadTree=null;
 import {bestView} from '../camera-framing.js';
-import {composeFrame, drawCaptions, drawBeats, shotTime, timelapseAt} from '../film-styles.js';
+// Film tools load only in film mode (?film): nothing on a normal visit needs them.
+let installStudio, composeFrame, drawCaptions, drawBeats, shotTime, timelapseAt;
+const loadFilmModules = () => Promise.all([import('../film-studio.js'), import('../film-styles.js')]).then(([studio, styles]) => {
+  ({installStudio} = studio); ({composeFrame, drawCaptions, drawBeats, shotTime, timelapseAt} = styles);
+});
 import {refineGuardians,refineVajra,refineShrineCaps} from '../guardian-detail.js';
 import {cameraKey,allowsSceneShortcut} from '../navigation-input.js';
 const STATIC_ASSETS=Object.freeze(await fetch("/asset-map.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}));
@@ -59,6 +62,7 @@ import { stepMacaque } from "../macaque-motion.js";
 import { finishHeritagePaving } from "../heritage-paving.js";
 import { calibrateFeet, footCorrection } from "../character-grounding.js";
 import { AssetQueue, prepareAsset, disposeAsset } from "../asset-preparation.js";
+import { KTX2Loader } from "../ktx2-loader.js";
 import { refineNandi } from "../nandi-detail.js";
 import { refineSiteMaterials } from "../site-materials.js";
 import { createBirdFlight, sampleBirdFlight } from "../bird-flight.js";
@@ -3358,6 +3362,26 @@ const Al = "/".replace(/\/?$/, "/"),
   kl = new ur(),
   co = new Hr(kl);
 co.setMeshoptDecoder(Tl);
+// Landmark GLBs point at shared texture files (assets/tex/<hash>.ktx2|webp): the same PBR set serves every hero.
+// Each file becomes one GPU texture however many models use it; disposeAsset frees it when its last user goes.
+const sharedTextures = new Map();
+co.register(parser => {
+  const own = parser.loadTextureImage.bind(parser), counted = new Set();
+  parser.loadTextureImage = (index, source, loader) => {
+    const img = parser.json.images[source];
+    if (!img || typeof img.uri !== "string" || !/(^|\/)tex\/[0-9a-f]{16}\./.test(img.uri)) return own(index, source, loader);
+    const sampler = JSON.stringify((parser.json.samplers || [])[parser.json.textures[index].sampler] || {}),
+      key = new URL(img.uri, new URL(parser.options.path || "", location.href)).href + "|" + sampler;
+    let p = sharedTextures.get(key);
+    if (!p) sharedTextures.set(key, p = own(index, source, loader).then(t => (t && (t.userData.shared = !0, t.userData.users = 0), t)));
+    return p.then(t => (t && !counted.has(key) && (counted.add(key), t.userData.users++), t));
+  };
+  return { name: "shared-textures" };
+});
+// GPU-compressed (KTX2/Basis) textures: about a quarter of the video memory of the WebP originals
+function useKTX2(renderer) {
+  co.setKTX2Loader(new KTX2Loader().setTranscoderPath(Al + "assets/basis-r170/").setWorkerLimit(2).detectSupport(renderer));
+}
 function ht(l) {
   if(/^https?:/.test(l))return l;
   const absolute=Al+l.replace(/^\//,""),parts=absolute.split("?");
@@ -4317,7 +4341,8 @@ class Zl {
       console.warn("zone load failed", e.id, t), z.emit("asset:error",{kind:"zone",id:e.id,message:String(t.message||t)}), e.state = "idle";
     }
   }
-  loadHero(e,t){return this.queue.add(()=>this.loadHeroNow(e,t),this.prev?this.dist(e.rect,this.prev)-1:-1);}
+  // heroes wait for the first interactive frame (heroGate); the zone model stands in until the detailed landmark arrives
+  loadHero(e,t){return (this.heroGate||Promise.resolve()).then(()=>this.queue.add(()=>this.loadHeroNow(e,t),this.prev?this.dist(e.rect,this.prev)-1:-1));}
   async loadHeroNow(e, t) {
     if(!e.root||e.state!=="loaded")return;
     const lap = stepTimer("hero:" + t.id);
@@ -13175,6 +13200,7 @@ class nd {
   }
   async start() {
     if (!this.active) return;
+    await loadFilmModules();
     this.data = await fetch("data/film.json", {
       cache: "no-cache"
     }).then(r => r.json());
@@ -13634,6 +13660,7 @@ async function od() {
       powerPreference: "high-performance",
       preserveDrawingBuffer: e
     });
+  useKTX2(t);
   t.setSize(innerWidth, innerHeight), t.outputColorSpace = Zt, t.toneMapping = Hn, t.shadowMap.enabled = !0, t.shadowMap.type = Cr, t.info.autoReset = !1;
   const s = new Jn(),
     a = new Xn(42, innerWidth / innerHeight, .3, 3e4);
@@ -13651,6 +13678,10 @@ async function od() {
     v = new bh(s, p),
     x = new Zl(s, i);
   x.terrain = p;
+  let openHeroes;
+  x.heroGate = new Promise(r => openHeroes = () => { r(); openHeroes = () => {}; });
+  const heroesAfterFirstFrame = () => requestAnimationFrame(() => requestAnimationFrame(() => openHeroes()));
+  setTimeout(() => openHeroes(), 15e3);
   const w = new Tc(a, l, p),
     S = new Is(),
     A = new re(),
@@ -13972,7 +14003,7 @@ async function od() {
   opening.onEnd = () => { z.get("phase") === "intro" && opening.video ? (document.body.classList.remove("cut"), void document.body.offsetWidth, document.body.classList.add("cut"), opening.video.currentTime = .2, opening.video.play().catch(() => {})) : toLive(); };
   opening.onFail = () => { ts = 0; };
   document.body.classList.add("arriving", "opening");
-  z.set("phase", "intro"), ot("#loader").classList.add("done"), setTimeout(() => { z.get("phase") === "intro" && (introSkip.hidden = !1); }, 900), setTimeout(showIntro, 24e3);
+  z.set("phase", "intro"), ot("#loader").classList.add("done"), heroesAfterFirstFrame(), setTimeout(() => { z.get("phase") === "intro" && (introSkip.hidden = !1); }, 900), setTimeout(showIntro, 24e3);
   introSkip.addEventListener("click", () => { opening.video && opening.video.currentTime < introTitleAt && (opening.video.currentTime = introTitleAt), ts = Math.max(ts, introTitleAt), showIntro(); });
   const Dt = T => {
     document.body.classList.remove("arriving", "opening"), introCaption.classList.remove("on"), introSkip.hidden = !0, toLive();
@@ -14100,7 +14131,7 @@ async function od() {
       const T = as.getDelta();
       (!document.hidden && !Te.contextLost && !es.driving) && ma(T), requestAnimationFrame(Mt);
     };
-  if (Mt(), Be.active && (ot("#loader").classList.add("done"), ot("#intro").hidden = !0, z.set("phase", "film"), D.setVisible(!1), F.group.visible = !1, w.setEnabled(!1), Be.start().catch(T => {
+  if (Mt(), Be.active && (ot("#loader").classList.add("done"), openHeroes(), ot("#intro").hidden = !0, z.set("phase", "film"), D.setVisible(!1), F.group.visible = !1, w.setEnabled(!1), Be.start().catch(T => {
     console.error(T), Be.say(`Film mode failed: ${T.message}`);
   })), addEventListener("resize", () => {
     if (Be.active) {

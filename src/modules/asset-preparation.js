@@ -31,5 +31,5 @@ export async function prepareAsset(root,renderer,camera,scene,yieldFrame=nextPai
 export function disposeAsset(root){
   const geometries=new Set(),materials=new Set(),textures=new Set();
   root.traverse(node=>{if(node.isMesh){geometries.add(node.geometry);for(const material of [].concat(node.material)){materials.add(material);for(const value of Object.values(material))if(value?.isTexture)textures.add(value);}}});
-  root.removeFromParent?.();for(const texture of textures)texture.dispose();for(const material of materials)material.dispose();for(const geometry of geometries)geometry.dispose();
+  root.removeFromParent?.();for(const texture of textures){if(texture.userData?.shared&&--texture.userData.users>0)continue;texture.dispose();}for(const material of materials)material.dispose();for(const geometry of geometries)geometry.dispose();
 }
