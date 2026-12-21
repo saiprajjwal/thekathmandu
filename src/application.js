@@ -1,16 +1,23 @@
 import '../i18n.js';
+// Features the first view doesn't need are fetched on first use, or while the browser is idle after the valley
+// appears: photo mode, share clip, narrator, place sounds, scooter, night fixtures (film tools: loadFilmModules).
+const whenIdle = f => (window.requestIdleCallback || (cb => setTimeout(cb, 300)))(f, { timeout: 4000 });
+let narratorModule = null;
+const loadNarrator = () => import('../narrator.js').then(m => narratorModule = m);
+const loadNightFixtures = () => import('../night-fixtures.js');
+// stands in for a per-frame module until it has loaded; `want` says when to start fetching it
+function lazyUpdater(load, want = () => !1) {
+  let real = null, pending = null;
+  const ensure = () => pending ||= load().then(r => real = r).catch(error => { pending = null; console.warn("module unavailable", error); });
+  return { ensure, get real() { return real; }, get riding() { return !!real?.riding; }, update(...args) { if (real) return real.update(...args); want() && ensure(); } };
+}
 import { installOpening, LIVE_CUTS, shotPose, cutAt, cutsLength, strikeBell, playSwell } from '../opening.js';
 import {setRiverAaratiLights} from '../river-water.js';
-import {createChanguNightLight} from '../night-fixtures.js';
 import {refineRiversideRoofs} from '../riverside-roofs.js';
 import {naturalSurface,earthShader,stoneShader,asphaltShader} from '../natural-surfaces.js';
 import {insideFootprint} from '../district-layout.js';
 import {installCityLife} from '../city-life.js';
-import {installNarrator} from '../narrator.js';
 import {installLiveTime} from '../live-time.js';
-import {installPhotoMode} from '../photo-mode.js';
-import {installShareClip} from '../share-clip.js';
-import {installPlaceSounds} from '../place-sounds.js';
 import {installStreetStalls} from '../street-stalls.js';
 import {installVenueSigns,buildingTopAt} from '../venue-signs.js';
 // Road centre lines near a point with their half-width (world units), from the valley-wide road network
@@ -21,7 +28,6 @@ function streetLines(x,z,r=6){const all=globalThis.__ek?.roadLife?.roads||[];con
 import {installBusPhalchas} from '../bus-phalcha.js';
 import {installNewRoad} from '../new-road.js';
 import {installDurbarMarg} from '../durbar-marg.js';
-import {installScooter} from '../scooter.js';
 import {installDecorCull} from '../decor-cull.js';
 let newRoadTree=null;
 import {bestView} from '../camera-framing.js';
@@ -3373,7 +3379,15 @@ co.register(parser => {
     const sampler = JSON.stringify((parser.json.samplers || [])[parser.json.textures[index].sampler] || {}),
       key = new URL(img.uri, new URL(parser.options.path || "", location.href)).href + "|" + sampler;
     let p = sharedTextures.get(key);
-    if (!p) sharedTextures.set(key, p = own(index, source, loader).then(t => (t && (t.userData.shared = !0, t.userData.users = 0), t)));
+    if (!p) sharedTextures.set(key, p = own(index, source, loader).then(t => {
+      if (!t) return t;
+      t.userData.shared = !0, t.userData.users = 0;
+      // once freed (last user gone) the next landmark that wants it loads it afresh from the HTTP cache
+      t.addEventListener("dispose", () => sharedTextures.get(key) === p && sharedTextures.delete(key));
+      // KTX2 mip data is only needed for the upload: drop the JavaScript copy once it is on the GPU
+      if (t.isCompressedTexture) t.onUpdate = () => { t.mipmaps = []; t.onUpdate = null; };
+      return t;
+    }));
     return p.then(t => (t && !counted.has(key) && (counted.add(key), t.userData.users++), t));
   };
   return { name: "shared-textures" };
@@ -3392,7 +3406,23 @@ const loadSteps = new URLSearchParams(location.search).has("diagnostics") ? (win
 function Hs(l, e) {
   return new Promise((t, s) => co.load(ht(l), t, e, s));
 }
+// Data the valley needs a few seconds in (trees, visitor info, festivals) is requested at startup alongside the
+// first files instead of after the city is built; at() hands over the early response once.
+const earlyData = new Map();
+function prefetchData(l) {
+  const k = l.replace(/^\//, "");
+  earlyData.has(k) || earlyData.set(k, fetch("/" + k, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(`${k}: ${r.status}`); return r.json(); }));
+}
+// urban.json + urban.png are shared by the ground shader and the minimap: fetched and decoded once
+let urbanAssets = null;
+const loadUrbanAssets = () => urbanAssets ||= fetch(ht("assets/valley/urban.json"), { cache: "no-cache" }).then(r => r.json()).then(async ext => {
+  const img = new Image();
+  img.decoding = "async", img.src = ht("assets/valley/urban.png") + "?v=" + (ext.v || 1), await img.decode();
+  return { ext, img };
+});
 async function at(l) {
+  const k = l.replace(/^\//, ""), early = earlyData.get(k);
+  if (early) return earlyData.delete(k), early;
   const e = await fetch("/" + l.replace(/^\//, ""), {
     cache: "no-cache"
   });
@@ -4142,10 +4172,8 @@ class Yl {
   }
   async loadUrban() {
     try {
-      const e = await fetch(ht("assets/valley/urban.json"), {
-          cache: "no-cache"
-        }).then(s => s.json()),
-        t = await new Vn().loadAsync(ht("assets/valley/urban.png") + "?v=" + (e.v || 1));
+      const { ext: e, img } = await loadUrbanAssets(),
+        t = new Ar.Texture(img);
       t.flipY = !1, t.colorSpace = br, t.minFilter = Ti, t.magFilter = La, t.wrapS = t.wrapT = Kn, t.anisotropy = 4, t.needsUpdate = !0, this.holeU.uUrbanTex.value = t, this.holeU.uUrbanBox.value.set(e.x0, e.z0, e.x1, e.z1), this.holeU.uUrbanOn.value = 1;
     } catch (e) {
       console.info("urban ground mask skipped", e?.message);
@@ -4368,7 +4396,7 @@ class Zl {
       }
       lap("pashupati detail");refineGuardians(a.scene,e.id);refineVajra(a.scene,e.id);refineShrineCaps(a.scene,e.id);lap("guardians+vajra+caps");
       refineSiteMaterials(a.scene,e.id);finishHeritagePaving(a.scene,e.id);lap("site materials");
-      const flood=createChanguNightLight(Ar,a.scene,e.id);if(flood){this.nightFixtures||=new Set();this.nightFixtures.add({light:flood,zone:e,root:s});}
+      const flood=e.id==="changunarayan"?(await loadNightFixtures()).createChanguNightLight(Ar,a.scene,e.id):null;if(flood){this.nightFixtures||=new Set();this.nightFixtures.add({light:flood,zone:e,root:s});}
       if(this.prepare)await this.prepare(a.scene);lap("prepare (textures+shaders)");
       if(e.root!==s){disposeAsset(a.scene);return;}
       s.add(a.scene);queueMicrotask(()=>lap("added"));z.emit("hero:loaded", {
@@ -5857,7 +5885,7 @@ class Ec {
   async start(e) {
     const t = this.list.find(a => a.id === e);
     if (!t) return;
-    const s = ++this.token, gone = () => s !== this.token, nar = this.narrator ||= installNarrator();
+    const s = ++this.token, gone = () => s !== this.token, nar = this.narrator ||= (narratorModule || await loadNarrator()).installNarrator();
     this.current = t, this.paused = !1, z.set("phase", "tour"), z.emit("tour:start", t);
     // The first line is spoken right away, inside the tap that started the tour, which phones require for speech.
     let told = t.intro ? nar.say(t.intro, { isCancelled: gone }) : Promise.resolve();
@@ -11726,9 +11754,9 @@ const _e = l => document.querySelector(l),
   };
 class Kh {
   constructor(e) {
-    this.app = e, this.panel = _e("#panel"), this.card = _e("#card"), fetch("data/festivals.json").then(r => r.json()).then(r => {
+    this.app = e, this.panel = _e("#panel"), this.card = _e("#card"), at("data/festivals.json").then(r => {
       this.fest = r, z.get("panel") === "experiences" && this.render("experiences");
-    }).catch(() => {}), fetch("data/visit.json").then(r => r.json()).then(r => {
+    }).catch(() => {}), at("data/visit.json").then(r => {
       this.visit = r, this.sel?.type === "landmark" && !this.card.hidden && this.showCard(this.sel);
     }).catch(() => {}), document.querySelectorAll("[data-panel]").forEach(r => r.addEventListener("click", () => this.togglePanel(r.dataset.panel))), document.querySelectorAll('[data-action="overview"]').forEach(r => r.addEventListener("click", () => {
       this.closeAll(), e.overview();
@@ -12073,9 +12101,8 @@ class $h {
     } catch {}
     this.setMap(s), e.querySelector(".mm-x").onclick = () => this.setMap(!1), t.onclick = () => this.setMap(!0), z.on("phase", () => this.setMap(this.mapOn));
     try {
-      const a = await fetch(ht("assets/valley/urban.json")).then(n => n.json()),
-        i = new Image();
-      i.src = ht("assets/valley/urban.png") + "?v=" + (a.v || 0), await i.decode(), this.ext = a, this.base = this.drawBase(i);
+      const { ext: a, img: i } = await loadUrbanAssets();
+      this.ext = a, this.base = this.drawBase(i);
     } catch (a) {
       console.warn("minimap", a);
       return;
@@ -13661,6 +13688,8 @@ async function od() {
       preserveDrawingBuffer: e
     });
   useKTX2(t);
+  for (const d of ["data/trees.json", "data/visit.json", "data/festivals.json"]) prefetchData(d);
+  loadUrbanAssets().catch(() => {});
   t.setSize(innerWidth, innerHeight), t.outputColorSpace = Zt, t.toneMapping = Hn, t.shadowMap.enabled = !0, t.shadowMap.type = Cr, t.info.autoReset = !1;
   const s = new Jn(),
     a = new Xn(42, innerWidth / innerHeight, .3, 3e4);
@@ -13680,7 +13709,7 @@ async function od() {
   x.terrain = p;
   let openHeroes;
   x.heroGate = new Promise(r => openHeroes = () => { r(); openHeroes = () => {}; });
-  const heroesAfterFirstFrame = () => requestAnimationFrame(() => requestAnimationFrame(() => openHeroes()));
+  const heroesAfterFirstFrame = () => requestAnimationFrame(() => requestAnimationFrame(() => { openHeroes(); whenIdle(() => { loadNarrator(); placeSounds.ensure(); }); }));
   setTimeout(() => openHeroes(), 15e3);
   const w = new Tc(a, l, p),
     S = new Is(),
@@ -13723,13 +13752,13 @@ async function od() {
     Ve = new AirportSystem(s, p),
     Oe = new $c(s),
     V = new Xc(),
-    placeSounds = installPlaceSounds(V, (lat, lon) => Ae(lat, lon)),
+    placeSounds = lazyUpdater(() => import('../place-sounds.js').then(m => m.installPlaceSounds(V, (lat, lon) => Ae(lat, lon)))),
     stalls = installStreetStalls({ THREE: Ar, scene: s, pedestrians: Q, toWorld: (lat, lon) => Ae(lat, lon), collision: { blocked: (x, z, y) => Q.collision?.blocked?.(x, z, y), surfaceHeight: (x, z) => (Te.collision || Q.collision)?.surfaceHeight?.(x, z) ?? Q.ground(x, z) } }),
     venueSigns = installVenueSigns({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), collision: () => Te.collision }),
     busPhalchas = installBusPhalchas({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), pedestrians: Q, building: Object.assign((x, z) => buildingTopAt(Te.collision, x, z), { ready: () => !!Te.collision?.chunkGrid }) }),
     newRoad = installNewRoad({ lanes: () => Te.traffic?.lanes || [], THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), pedestrians: Q, loadTree: () => (newRoadTree ||= Hs("assets/trees/tree_broadleaf.glb").then(g => g.scene)), building: Object.assign((x, z) => buildingTopAt(Te.collision, x, z), { ready: () => !!Te.collision?.chunkGrid }) }),
     durbarMarg = installDurbarMarg({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), lanes: () => Te.traffic?.lanes || [], collision: () => Te.collision, loadTree: () => (newRoadTree ||= Hs("assets/trees/tree_broadleaf.glb").then(g => g.scene)) }),
-    scooter = installScooter({ THREE: Ar, scene: s, camera: a, rig: w, audio: V }),
+    scooter = lazyUpdater(() => import('../scooter.js').then(m => m.installScooter({ THREE: Ar, scene: s, camera: a, rig: w, audio: V })), () => !!w.walkMode),
     decorCull = installDecorCull({ THREE: Ar, camera: a, groups: () => [{ group: busPhalchas.group, range: 30 }, { group: venueSigns.group, range: 60 }, { group: durbarMarg.group, range: 30 }, { group: newRoad.group, range: 30 }, { group: stalls.group, range: 32 }] }),
     k = new Qc(s, a, u, V),
     P = new Yc({
@@ -14163,7 +14192,7 @@ async function od() {
   if(Ce.cars)Ce.cars.masks=K.masks;
   Te.platform=installPlatform(Te,z);
   Te.liveTime=installLiveTime(Te,z);
-  Te.photo=installPhotoMode(Te,z);Te.clip=installShareClip(Te,z,Te.photo);Te.placeSounds=placeSounds;Te.stalls=stalls;Te.venueSigns=venueSigns;Te.busPhalchas=busPhalchas;Te.newRoad=newRoad;Te.scooter=scooter;Te.durbarMarg=durbarMarg;Te.audio=V;
+  whenIdle(()=>Promise.all([import('../photo-mode.js'),import('../share-clip.js')]).then(([pm,sc])=>{Te.photo=pm.installPhotoMode(Te,z);Te.clip=sc.installShareClip(Te,z,Te.photo);}).catch(error=>console.warn("photo tools unavailable",error)));Te.placeSounds=placeSounds;Te.stalls=stalls;Te.venueSigns=venueSigns;Te.busPhalchas=busPhalchas;Te.newRoad=newRoad;Te.scooter=scooter;Te.durbarMarg=durbarMarg;Te.audio=V;
   Te.cityLife=installCityLife(Te,z);
 }
 od().catch(l => {

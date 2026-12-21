@@ -76,3 +76,9 @@ body.opening.cut .opening-grade::after { animation: cut-dip .55s ease-out; }
 @keyframes cut-dip { 0% { opacity: .9; } 100% { opacity: 0; } }
 @keyframes grain { 0% { transform: translate(0,0); } 20% { transform: translate(-6%,4%); } 40% { transform: translate(5%,-7%); } 60% { transform: translate(-4%,-3%); } 80% { transform: translate(7%,5%); } 100% { transform: translate(-2%,6%); } }
 @media (prefers-reduced-motion: reduce) { .opening-film, .opening-grade { display: none; } }
+
+/* Metric-matched fallbacks (size/ascent/descent from the web fonts vs Times New Roman and Arial): text set in the
+   fallback takes the same space as Cormorant Garamond / Manrope, so the title doesn't move when the fonts swap in. */
+@font-face { font-family: "Cormorant Fallback"; src: local("Times New Roman"), local("Times"), local("Liberation Serif"); size-adjust: 97.34%; ascent-override: 94.92%; descent-override: 29.48%; line-gap-override: 0%; }
+@font-face { font-family: "Manrope Fallback"; src: local("Arial"), local("Helvetica"), local("Liberation Sans"); size-adjust: 104.28%; ascent-override: 102.23%; descent-override: 28.77%; line-gap-override: 0%; }
+:root { --serif: "Cormorant Garamond", "Cormorant Fallback", "Times New Roman", serif; --sans: "Manrope", "Manrope Fallback", system-ui, -apple-system, sans-serif; }
