@@ -8211,7 +8211,10 @@ roughnessFactor = mix(roughnessFactor, 0.15, uWet); diffuseColor.rgb *= 1.0 - 0.
     s.forEach((i, n) => {
       if (!i.length) return;
       const o = new J();
-      o.setAttribute("position", new G(i, 3)), o.computeVertexNormals();
+      o.setAttribute("position", new G(i, 3)), o.computeVertexNormals(), o.computeBoundingSphere(), o.computeBoundingBox();
+      // ~50 MB of road vertices: nothing reads them back (picking and walking use other data), so the JavaScript copy
+      // is dropped once the GPU has it; a quality change rebuilds from this.data
+      for (const at of Object.values(o.attributes)) at.onUpload(function () { this.array = null; });
       const r = new E(o, this.material(n));
       r.receiveShadow = !0, r.renderOrder = -1, this.group.add(r);
     });
