@@ -4898,7 +4898,8 @@ class lc {
         h = e > 7 ? a[o + 7] : -32768;
       h === -32768 && (this.onTerrain[n] = 1);
       const d = h === -32768 ? this.terrain.heightAt(r, c) - .03 : h / i - .01;
-      this.H.set([r, c, a[o + 2] / t.size, a[o + 3] / t.size, a[o + 4] / t.angle, a[o + 5] / t.size, d, a[o + 6]], n * 8);
+      const q = n * 8, Hh = this.H;   // direct writes: no temporary array per building (447k of them)
+      Hh[q] = r, Hh[q + 1] = c, Hh[q + 2] = a[o + 2] / t.size, Hh[q + 3] = a[o + 3] / t.size, Hh[q + 4] = a[o + 4] / t.angle, Hh[q + 5] = a[o + 5] / t.size, Hh[q + 6] = d, Hh[q + 7] = a[o + 6];
       for (const [f, u, p, m, note, mode] of this.erase || []) {
         const overlaps=mode==="footprint"?boxesOverlap({x:r,z:c,yaw:a[o+4]/t.angle,size:{length:a[o+2]/t.size,width:a[o+3]/t.size}},{x:(f+p)/2,z:-(u+m)/2,yaw:0,size:{length:p-f,width:m-u}},0):r>f&&r<p&&-c>u&&-c<m;
         if(overlaps){this.H[n*8+2]=0;this.H[n*8+3]=0;this.H[n*8+5]=0;}
@@ -8128,6 +8129,7 @@ function th(l, {
     }
   };
 }
+let roadLodWorker = null, roadLodSeq = 0;
 const sh = [.9, .7, .5, .3],
   ah = [3881790, 4408134, 4999752, 7235166];
 class ih {
@@ -8176,7 +8178,38 @@ varying vec3 vRW; uniform vec4 uHide[12]; uniform int uHideCount; uniform float 
 roughnessFactor = mix(roughnessFactor, 0.15, uWet); diffuseColor.rgb *= 1.0 - 0.3 * uWet;`);
     }, t;
   }
+  // built in a worker (road-lod-build.js) so the main thread stays free while the opening district loads; the
+  // in-page builder below remains the fallback
   build() {
+    const seq = this.buildSeq = (this.buildSeq || 0) + 1, T = this.terrain;
+    if (!T.grid || T.patches?.length || typeof Worker == "undefined") return this.buildSync();
+    try {
+      roadLodWorker ||= new Worker(new URL("../road-lod-build.js", import.meta.url), { type: "module" });
+    } catch { return this.buildSync(); }
+    const id = ++roadLodSeq;
+    roadLodWorker.postMessage({ id, job: { data: this.data, scale: this.meta.scale, maxClass: this.maxClass, widths: sh }, terrain: { grid: T.grid, W: T.W, H: T.H, minX: T.box.min.x, minZ: T.box.min.z, sx: T.sx, sz: T.sz } });
+    const done = event => {
+      if (event.data.id !== id) return;
+      roadLodWorker.removeEventListener("message", done), roadLodWorker.removeEventListener("error", failed);
+      if (seq !== this.buildSeq) return;
+      if (event.data.error) return console.warn("road worker", event.data.error), this.buildSync();
+      this.addClasses(event.data.out.map(c => c && { pos: c.pos, nor: c.nor }));
+    }, failed = () => { roadLodWorker.removeEventListener("message", done), roadLodWorker = null; seq === this.buildSeq && this.buildSync(); };
+    roadLodWorker.addEventListener("message", done), roadLodWorker.addEventListener("error", failed);
+  }
+  addClasses(classes) {
+    for (const i of [...this.group.children]) this.group.remove(i), i.geometry.dispose(), i.material.dispose();
+    classes.forEach((c, n) => {
+      if (!c) return;
+      const o = new J();
+      o.setAttribute("position", new G(c.pos, 3)), o.setAttribute("normal", new G(c.nor, 3)), o.computeBoundingSphere(), o.computeBoundingBox();
+      for (const at of Object.values(o.attributes)) at.onUpload(function () { this.array = null; });
+      const r = new E(o, this.material(n));
+      r.receiveShadow = !0, r.renderOrder = -1, this.group.add(r);
+    });
+  }
+  buildSync() {
+    this.buildSeq = (this.buildSeq || 0) + 1;
     for (const i of [...this.group.children]) this.group.remove(i), i.geometry.dispose(), i.material.dispose();
     const e = this.data,
       t = this.meta.scale,
