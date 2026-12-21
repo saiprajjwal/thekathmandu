@@ -3413,6 +3413,15 @@ function prefetchData(l) {
   const k = l.replace(/^\//, "");
   earlyData.has(k) || earlyData.set(k, fetch("/" + k, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(`${k}: ${r.status}`); return r.json(); }));
 }
+// City and road LOD layers (city-lod.bin is the largest file on the critical path): their downloads start with the
+// app instead of after the terrain; the loaders take the early response and fall back to fetching themselves.
+const earlyLod = {};
+function prefetchLod(base, query) {
+  const meta = fetch(ht(base + ".json"), { cache: "no-cache" }).then(r => r.json());
+  earlyLod[base] = { meta, bin: meta.then(m => fetch(ht(base + ".bin") + query(m)).then(r => r.arrayBuffer())) };
+  earlyLod[base].bin.catch(() => {});
+}
+const takeEarlyLod = base => { const e = earlyLod[base]; delete earlyLod[base]; return e; };
 // urban.json + urban.png are shared by the ground shader and the minimap: fetched and decoded once
 let urbanAssets = null;
 const loadUrbanAssets = () => urbanAssets ||= fetch(ht("assets/valley/urban.json"), { cache: "no-cache" }).then(r => r.json()).then(async ext => {
@@ -4852,11 +4861,13 @@ class lc {
     }, this.nearCentre = new re(1e9, 1e9), this.protos = new Map();
   }
   async load(e = "assets/valley/city-lod") {
-    const t = await fetch(ht(e + ".json"), {
+    const early = takeEarlyLod(e),
+      t = early ? await early.meta : await fetch(ht(e + ".json"), {
         cache: "no-cache"
       }).then(i => i.json()),
       s = t.count * t.stride * 2;
     let a = null;
+    if (early) try { const n = await early.bin; n.byteLength === s ? a = n : console.warn("city-lod truncated", n.byteLength, s); } catch (n) { console.warn("city-lod fetch", n); }
     for (let i = 0; i < 3 && !a; i++) try {
       const n = await fetch(ht(e + ".bin") + "?v=" + t.count + "-" + t.stride + (i ? "&r=" + i : "")).then(o => o.arrayBuffer());
       n.byteLength === s ? a = n : console.warn("city-lod truncated", n.byteLength, s);
@@ -4865,9 +4876,7 @@ class lc {
     }
     a || (a = new ArrayBuffer(0), t.count = 0, t.chunks = []), this.meta = t, this.data = new Int16Array(a);
     try {
-      const exclusions = (await fetch("/data/city-erase.json", {
-        cache: "no-cache"
-      }).then(i => i.json()));this.erase=exclusions.rects;this.erasePolygons=exclusions.polygons||[];
+      const exclusions = await at("data/city-erase.json");this.erase=exclusions.rects;this.erasePolygons=exclusions.polygons||[];
     } catch {
       this.erase = [];
     }
@@ -8132,10 +8141,11 @@ class ih {
   }
   async load(e = "assets/valley/road-lod") {
     try {
-      const t = await fetch(ht(e + ".json"), {
+      const early = takeEarlyLod(e),
+        t = early ? await early.meta : await fetch(ht(e + ".json"), {
           cache: "no-cache"
         }).then(a => a.json()),
-        s = await fetch(ht(e + ".bin") + "?v=" + t.values).then(a => a.arrayBuffer());
+        s = early ? await early.bin : await fetch(ht(e + ".bin") + "?v=" + t.values).then(a => a.arrayBuffer());
       if (s.byteLength !== t.values * 2) throw new Error("road-lod truncated");
       this.meta = t, this.data = new Int16Array(s), this.build();
     } catch (t) {
@@ -13691,13 +13701,18 @@ async function od() {
       preserveDrawingBuffer: e
     });
   useKTX2(t);
-  for (const d of ["data/trees.json", "data/visit.json", "data/festivals.json"]) prefetchData(d);
+  for (const d of ["data/trees.json", "data/visit.json", "data/festivals.json", "data/city-erase.json"]) prefetchData(d);
+  prefetchLod("assets/valley/city-lod", m => "?v=" + m.count + "-" + m.stride), prefetchLod("assets/valley/road-lod", m => "?v=" + m.values);
   loadUrbanAssets().catch(() => {});
   t.setSize(innerWidth, innerHeight), t.outputColorSpace = Zt, t.toneMapping = Hn, t.shadowMap.enabled = !0, t.shadowMap.type = Cr, t.info.autoReset = !1;
   const s = new Jn(),
     a = new Xn(42, innerWidth / innerHeight, .3, 3e4);
   Ds(.03, "Reading the map…");
   const [i, n, o, r, c, h, d] = await Promise.all([at("data/zones.json"), at("data/quality.json"), at("data/landmarks.json"), at("data/experiences.json"), at("data/tours.json"), at("data/discoveries.json"), at("data/world-data.json")]),
+    // the opening district is always the first zone loaded: start its download now (the loader's request for the
+    // same immutable URL is then served from the browser cache)
+    coreZone = (i.zones || []).find(z => z.id === "kathmandu-core"),
+    _coreEarly = coreZone && fetch(ht(coreZone.url + (coreZone.bytes ? `?v=${coreZone.bytes}` : ""))).then(r => r.arrayBuffer()).catch(() => {}),
     f = new Cl(n.profiles, t),
     u = new Xl(t, s, a, $);
   Ds(.08, "Raising the valley…"), Rl(await at("data/blender-materials.json").catch(() => ({})));
