@@ -3416,14 +3416,37 @@ function prefetchData(l) {
 // City and road LOD layers (city-lod.bin is the largest file on the critical path): their downloads start with the
 // app instead of after the terrain; the loaders take the early response and fall back to fetching themselves.
 const earlyLod = {};
-function prefetchLod(base, query) {
+function prefetchLod(base, query, after = Promise.resolve()) {
   const meta = fetch(ht(base + ".json"), { cache: "no-cache" }).then(r => r.json());
-  earlyLod[base] = { meta, bin: meta.then(m => fetch(ht(base + ".bin") + query(m)).then(r => r.arrayBuffer())) };
+  earlyLod[base] = { meta, bin: meta.then(async m => {
+    await after.catch(() => {});
+    if (m.planes) return fetch(ht(base + ".planes.bin")).then(r => r.arrayBuffer()).then(b => unpackCityPlanes(m, b));
+    return fetch(ht(base + ".bin") + query(m)).then(r => r.arrayBuffer());
+  }) };
   earlyLod[base].bin.catch(() => {});
+}
+// city-lod.planes.bin (scripts/pack-city-lod.mjs): low-byte planes then high-byte planes, one per field; x and z are
+// differences within each chunk. Rebuilds the int16 records of city-lod.bin exactly.
+function unpackCityPlanes(meta, buf) {
+  const { stride, count } = meta, b = new Uint8Array(buf), out = new Int16Array(count * stride);
+  if (b.length !== count * stride * 2) throw new Error("city-lod planes truncated");
+  for (let f = 0; f < stride; f++) {
+    const lo = f * count, hi = (stride + f) * count;
+    for (const c of meta.chunks) {
+      let prev = 0;
+      for (let k = 0; k < c.count; k++) {
+        const i = c.offset + k;
+        let v = b[lo + i] | b[hi + i] << 8;
+        f < 2 && (v = v + prev & 65535, prev = v);
+        out[i * stride + f] = v;
+      }
+    }
+  }
+  return out.buffer;
 }
 const takeEarlyLod = base => { const e = earlyLod[base]; delete earlyLod[base]; return e; };
 // urban.json + urban.png are shared by the ground shader and the minimap: fetched and decoded once
-let urbanAssets = null;
+let urbanAssets = null, urbanAfter = Promise.resolve();
 const loadUrbanAssets = () => urbanAssets ||= fetch(ht("assets/valley/urban.json"), { cache: "no-cache" }).then(r => r.json()).then(async ext => {
   const img = new Image();
   img.decoding = "async", img.src = ht("assets/valley/urban.png") + "?v=" + (ext.v || 1), await img.decode();
@@ -4180,6 +4203,7 @@ class Yl {
     }), this.group.add(s), this.buildHeightGrid(), this.loadUrban(), this;
   }
   async loadUrban() {
+    await urbanAfter.catch(() => {});   // the ground texture follows city-lod (see prefetchLod)
     try {
       const { ext: e, img } = await loadUrbanAssets(),
         t = new Ar.Texture(img);
@@ -13735,8 +13759,11 @@ async function od() {
     });
   useKTX2(t);
   for (const d of ["data/trees.json", "data/visit.json", "data/festivals.json", "data/city-erase.json"]) prefetchData(d);
-  prefetchLod("assets/valley/city-lod", m => "?v=" + m.count + "-" + m.stride), prefetchLod("assets/valley/road-lod", m => "?v=" + m.values);
-  loadUrbanAssets().catch(() => {});
+  prefetchLod("assets/valley/city-lod", m => "?v=" + m.count + "-" + m.stride);
+  // on a phone connection these share bandwidth with city-lod, the one file the first view waits for: they follow it
+  const cityFirst = earlyLod["assets/valley/city-lod"].bin;
+  prefetchLod("assets/valley/road-lod", m => "?v=" + m.values, cityFirst);
+  urbanAfter = cityFirst;
   t.setSize(innerWidth, innerHeight), t.outputColorSpace = Zt, t.toneMapping = Hn, t.shadowMap.enabled = !0, t.shadowMap.type = Cr, t.info.autoReset = !1;
   const s = new Jn(),
     a = new Xn(42, innerWidth / innerHeight, .3, 3e4);
