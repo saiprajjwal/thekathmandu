@@ -34,3 +34,27 @@
 /index.html
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
+
+# Models and city meshes: Cloudflare only compresses listed content types, and model/gltf-binary isn't one, so
+# these were sent raw. Meshopt data is made to be compressed again (hero-durbar 5.7 -> 2.4 MB with Brotli); the
+# loaders read raw bytes and never look at the type.
+/assets/valley/*.glb
+  ! Content-Type
+  Content-Type: application/x-protobuf
+
+/assets/valley/*.bin
+  ! Content-Type
+  Content-Type: application/x-protobuf
+
+/assets/people/*.glb
+  ! Content-Type
+  Content-Type: application/x-protobuf
+
+/assets/props/*.glb
+  ! Content-Type
+  Content-Type: application/x-protobuf
+
+/assets/trees/*.glb
+  ! Content-Type
+  Content-Type: application/x-protobuf
+
