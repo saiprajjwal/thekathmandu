@@ -29,6 +29,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    // Right after a deploy a browser can briefly receive an error page for a new file, and keep it for a year under the
+    // long cache rule for assets. If a script fails to load, refresh the scripts' cache entries and reload once.
+    addEventListener("error", e => {
+      const el = e.target;
+      if (!el || el.tagName !== "SCRIPT" || !el.src || sessionStorage.getItem("ek-heal")) return;
+      sessionStorage.setItem("ek-heal", "1");
+      const urls = new Set([el.src, ...performance.getEntriesByType("resource").filter(r => /\.js(\?|$)/.test(r.name)).map(r => r.name)]);
+      Promise.allSettled([...urls].map(u => fetch(u, { cache: "reload" }))).finally(() => location.reload());
+    }, true);
+    addEventListener("load", () => setTimeout(() => sessionStorage.removeItem("ek-heal"), 15000));
+  </script>
   <script type="module" crossorigin src="__APP_ENTRY__"></script>
   <link rel="modulepreload" crossorigin href="/assets/three-BRjHDDbF.js">
   <link rel="stylesheet" crossorigin href="/assets/index-CPQw1n45.css">
