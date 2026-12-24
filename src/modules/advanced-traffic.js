@@ -79,7 +79,10 @@ export function installTrafficSafety(Type,Vector3,Box3){
         if(!wasSafe||oldKey!==newKey){if(wasSafe){const bucket=occupancy.get(oldKey);if(bucket){const at=bucket.indexOf(v);if(at>=0)bucket.splice(at,1);}}if(!occupancy.has(newKey))occupancy.set(newKey,[]);occupancy.get(newKey).push(v);}
         v.blockedFor=0;v.lastSafe.copy(proposed);v.hasSafe=true;v.yaw=yaw;this.metrics.active++;
       }
-      this.q.setFromAxisAngle(this.up,v.yaw);this.m.compose(proposed,this.q,this.s);
+      this.q.setFromAxisAngle(this.up,v.yaw);
+      // vehicle models are true to size; seen from far above they are drawn up to 1.8x so traffic still reads
+      if(view){const d=Math.hypot(proposed.x-view.x,proposed.y-view.y,proposed.z-view.z),t=Math.min(1,Math.max(0,(d-8)/52));this.s.setScalar(1+.8*t*t*(3-2*t));}
+      this.m.compose(proposed,this.q,this.s);
       for(const mesh of v.insts){mesh.setMatrixAt(v.idx,this._tmp.multiplyMatrices(this.m,mesh.userData.local));mesh.instanceMatrix.needsUpdate=true;}
       this.headPos[headCount*3]=proposed.x+Math.cos(v.yaw)*size.length*.45;this.headPos[headCount*3+1]=proposed.y+.08;this.headPos[headCount*3+2]=proposed.z-Math.sin(v.yaw)*size.length*.45;headCount++;
     }
