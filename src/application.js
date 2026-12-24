@@ -54,7 +54,8 @@ const roadJobs = new Map(),
     const id = ++roadSeq;
     return new Promise((resolve, reject) => { roadJobs.set(id, { resolve, reject }), roadWorker.postMessage({ id, roads }); });
   };
-import {CollisionWorld} from "../collision-world.js";
+import {CollisionWorld, groundTriangles} from "../collision-world.js";
+import { buildStreetLights, buildBeams } from "../street-lights.js";
 import {installPlatform,getPreferences} from "../platform.js";
 // Recovered from the working production artifact; not the original authored source.
 import { installTrafficSafety, roadOverlapsRect, boxesOverlap } from "../advanced-traffic.js";
@@ -4497,9 +4498,17 @@ class Jl {
       blending: $e
     });
   }
+  // re-place lamps once district ground heights are known (the opening district loads before collision exists)
+  refreshHeights() {
+    this.removing = !0;
+    for (const [id, args] of [...(this.zoneArgs || [])]) this.zones.has(id) && (this.removeZone(id), this.addZone(id, ...args));
+    this.removing = !1;
+  }
   addZone(e, t, s = 1) {
+    (this.zoneArgs || (this.zoneArgs = new Map())).set(e, [t, s]);
     const a = [],
-      i = [];
+      i = [],
+      lamps = [];
     for (const r of t.roads.concat(t.walks.filter(c => c.w >= 2))) {
       const c = r.pts.map(([u, p]) => yt(u, p, 0)),
         h = r.w >= 3 ? 3.2 : 4.5;
@@ -4514,7 +4523,8 @@ class Jl {
         for (let x = d; x < g; x += h) {
           if (Math.random() > s) continue;
           const w = p.clone().addScaledVector(b, x).addScaledVector(v, f * (.35 + r.w * .12));
-          w.y = Math.max(this.terrain.heightAt(w.x, w.z), 0) + .5, a.push(w.x, w.y, w.z), i.push(Math.random()), f = -f;
+          const ground = this.surfaceHeight ? this.surfaceHeight(w.x, w.z) : Math.max(this.terrain.heightAt(w.x, w.z), 0);
+          w.y = Math.max(ground, 0) + .5, a.push(w.x, w.y, w.z), i.push(Math.random()), lamps.push({ x: w.x, y: w.y, z: w.z, ground, nx: -v.x * f, nz: -v.z * f }), f = -f;
         }
         d = (d - g) % h, d < 0 && (d += h);
       }
@@ -4522,10 +4532,14 @@ class Jl {
     const n = new J();
     n.setAttribute("position", new G(a, 3)), n.setAttribute("aSeed", new G(i, 1));
     const o = new Ee(n, this.mat);
+    // poles under the lamps and warm pools of light on the street below them
+    o.userData.fixtures = buildStreetLights(Ar, lamps, $.uNight), this.scene.add(o.userData.fixtures);
     return o.frustumCulled = !1, this.scene.add(o), this.zones.set(e, o), a.length / 3;
   }
   removeZone(e) {
     const t = this.zones.get(e);
+    this.removing || this.zoneArgs?.delete(e);
+    if (t?.userData.fixtures) { this.scene.remove(t.userData.fixtures); t.userData.fixtures.traverse(c => { c.geometry?.dispose(); c.material?.dispose?.(); }); }
     t && (this.scene.remove(t), t.geometry.dispose(), this.zones.delete(e));
   }
   resize() {
@@ -6128,6 +6142,7 @@ class TrafficSystem {
       blending: $e
     });
     this.headlights = new Ee(this.headGeo, e), this.headlights.frustumCulled = !1, this.group.add(this.headlights);
+    this.beams = buildBeams(Ar, $.uNight, 400), this.group.add(this.beams);
   }
   update(e) {
     if (!this.vehicles.length) return;
@@ -13989,8 +14004,11 @@ async function od() {
       console.info("no street data for", T.id);
     }
   }), z.on("zone:unloaded", T => {
+    Te.collision?.removeSurfaceSet("zone:" + T.id),
     xe.removeZone(T.id), m.setHidden(x.loadedRects()), T?.relief && m.refreshBases(T.rect), je.sitesChanged();
   }), z.on("zone:loaded", T => {
+    // the district's drawn ground becomes the surface people, vehicles and the walking camera stand on
+    setTimeout(() => { if (T.state === "loaded" && T.root && Te.collision) Te.collision.addSurfaceSet("zone:" + T.id, groundTriangles(T.root, Ar.Vector3)); }, 0),
     m.setHidden(x.loadedRects()), T?.relief && m.refreshBases(T.rect), je.sitesChanged();
   }), Ds(.15, "Building the old city…"), await K.init(d, i.vehicles.url);
   const Ts = x.zones.find(T => T.id === "kathmandu-core"),
@@ -14259,10 +14277,10 @@ async function od() {
     }, 1e3);
   }
   Te.traffic = K, Te.pedestrians = Q, Te.pigeons=ze, Te.weather = k, Te.dashain = P, Te.tihar = je, Te.indra = we, Te.pashupati = ye, Te.holi = L, Te.sindoor = te, Te.shivaratri = Pe, Te.sitesLife = Me, Te.staticPeople = _, window.__ek = Te, Te.THREE_V = Vector3, Te.cityLod = m, Te.himalaya = b, Te.roadLife = Ce;
-  const originalMaskBlocked=Q.masks.blocked.bind(Q.masks);Te.collision=new CollisionWorld(m,x,{blocked:originalMaskBlocked,masks:Q.masks.masks},p);Te.collision.refresh();Q.masks.blocked=(px,pz)=>Te.collision.pedestrianBlocked(px,pz);
+  const originalMaskBlocked=Q.masks.blocked.bind(Q.masks);Te.collision=new CollisionWorld(m,x,{blocked:originalMaskBlocked,masks:Q.masks.masks},p);Te.collision.refresh();for(const zz of x.zones)zz.state==="loaded"&&zz.root&&Te.collision.addSurfaceSet("zone:"+zz.id,groundTriangles(zz.root,Ar.Vector3));Q.masks.blocked=(px,pz)=>Te.collision.pedestrianBlocked(px,pz);
   Q.collision=Te.collision;ze.collision=Te.collision;Me.collision=Te.collision;ye.collision=Te.collision;w.collision=Te.collision;
   Q.real.ground=(px,pz,ceiling)=>Te.collision.walkHeight(px,pz,ceiling);
-  Q.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+1);w.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz);K.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+1);
+  Q.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+1);xe.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+.2);xe.refreshHeights();w.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz);K.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+1);
   fetch("data/heritage-walk-surfaces.json").then(r=>r.json()).then(data=>Te.collision.loadWalkSurfaces(data.surfaces)).catch(error=>console.warn("Heritage walking data unavailable",error.message));
   fetch("data/walk-surfaces.json").then(r=>r.json()).then(data=>Te.collision.loadSurfaces(data.triangles)).catch(error=>console.warn("Walk surface data unavailable",error.message));
   fetch("data/detailed-colliders.json").then(r=>r.json()).then(data=>Te.collision.loadDetailed(data.colliders)).catch(error=>console.warn("Detailed collision data unavailable",error.message));

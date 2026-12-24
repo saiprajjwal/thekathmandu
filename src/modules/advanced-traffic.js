@@ -37,7 +37,7 @@ export function installTrafficSafety(Type,Vector3,Box3){
     if(!this.vehicles.length)return;this.scratch||={proposed:new Vector3(),direction:new Vector3(),previous:new Vector3()};this.metrics||={recycled:0};this.reservations||=new Map();
     this.tick=(this.tick||0)+1;const dt=Math.min(Math.max(delta,0),.05),active=Math.round(this.vehicles.length*this.density);this.clock=(this.clock||0)+dt;let headCount=0;
     this.metrics.active=0;this.metrics.waiting=0;this.metrics.blocked=0;
-    const {proposed,direction,previous}=this.scratch,occupancy=new Map(),cell=1.5;
+    const {proposed,direction,previous}=this.scratch,occupancy=new Map(),cell=1.5;let beamCount=0;
     for(const [i,v] of this.vehicles.entries())if(i<active&&v.hasSafe&&!v.disabled){const k=Math.floor(v.lastSafe.x/cell)+','+Math.floor(v.lastSafe.z/cell);if(!occupancy.has(k))occupancy.set(k,[]);occupancy.get(k).push(v);}
     for(const [k,r]of this.reservations)if(r.until<this.clock)this.reservations.delete(k);
     for(let index=0;index<this.vehicles.length;index++){
@@ -63,7 +63,7 @@ export function installTrafficSafety(Type,Vector3,Box3){
       v.s+=speed*v.dir*vdt;if(v.s>v.lane.len||v.s<0)this.hop(v);
       v.lane.sample(Math.max(0,Math.min(v.s,v.lane.len)),proposed,direction);if(v.dir<0)direction.negate();this.side.crossVectors(direction,this.up).normalize();
       const roadOffset=v.lane.widthMetres?Math.max(0,(v.lane.widthMetres/12-size.width)*.5-.02):.18;
-      const offset=v.lane.oneway?0:Math.min(v.lane.off??(.065+v.lane.w*.025),roadOffset);proposed.addScaledVector(this.side,offset);proposed.y=Math.max(this.surfaceHeight?this.surfaceHeight(proposed.x,proposed.z):this.terrain.heightAt(proposed.x,proposed.z),0)+.035;
+      const offset=v.lane.oneway?0:Math.min(v.lane.off??(.065+v.lane.w*.025),roadOffset);proposed.addScaledVector(this.side,offset);{const ground=this.terrain.heightAt(proposed.x,proposed.z),surface=this.surfaceHeight?this.surfaceHeight(proposed.x,proposed.z):ground;proposed.y=surface>ground+.003?surface+.001:Math.max(ground,0)+.016;}
       const mask=this.masks;let checkedX,checkedZ,checkedY,checkedResult;
       const clearAt=()=>{if(proposed.x===checkedX&&proposed.z===checkedZ&&proposed.y===checkedY)return checkedResult;checkedX=proposed.x;checkedZ=proposed.z;checkedY=proposed.y;return checkedResult=footprintClear(mask,checkedX,checkedZ,direction.x,direction.z,size,checkedY);};
       if(!clearAt())proposed.addScaledVector(this.side,-offset);previous.copy(v.hasSafe?v.lastSafe:proposed);
@@ -85,7 +85,10 @@ export function installTrafficSafety(Type,Vector3,Box3){
       this.m.compose(proposed,this.q,this.s);
       for(const mesh of v.insts){mesh.setMatrixAt(v.idx,this._tmp.multiplyMatrices(this.m,mesh.userData.local));mesh.instanceMatrix.needsUpdate=true;}
       this.headPos[headCount*3]=proposed.x+Math.cos(v.yaw)*size.length*.45;this.headPos[headCount*3+1]=proposed.y+.08;this.headPos[headCount*3+2]=proposed.z-Math.sin(v.yaw)*size.length*.45;headCount++;
+      // headlight beam on the road ahead, for vehicles near the camera
+      if(this.beams&&view&&beamCount<this.beams.instanceMatrix.count&&Math.abs(proposed.x-view.x)<22&&Math.abs(proposed.z-view.z)<22){const bike=/Bike/.test(v.model);this.scratch.beamPos=this.scratch.beamPos||proposed.clone();const bp=this.scratch.beamPos.set(proposed.x+Math.cos(v.yaw)*size.length*.5,proposed.y+.002,proposed.z-Math.sin(v.yaw)*size.length*.5);this.scratch.beamScale=this.scratch.beamScale||proposed.clone();const bs=this.scratch.beamScale.set(bike?.32:.5,1,bike?.12:.2);this.beams.setMatrixAt(beamCount++,this._tmp.compose(bp,this.q,bs));}
     }
+    if(this.beams){this.beams.count=beamCount;this.beams.instanceMatrix.needsUpdate=true;}
     this.headGeo.attributes.position.needsUpdate=true;this.headGeo.setDrawRange(0,headCount);
   };
 }

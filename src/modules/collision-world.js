@@ -54,6 +54,10 @@ export class CollisionWorld {
     }return true;
   }
   loadSurfaces(triangles){for(const t of triangles){const xs=[t[0],t[3],t[6]],zs=[t[1],t[4],t[7]];for(let x=Math.floor(Math.min(...xs)/.5);x<=Math.floor(Math.max(...xs)/.5);x++)for(let z=Math.floor(Math.min(...zs)/.5);z<=Math.floor(Math.max(...zs)/.5);z++){const key=x+','+z;if(!this.surfaceGrid.has(key))this.surfaceGrid.set(key,[]);this.surfaceGrid.get(key).push(t);}}}
+  // A district's own ground (asphalt, brick lanes, paving, the Swayambhu hill) as walkable surface while it is
+  // loaded: people, vehicles and the walking camera stand on what is drawn, not on the terrain underneath.
+  addSurfaceSet(id,triangles){this.removeSurfaceSet(id);const cells=[];for(const t of triangles){t.set=id;const x0=Math.floor(Math.min(t[0],t[3],t[6])/.5),x1=Math.floor(Math.max(t[0],t[3],t[6])/.5),z0=Math.floor(Math.min(t[1],t[4],t[7])/.5),z1=Math.floor(Math.max(t[1],t[4],t[7])/.5);for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){const key=x+','+z;let list=this.surfaceGrid.get(key);if(!list)this.surfaceGrid.set(key,list=[]);list.push(t);cells.push(key);}}(this.surfaceSets||(this.surfaceSets=new Map())).set(id,new Set(cells));this.revision++;this.pedestrianCache?.clear?.();}
+  removeSurfaceSet(id){const cells=this.surfaceSets?.get(id);if(!cells)return;for(const key of cells){const list=this.surfaceGrid.get(key);if(!list)continue;const kept=list.filter(t=>t.set!==id);kept.length?this.surfaceGrid.set(key,kept):this.surfaceGrid.delete(key);}this.surfaceSets.delete(id);this.revision++;this.pedestrianCache?.clear?.();}
   surfaceHeight(x,z,ceiling=Infinity){let height=this.terrain.heightAt(x,z);for(const triangle of this.surfaceGrid.get(Math.floor(x/.5)+','+Math.floor(z/.5))||[]){const y=triangleHeight(x,z,triangle);if(y!==null&&y<=ceiling&&y>height)height=y;}const support=this.walkSurfaceAt(x,z,ceiling);return support?Math.max(height,support.height):height;}
   loadDetailed(records){this.revision++;this.emptyCells.clear();for(const item of records){if(this.legacyPalaceReplaced&&legacyPalaceCollider(item.id))continue;const b=item.bounds;for(let x=Math.floor(b[0]/4);x<=Math.floor(b[3]/4);x++)for(let z=Math.floor(b[1]/4);z<=Math.floor(b[4]/4);z++){const key=x+','+z;if(!this.detailedGrid.has(key))this.detailedGrid.set(key,[]);this.detailedGrid.get(key).push(item);}}this.cache.clear();}
   clearLegacyPalace(){this.legacyPalaceReplaced=true;for(const [key,items]of this.detailedGrid)this.detailedGrid.set(key,items.filter(item=>!legacyPalaceCollider(item.id)));this.revision++;this.cache.clear();}
@@ -177,4 +181,23 @@ export class CollisionWorld {
     }
     return true;
   }
+}
+// Upward-facing triangles of the meshes under a district's "ground_*" nodes, in world space, as surface
+// triangles [x0,z0,y0, x1,z1,y1, x2,z2,y2]. Walls and kerb faces (steeper than ~60°) are left out.
+export function groundTriangles(root,Vector3){
+  const out=[],a=new Vector3(),b=new Vector3(),c=new Vector3();root.updateMatrixWorld(true);
+  root.traverse(node=>{
+    if(!node.isMesh||!node.geometry?.attributes?.position)return;
+    let n=node,isGround=false;while(n&&n!==root){if(/^ground_/i.test(n.name||'')){isGround=true;break;}n=n.parent;}
+    if(!isGround)return;
+    const pos=node.geometry.attributes.position,idx=node.geometry.index,count=idx?idx.count:pos.count,m=node.matrixWorld;
+    for(let i=0;i+2<count;i+=3){
+      const i0=idx?idx.getX(i):i,i1=idx?idx.getX(i+1):i+1,i2=idx?idx.getX(i+2):i+2;
+      a.fromBufferAttribute(pos,i0).applyMatrix4(m);b.fromBufferAttribute(pos,i1).applyMatrix4(m);c.fromBufferAttribute(pos,i2).applyMatrix4(m);
+      const ux=b.x-a.x,uy=b.y-a.y,uz=b.z-a.z,vx=c.x-a.x,vy=c.y-a.y,vz=c.z-a.z,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz);
+      if(!len||Math.abs(ny)/len<.5)continue;
+      out.push([a.x,a.z,a.y,b.x,b.z,b.y,c.x,c.z,c.y]);
+    }
+  });
+  return out;
 }
