@@ -56,6 +56,7 @@ const roadJobs = new Map(),
   };
 import {CollisionWorld, groundTriangles} from "../collision-world.js";
 import { buildStreetLights, buildBeams } from "../street-lights.js";
+import { detailAsphalt, buildLaneMarkings } from "../road-detail.js";
 import {installPlatform,getPreferences} from "../platform.js";
 // Recovered from the working production artifact; not the original authored source.
 import { installTrafficSafety, roadOverlapsRect, boxesOverlap } from "../advanced-traffic.js";
@@ -8243,7 +8244,7 @@ roughnessFactor = mix(roughnessFactor, 0.15, uWet); diffuseColor.rgb *= 1.0 - 0.
       const o = new J();
       o.setAttribute("position", new G(c.pos, 3)), o.setAttribute("normal", new G(c.nor, 3)), o.computeBoundingSphere(), o.computeBoundingBox();
       for (const at of Object.values(o.attributes)) at.onUpload(function () { this.array = null; });
-      const r = new E(o, this.material(n));
+      const r = new E(o, detailAsphalt(this.material(n), .9));
       r.receiveShadow = !0, r.renderOrder = -1, this.group.add(r);
     });
   }
@@ -8297,7 +8298,7 @@ roughnessFactor = mix(roughnessFactor, 0.15, uWet); diffuseColor.rgb *= 1.0 - 0.
       // ~50 MB of road vertices: nothing reads them back (picking and walking use other data), so the JavaScript copy
       // is dropped once the GPU has it; a quality change rebuilds from this.data
       for (const at of Object.values(o.attributes)) at.onUpload(function () { this.array = null; });
-      const r = new E(o, this.material(n));
+      const r = new E(o, detailAsphalt(this.material(n), .9));
       r.receiveShadow = !0, r.renderOrder = -1, this.group.add(r);
     });
   }
@@ -13997,7 +13998,13 @@ async function od() {
       if (!T.streetsAdded) {
         await cameraSettled();
         if (T.state !== "loaded" || T.streetsAdded) return;
+        const laneStart = K.lanes.length;
         T.streetsAdded = !0, await K.addStreetsAsync(be), await idleSlice(), Q.addWalks(be, T.id), await idleSlice();
+        // painted lane markings on this district's wider streets
+        if (T.state === "loaded" && !T.markings) {
+          const height = (px, pz) => Te.collision ? Te.collision.surfaceHeight(px, pz, p.heightAt(px, pz) + .2) : Math.max(p.heightAt(px, pz), 0) + .015;
+          T.markingLanes = K.lanes.slice(laneStart), T.markings = buildLaneMarkings(Ar, T.markingLanes, height), s.add(T.markings);
+        }
       }
       T.state === "loaded" && xe.addZone(T.id, be, f.profile.streetlights);
     } catch {
@@ -14005,10 +14012,12 @@ async function od() {
     }
   }), z.on("zone:unloaded", T => {
     Te.collision?.removeSurfaceSet("zone:" + T.id),
+    T.markings && (s.remove(T.markings), T.markings.geometry.dispose(), T.markings.material.dispose(), T.markings = null),
     xe.removeZone(T.id), m.setHidden(x.loadedRects()), T?.relief && m.refreshBases(T.rect), je.sitesChanged();
   }), z.on("zone:loaded", T => {
     // the district's drawn ground becomes the surface people, vehicles and the walking camera stand on
     setTimeout(() => { if (T.state === "loaded" && T.root && Te.collision) Te.collision.addSurfaceSet("zone:" + T.id, groundTriangles(T.root, Ar.Vector3)); }, 0),
+    T.root?.traverse(o => { for (const mm of o.isMesh ? [].concat(o.material) : []) /asphalt/i.test(mm?.name || "") && detailAsphalt(mm); }),
     m.setHidden(x.loadedRects()), T?.relief && m.refreshBases(T.rect), je.sitesChanged();
   }), Ds(.15, "Building the old city…"), await K.init(d, i.vehicles.url);
   const Ts = x.zones.find(T => T.id === "kathmandu-core"),
@@ -14280,7 +14289,7 @@ async function od() {
   const originalMaskBlocked=Q.masks.blocked.bind(Q.masks);Te.collision=new CollisionWorld(m,x,{blocked:originalMaskBlocked,masks:Q.masks.masks},p);Te.collision.refresh();for(const zz of x.zones)zz.state==="loaded"&&zz.root&&Te.collision.addSurfaceSet("zone:"+zz.id,groundTriangles(zz.root,Ar.Vector3));Q.masks.blocked=(px,pz)=>Te.collision.pedestrianBlocked(px,pz);
   Q.collision=Te.collision;ze.collision=Te.collision;Me.collision=Te.collision;ye.collision=Te.collision;w.collision=Te.collision;
   Q.real.ground=(px,pz,ceiling)=>Te.collision.walkHeight(px,pz,ceiling);
-  Q.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+1);xe.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+.2);xe.refreshHeights();w.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz);K.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+1);
+  Q.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+1);xe.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+.2);xe.refreshHeights();for(const zz of x.zones)if(zz.markings&&zz.markingLanes){s.remove(zz.markings);zz.markings.geometry.dispose();zz.markings=buildLaneMarkings(Ar,zz.markingLanes,(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+.2));s.add(zz.markings);}w.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz);K.surfaceHeight=(px,pz)=>Te.collision.surfaceHeight(px,pz,p.heightAt(px,pz)+1);
   fetch("data/heritage-walk-surfaces.json").then(r=>r.json()).then(data=>Te.collision.loadWalkSurfaces(data.surfaces)).catch(error=>console.warn("Heritage walking data unavailable",error.message));
   fetch("data/walk-surfaces.json").then(r=>r.json()).then(data=>Te.collision.loadSurfaces(data.triangles)).catch(error=>console.warn("Walk surface data unavailable",error.message));
   fetch("data/detailed-colliders.json").then(r=>r.json()).then(data=>Te.collision.loadDetailed(data.colliders)).catch(error=>console.warn("Detailed collision data unavailable",error.message));

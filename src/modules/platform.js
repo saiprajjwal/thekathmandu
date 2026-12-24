@@ -5,7 +5,7 @@ const key='explore-kathmandu-comfort-v1';
 export const WALK_SPOTS={
   durbar:{name:'Basantapur, Kathmandu Durbar Square',zone:'kathmandu-core',near:[3.53,-.88],look:'kathmandu-durbar',search:1},
   asan:{name:'Asan Tole',zone:'kathmandu-core',near:[50.2,-29.8],search:2},
-  'new-road':{name:'New Road',zone:'kathmandu-core',near:[55.7,8.3],search:2},
+  'new-road':{name:'New Road',zone:'kathmandu-core',near:[55.7,8.3],search:2,street:'New Road'},
   thamel:{name:'Thamel',zone:'thamel',near:[50.3,-103.9],search:2},
   pashupati:{name:'Pashupatinath courtyard',zone:'pashupatinath',source:'PSP_Courtyard',near:[347,-61]},
   swayambhu:{name:'Swayambhu stairs',zone:'swayambhu',source:'SWY_Stairs',near:[-106,-96]},
@@ -15,6 +15,21 @@ export const WALK_SPOTS={
   'bhaktapur-durbar':{name:'Bhaktapur Durbar Square',zone:'bhaktapur',near:[1000.5,291],look:'bhaktapur-durbar'},
 };
 export const LANDMARK_WALK={'kathmandu-durbar':'durbar',pashupatinath:'pashupati',swayambhunath:'swayambhu',boudhanath:'boudha','patan-durbar':'patan','bhaktapur-durbar':'bhaktapur-durbar',nyatapola:'bhaktapur'};
+// Start on the footpath of a named street, looking down it: nearest segment of that street's traffic lanes,
+// stepped to its edge, facing whichever way along it is clear for longer.
+export function streetWalkStart(world,lanes,V,name,[nx,nz]){
+  let best=null;
+  for(const l of lanes||[]){if(l.name!==name)continue;for(let i=0;i+1<l.p.length;i++){const a=l.p[i],b=l.p[i+1],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<1e-4)continue;
+    const t=Math.max(0,Math.min(1,((nx-a.x)*dx+(nz-a.z)*dz)/(len*len))),px=a.x+dx*t,pz=a.z+dz*t,d=Math.hypot(px-nx,pz-nz);if(!best||d<best.d)best={d,px,pz,ux:dx/len,uz:dz/len,half:(l.widthMetres||6)/24};}}
+  if(!best)return null;
+  for(const side of [1,-1]){
+    const x=best.px-best.uz*side*(best.half+.04),z=best.pz+best.ux*side*(best.half+.04),g=world.surfaceHeight(x,z),p=new V(x,g+.15,z);
+    if(world.walkBlocked?.(x,z,g+.15,g))continue;
+    let pick=null;for(const dir of [1,-1]){let d=0;for(let r=.3;r<=6;r+=.3){if(!world.walkClearSegment(p,new V(x+best.ux*dir*r,p.y,z+best.uz*dir*r)))break;d=r;}if(!pick||d>pick.d)pick={d,heading:Math.atan2(best.uz*dir,best.ux*dir)};}
+    if(pick.d>=1)return {x,z,y:g+.15,heading:pick.heading};
+  }
+  return null;
+}
 // The most open spot at street level near a point: on the ground (not a plinth or a roof), free to step
 // in most directions, with long clear sight lines and, if a landmark is given, a clear view toward it.
 export function bestWalkStart(world,terrain,V,[nx,nz],face=null,R=6,keepOut=0){
@@ -114,7 +129,7 @@ export function installPlatform(app,store){
     }
     const at=selected?[selected.x,selected.z]:destination?.near||[target.x,target.z];
     const facePos=destination?.look?app.landmarks?.get(destination.look)?.position:null,face=facePos?[facePos.x,facePos.z]:null;
-    const start=selected||!app.collision?.surfaceGrid.size?null:bestWalkStart(app.collision,app.terrain,app.camera.position.constructor,at,face,destination?.search??6,destination?.keepOut||0);
+    const start=selected||!app.collision?.surfaceGrid.size?null:(destination?.street&&streetWalkStart(app.collision,app.traffic?.lanes,app.camera.position.constructor,destination.street,destination.near))||bestWalkStart(app.collision,app.terrain,app.camera.position.constructor,at,face,destination?.search??6,destination?.keepOut||0);
     const open=selected?at:start?[start.x,start.z]:app.collision?.nearestOpen(at[0],at[1],3);
     if(!app.collision?.surfaceGrid.size){say('Walking surfaces are still loading. Please try again shortly.');return;}
     if(!open){say('No open walking space here yet. Try Durbar Square, Bhaktapur or Pashupatinath.');return;}
