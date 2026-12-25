@@ -14221,6 +14221,8 @@ async function od() {
         }
       } else w.update(T);
       u.street = !!w.walkMode;
+      // ambient occlusion sized for what you are looking at: ~2.6 m from the air, ~40 cm on foot
+      if (Xe.streetAO !== u.street) Xe.streetAO = u.street, Xe.updateGtaoMaterial(u.street ? { radius: .033, distanceExponent: 1, thickness: .08 } : { radius: .22, distanceExponent: 1.4, thickness: .6 }), Xe.blendIntensity = u.street ? .7 : .85;
       const me = w.controls.target,
         Ft = w.altitude(),
         Vt = u.update(T, me);
