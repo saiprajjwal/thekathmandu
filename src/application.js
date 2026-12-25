@@ -14235,7 +14235,7 @@ async function od() {
       frameProfile?.mark("streamingFestivals");
       const Ys = k.level,
         Va = ue.lerp(1, .4, Vt.night) * (1 - .25 * Ys);
-      K.focus=me, K.viewer=a.position, K.setDensity(Va), Q.setDensity(ue.lerp(1, .35, Vt.night) * (1 - .55 * Ys)), K.update(T), Ce.setDensity(Va);
+      K.focus=me, K.viewer=a.position, K.streetLevel=!!w.walkMode, K.setDensity(Va), Q.setDensity(ue.lerp(1, .35, Vt.night) * (1 - .55 * Ys)), K.update(T), Ce.setDensity(Va);
       try {
         Ce.update(T, me, Ft);
       } catch (dt) {

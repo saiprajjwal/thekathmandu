@@ -17,18 +17,17 @@ export const WALK_SPOTS={
 export const LANDMARK_WALK={'kathmandu-durbar':'durbar',pashupatinath:'pashupati',swayambhunath:'swayambhu',boudhanath:'boudha','patan-durbar':'patan','bhaktapur-durbar':'bhaktapur-durbar',nyatapola:'bhaktapur'};
 // Start on the footpath of a named street, looking down it: nearest segment of that street's traffic lanes,
 // stepped to its edge, facing whichever way along it is clear for longer.
-export function streetWalkStart(world,lanes,V,name,[nx,nz]){
+export function streetWalkStart(world,lanes,V,name,[nx,nz],radius=3){
   let best=null;
-  for(const l of lanes||[]){if(l.name!==name)continue;for(let i=0;i+1<l.p.length;i++){const a=l.p[i],b=l.p[i+1],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<1e-4)continue;
-    const t=Math.max(0,Math.min(1,((nx-a.x)*dx+(nz-a.z)*dz)/(len*len))),px=a.x+dx*t,pz=a.z+dz*t,d=Math.hypot(px-nx,pz-nz);if(!best||d<best.d)best={d,px,pz,ux:dx/len,uz:dz/len,half:(l.widthMetres||6)/24};}}
-  if(!best)return null;
-  for(const side of [1,-1]){
-    const x=best.px-best.uz*side*(best.half+.04),z=best.pz+best.ux*side*(best.half+.04),g=world.surfaceHeight(x,z),p=new V(x,g+.15,z);
-    if(world.walkBlocked?.(x,z,g+.15,g))continue;
-    let pick=null;for(const dir of [1,-1]){let d=0;for(let r=.3;r<=6;r+=.3){if(!world.walkClearSegment(p,new V(x+best.ux*dir*r,p.y,z+best.uz*dir*r)))break;d=r;}if(!pick||d>pick.d)pick={d,heading:Math.atan2(best.uz*dir,best.ux*dir)};}
-    if(pick.d>=1)return {x,z,y:g+.15,heading:pick.heading};
-  }
-  return null;
+  for(const l of lanes||[]){if(l.name!==name)continue;const half=(l.widthMetres||6)/24;
+    for(let i=0;i+1<l.p.length;i++){const a=l.p[i],b=l.p[i+1],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<1e-4)continue;const ux=dx/len,uz=dz/len;
+      for(let s=0;s<=len;s+=.25){const px=a.x+ux*s,pz=a.z+uz*s,near=Math.hypot(px-nx,pz-nz);if(near>radius)continue;
+        for(const off of [half+.04,half*.6])for(const side of [1,-1]){
+          const x=px-uz*side*off,z=pz+ux*side*off,g=world.surfaceHeight(x,z);if(world.walkBlocked?.(x,z,g+.15,g))continue;
+          const p=new V(x,g+.15,z);for(const dir of [1,-1]){let d=0;for(let r=.3;r<=6;r+=.3){if(!world.walkClearSegment(p,new V(x+ux*dir*r,p.y,z+uz*dir*r)))break;d=r;}
+            const score=d-near*.4;if(d>=1.2&&(!best||score>best.score))best={score,x,z,y:g+.15,heading:Math.atan2(uz*dir,ux*dir)};}
+        }}}}
+  return best&&{x:best.x,z:best.z,y:best.y,heading:best.heading};
 }
 // The most open spot at street level near a point: on the ground (not a plinth or a roof), free to step
 // in most directions, with long clear sight lines and, if a landmark is given, a clear view toward it.

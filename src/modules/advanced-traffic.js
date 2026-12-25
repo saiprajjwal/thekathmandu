@@ -33,6 +33,14 @@ export function installTrafficSafety(Type,Vector3,Box3){
     if(!legal.length)return false;
     v.lane=legal[Math.random()*legal.length|0];v.dir=v.lane.oneway||Math.random()<.5?1:-1;v.s=Math.random()*v.lane.len;v.ended=false;v.hasSafe=false;v.blockedFor=0;v.yaw=undefined;this.metrics.recycled++;return true;
   };
+  // At street level the street you are on should be busy: vehicles far from the viewer are moved onto lanes
+  // 5-14 units (60-170 m) away, out of the immediate view, a few per second.
+  proto.recycleNear=function(v){
+    const view=this.viewer;if(!view)return false;
+    const near=this.lanes.filter(l=>{if(l.w<v.size.minRoad)return false;const m=l.p[l.p.length>>1];const d=Math.hypot(m.x-view.x,m.z-view.z);return d>5&&d<14;});
+    if(!near.length)return false;
+    v.lane=near[Math.random()*near.length|0];v.dir=v.lane.oneway||Math.random()<.5?1:-1;v.s=Math.random()*v.lane.len;v.ended=false;v.hasSafe=false;v.blockedFor=0;v.yaw=undefined;v.farHidden=false;this.metrics.recycled++;return true;
+  };
   proto.update=function(delta){
     if(!this.vehicles.length)return;this.scratch||={proposed:new Vector3(),direction:new Vector3(),previous:new Vector3()};this.metrics||={recycled:0};this.reservations||=new Map();
     this.tick=(this.tick||0)+1;const dt=Math.min(Math.max(delta,0),.05),active=Math.round(this.vehicles.length*this.density);this.clock=(this.clock||0)+dt;let headCount=0;
@@ -44,6 +52,7 @@ export function installTrafficSafety(Type,Vector3,Box3){
       const v=this.vehicles[index],size=v.size||(v.size=vehicleSize(v.model));
       if(index>=active||v.disabled||v.lane.w<size.minRoad){this.hide(v);continue;}
       if((v.ended||v.blockedFor>12)&&this.recycle(v)){this.hide(v);continue;}
+      if(this.streetLevel&&v.hasSafe&&this.viewer&&Math.abs(v.lastSafe.x-this.viewer.x)+Math.abs(v.lastSafe.z-this.viewer.z)>30&&Math.random()<dt*.6&&this.recycleNear(v)){this.hide(v);continue;}
       // Distance from the camera: beyond ~1.7 km cars are hidden and frozen; beyond ~600 m they move every
       // fourth frame with the time they missed. Close cars update every frame.
       let vdt=dt;const view=this.viewer;
