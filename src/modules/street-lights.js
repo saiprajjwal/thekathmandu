@@ -50,7 +50,7 @@ export function buildBeams(THREE, uNight, count) {
  * vehicles around you are lit by them. A fixed number of lights (no shader recompiles); off by day. */
 export function createLampLights(THREE, scene, count = 6) {
   const lights = [], group = new THREE.Group(); group.name = 'lamp-lights';
-  for (let i = 0; i < count; i++) { const l = new THREE.PointLight(0xffb873, 0, 1.6, 2); l.castShadow = false; lights.push(l); group.add(l); }
+  for (let i = 0; i < count; i++) { const l = new THREE.PointLight(0xffb873, 0, 2.4, 2); l.castShadow = false; lights.push(l); group.add(l); }
   scene.add(group);
   let timer = 0, chosen = [];
   return {
@@ -68,7 +68,7 @@ export function createLampLights(THREE, scene, count = 6) {
         const l = chosen[i];
         // lights stay in the scene once added (toggling them would recompile every material); off = zero intensity
         if (!on || !l) { light.intensity = 0; return; }
-        light.position.set(l.x, l.y - .01, l.z); light.intensity = .14 * night;
+        light.position.set(l.x, l.y - .01, l.z); light.intensity = .65 * night;
       });
     },
   };
