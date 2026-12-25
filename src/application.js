@@ -55,7 +55,7 @@ const roadJobs = new Map(),
     return new Promise((resolve, reject) => { roadJobs.set(id, { resolve, reject }), roadWorker.postMessage({ id, roads }); });
   };
 import {CollisionWorld, groundTriangles} from "../collision-world.js";
-import { buildStreetLights, buildBeams } from "../street-lights.js";
+import { buildStreetLights, buildBeams, createLampLights } from "../street-lights.js";
 import { detailAsphalt, buildLaneMarkings } from "../road-detail.js";
 import {installPlatform,getPreferences} from "../platform.js";
 // Recovered from the working production artifact; not the original authored source.
@@ -4529,7 +4529,7 @@ class Jl {
           if (Math.random() > s) continue;
           const w = p.clone().addScaledVector(b, x).addScaledVector(v, f * (.35 + r.w * .12));
           const ground = this.surfaceHeight ? this.surfaceHeight(w.x, w.z) : Math.max(this.terrain.heightAt(w.x, w.z), 0);
-          w.y = Math.max(ground, 0) + .5, a.push(w.x, w.y, w.z), i.push(Math.random()), lamps.push({ x: w.x, y: w.y, z: w.z, ground, nx: -v.x * f, nz: -v.z * f }), f = -f;
+          w.y = Math.max(ground, 0) + .5, a.push(w.x, w.y, w.z), i.push(Math.random()), lamps.push({ x: w.x, y: w.y, z: w.z, ground, groundAt: this.surfaceHeight, nx: -v.x * f, nz: -v.z * f }), f = -f;
         }
         d = (d - g) % h, d < 0 && (d += h);
       }
@@ -4538,7 +4538,7 @@ class Jl {
     n.setAttribute("position", new G(a, 3)), n.setAttribute("aSeed", new G(i, 1));
     const o = new Ee(n, this.mat);
     // poles under the lamps and warm pools of light on the street below them
-    o.userData.fixtures = buildStreetLights(Ar, lamps, $.uNight), this.scene.add(o.userData.fixtures);
+    o.userData.fixtures = buildStreetLights(Ar, lamps, $.uNight), o.userData.lamps = lamps, this.scene.add(o.userData.fixtures);
     return o.frustumCulled = !1, this.scene.add(o), this.zones.set(e, o), a.length / 3;
   }
   removeZone(e) {
@@ -14223,6 +14223,11 @@ async function od() {
         }
       } else w.update(T);
       u.street = !!w.walkMode;
+      { // street lamps become real lights around you at night (added the first time you are on foot after dark)
+        const lowView = a.position.y - p.heightAt(a.position.x, a.position.z) < 1.5;
+        if (!xe.lampLights && lowView && $.uNight.value > .05) xe.lampLights = createLampLights(Ar, s, f.profile?.shadows ? 6 : 3);
+        xe.lampLights?.update(T, a.position, [...xe.zones.values()].map(zo => zo.userData.lamps || []), $.uNight.value, lowView);
+      }
       // ambient occlusion sized for what you are looking at: ~2.6 m from the air, ~40 cm on foot
       if (Xe.streetAO !== u.street) Xe.streetAO = u.street, Xe.updateGtaoMaterial(u.street ? { radius: .033, distanceExponent: 1, thickness: .08 } : { radius: .22, distanceExponent: 1.4, thickness: .6 }), Xe.blendIntensity = u.street ? .7 : .85;
       const me = w.controls.target,

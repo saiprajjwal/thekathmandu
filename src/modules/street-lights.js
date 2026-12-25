@@ -30,7 +30,8 @@ export function buildStreetLights(THREE, lamps, uNight) {
     const h = Math.max(.05, l.y - l.ground), yaw = Math.atan2(-l.nz, l.nx);
     p.set(l.x - l.nx * .055, l.ground, l.z - l.nz * .055); q.identity(); s.set(1, h, 1); poles.setMatrixAt(i, m.compose(p, q, s));
     p.set(l.x - l.nx * .055, l.y + .004, l.z - l.nz * .055); q.setFromAxisAngle(up, yaw); s.set(1, 1, 1); arms.setMatrixAt(i, m.compose(p, q, s));
-    const r = .5 + h * .3; p.set(l.x + l.nx * .08, l.ground + .004, l.z + l.nz * .08); q.identity(); s.set(r, 1, r); pools.setMatrixAt(i, m.compose(p, q, s));
+    const r = .5 + h * .3, cx = l.x + l.nx * .08, cz = l.z + l.nz * .08, top = l.groundAt ? Math.max(l.ground, ...[[0, 0], [r * .4, 0], [-r * .4, 0], [0, r * .4], [0, -r * .4]].map(([dx, dz]) => l.groundAt(cx + dx, cz + dz))) : l.ground;
+    p.set(cx, top + .004, cz); q.identity(); s.set(r, 1, r); pools.setMatrixAt(i, m.compose(p, q, s));
   });
   for (const mesh of [poles, arms, pools]) { mesh.computeBoundingSphere(); mesh.frustumCulled = true; group.add(mesh); }
   poles.castShadow = true; pools.renderOrder = 2;
@@ -43,4 +44,32 @@ export function buildBeams(THREE, uNight, count) {
   const mat = new THREE.ShaderMaterial({ uniforms: { uNight }, vertexShader: POOL_VERT, fragmentShader: BEAM_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const mesh = new THREE.InstancedMesh(plane, mat, Math.max(1, count)); mesh.frustumCulled = false; mesh.count = 0; mesh.renderOrder = 2;
   return mesh;
+}
+
+/** At night the few lamps nearest the camera become real point lights, so the street, facades, people and
+ * vehicles around you are lit by them. A fixed number of lights (no shader recompiles); off by day. */
+export function createLampLights(THREE, scene, count = 6) {
+  const lights = [], group = new THREE.Group(); group.name = 'lamp-lights';
+  for (let i = 0; i < count; i++) { const l = new THREE.PointLight(0xffb873, 0, 1.6, 2); l.castShadow = false; lights.push(l); group.add(l); }
+  scene.add(group);
+  let timer = 0, chosen = [];
+  return {
+    group,
+    update(dt, cam, lampSets, night, active = true) {
+      const on = active && night > .05;
+      timer -= dt;
+      if (on && timer <= 0) {
+        timer = .4;
+        const near = [];
+        for (const lamps of lampSets) for (const l of lamps) { const d = (l.x - cam.x) ** 2 + (l.z - cam.z) ** 2; if (d < 36) near.push([d, l]); }
+        near.sort((a, b) => a[0] - b[0]); chosen = near.slice(0, count).map(n => n[1]);
+      }
+      lights.forEach((light, i) => {
+        const l = chosen[i];
+        // lights stay in the scene once added (toggling them would recompile every material); off = zero intensity
+        if (!on || !l) { light.intensity = 0; return; }
+        light.position.set(l.x, l.y - .01, l.z); light.intensity = .14 * night;
+      });
+    },
+  };
 }
