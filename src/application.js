@@ -4770,7 +4770,7 @@ vec3 houseEmit = vec3(0.0);
           float gti = floor(h2(vec2(ci, seed * 1.3)) * 47.99);
           vec3 inside = goodsAt(gti, vec2((cf - 0.14) / 0.72, fy / 0.74), vec2(dFdx(cu) / 0.72, dFdx(fy) / 0.74), vec2(dFdy(cu) / 0.72, dFdy(fy) / 0.74)) * 0.8;
           c = mix(c, open ? inside : wood, door);
-          if (open) houseEmit += vec3(1.0, 0.65, 0.35) * door * uNight * 0.9;
+          if (open) houseEmit += inside * vec3(1.0, 0.8, 0.6) * door * uNight * 0.9;
         } else {
           bool topFloor = fi > Ht / ${Je} - 1.5;
           if (topFloor && (front || back) && W > 0.12) {
@@ -4805,7 +4805,7 @@ vec3 houseEmit = vec3(0.0);
         c = mix(c, open ? goods : metal, sh);
         vec3 board = signAt(ti, vec2((cf - 0.03) / 0.94, (fy - 0.75) / 0.19), gx / vec2(0.94, 0.19), gy / vec2(0.94, 0.19));
         c = mix(c, board, sign);
-        houseEmit += (open ? vec3(1.0, 0.82, 0.55) * sh * 1.1 : vec3(0.0)) * uNight + board * sign * uNight * 0.35;
+        houseEmit += (open ? goods * vec3(1.0, 0.9, 0.75) * sh * 0.9 : vec3(0.0)) * uNight + board * sign * uNight * 0.45;
       } else if (!side || style > 2.5 || h1(seed * 3.3 + fi + floor(u * 3.0)) < 0.28) {
         // ---------------- windows
         float wsp = style > 2.5 ? 0.3 : side ? 0.26 : 0.19;
