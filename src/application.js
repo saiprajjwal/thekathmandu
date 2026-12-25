@@ -57,6 +57,7 @@ const roadJobs = new Map(),
 import {CollisionWorld, groundTriangles} from "../collision-world.js";
 import { buildStreetLights, buildBeams, createLampLights } from "../street-lights.js";
 import { detailAsphalt, buildLaneMarkings } from "../road-detail.js";
+import { makeShopAtlases } from "../shop-atlas.js";
 import {installPlatform,getPreferences} from "../platform.js";
 // Recovered from the working production artifact; not the original authored source.
 import { installTrafficSafety, roadOverlapsRect, boxesOverlap } from "../advanced-traffic.js";
@@ -4709,7 +4710,10 @@ transformed.xz += aAbs.xz / sc.xz;
 vLoc = transformed * sc; vLN = normal; vSc = sc; vPart = aPart; vInfo = aInfo; vFl = aFl;
 `,
   oc = `
-uniform float uNight; uniform float uDay; uniform float uWet; uniform vec3 uPaint[12];
+uniform float uNight; uniform float uDay; uniform float uWet; uniform vec3 uPaint[12]; uniform sampler2D uSignTex; uniform sampler2D uGoodsTex;
+// a shop's signboard and interior from the shop atlases (4x12 signs, 8x6 interiors), mip-correct across tiles
+vec3 signAt(float ti, vec2 st, vec2 dx, vec2 dy){ vec2 cell = vec2(mod(ti, 4.0), floor(ti / 4.0)); vec2 uv = vec2((cell.x + st.x) / 4.0, 1.0 - (cell.y + 1.0 - st.y) / 12.0); return textureGrad(uSignTex, uv, dx / vec2(4.0, 12.0), dy / vec2(4.0, 12.0)).rgb; }
+vec3 goodsAt(float ti, vec2 st, vec2 dx, vec2 dy){ vec2 cell = vec2(mod(ti, 8.0), floor(ti / 8.0)); vec2 uv = vec2((cell.x + st.x) / 8.0, 1.0 - (cell.y + 1.0 - st.y) / 6.0); return textureGrad(uGoodsTex, uv, dx / vec2(8.0, 6.0), dy / vec2(8.0, 6.0)).rgb; }
 varying vec3 vLoc; varying vec3 vLN; varying vec3 vSc; varying float vPart; varying vec4 vInfo; varying float vFl;
 float h1(float a){ return fract(sin(a) * 43758.5453); }
 float h2(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -4763,7 +4767,8 @@ vec3 houseEmit = vec3(0.0);
           float door = box2(vec2(cf, fy), vec2(0.14, 0.0), vec2(0.86, 0.74));
           vec3 wood = vec3(0.2, 0.12, 0.08) * (0.8 + 0.3 * step(0.5, fract(cf * 9.0)));
           bool open = h2(vec2(ci, seed)) < 0.5;
-          vec3 inside = vec3(0.12, 0.08, 0.05) + 0.25 * vec3(vn(vec2(cf * 6.0, fy * 5.0)), vn(vec2(cf * 5.0 + 3.0, fy * 4.0)), 0.2);
+          float gti = floor(h2(vec2(ci, seed * 1.3)) * 47.99);
+          vec3 inside = goodsAt(gti, vec2((cf - 0.14) / 0.72, fy / 0.74), vec2(dFdx(cu) / 0.72, dFdx(fy) / 0.74), vec2(dFdy(cu) / 0.72, dFdy(fy) / 0.74)) * 0.8;
           c = mix(c, open ? inside : wood, door);
           if (open) houseEmit += vec3(1.0, 0.65, 0.35) * door * uNight * 0.9;
         } else {
@@ -4794,11 +4799,11 @@ vec3 houseEmit = vec3(0.0);
         float sign = box2(vec2(cf, fy), vec2(0.03, 0.75), vec2(0.97, 0.94));
         vec3 metal = mix(vec3(0.55, 0.57, 0.58), vec3(0.32, 0.45, 0.4), step(0.6, r)) * (0.85 + 0.15 * sin(y * 900.0));
         bool open = r < 0.55;
-        vec3 goods = vec3(0.13, 0.1, 0.08) + 0.45 * vec3(vn(vec2(cf * 7.0, fy * 6.0) + r * 9.0), vn(vec2(cf * 6.0, fy * 7.0) + 5.0), vn(vec2(cf * 8.0, fy * 5.0) + 2.0)) * step(0.15, fy);
+        float ti = floor(h2(vec2(ci, seed * 1.3)) * 47.99);
+        vec2 gx = vec2(dFdx(cu), dFdx(fy)), gy = vec2(dFdy(cu), dFdy(fy));
+        vec3 goods = goodsAt(ti, vec2((cf - 0.05) / 0.9, fy / 0.68), gx / vec2(0.9, 0.68), gy / vec2(0.9, 0.68));
         c = mix(c, open ? goods : metal, sh);
-        vec3 board = vec3[5](vec3(0.75, 0.12, 0.1), vec3(0.12, 0.3, 0.65), vec3(0.92, 0.75, 0.15), vec3(0.95, 0.95, 0.92), vec3(0.15, 0.5, 0.25))[int(h2(vec2(ci, seed)) * 4.99)];
-        float txt = step(0.55, vn(vec2(cf * 26.0, fy * 9.0 + ci))) * box2(vec2(cf, fy), vec2(0.12, 0.79), vec2(0.88, 0.9));
-        board = mix(board, dot(board, vec3(0.33)) > 0.5 ? vec3(0.1) : vec3(0.97), txt);
+        vec3 board = signAt(ti, vec2((cf - 0.03) / 0.94, (fy - 0.75) / 0.19), gx / vec2(0.94, 0.19), gy / vec2(0.94, 0.19));
         c = mix(c, board, sign);
         houseEmit += (open ? vec3(1.0, 0.82, 0.55) * sh * 1.1 : vec3(0.0)) * uNight + board * sign * uNight * 0.35;
       } else if (!side || style > 2.5 || h1(seed * 3.3 + fi + floor(u * 3.0)) < 0.28) {
@@ -4867,6 +4872,8 @@ vec3 houseEmit = vec3(0.0);
   diffuseColor.rgb = c;
 }
 `;
+let shopAtlases = null;
+const shopAtlas = () => shopAtlases ||= makeShopAtlases(Ar, { size: matchMedia("(pointer: coarse)").matches ? 1024 : 2048 });
 function on(l, e) {
   const t = new I({
     roughness: .9,
@@ -4882,7 +4889,9 @@ function on(l, e) {
       uNear: e,
       uPaint: {
         value: ec.map(a => new Color(a))
-      }
+      },
+      uSignTex: { value: shopAtlas().signs },
+      uGoodsTex: { value: shopAtlas().goods }
     }), s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>
 ` + ic).replace("#include <begin_vertex>", `#include <begin_vertex>
 ` + nc), s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
