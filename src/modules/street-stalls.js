@@ -187,33 +187,61 @@ export function installStreetStalls({ THREE, scene, pedestrians, toWorld, collis
   let total = 0, flags = 0, seated = 0, timer = 0, lastWalks = -1, seatTimer = 2;
   const placed = [];
   const std = (c, r = .85, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
-  const M = { wood: std('#6b4a2e'), tint: std('#ffffff', .8), tint2: std('#ffffff', .6), cloth: std('#ffffff', .9), tarp: new THREE.MeshStandardMaterial({ roughness: .7, side: THREE.DoubleSide }), pole: std('#444444'), steel: std('#c9ccd0', .35, .8), black: std('#2a2623', .6, .3), glass: new THREE.MeshStandardMaterial({ color: '#d9eef5', roughness: .1, transparent: true, opacity: .35 }), cart: std('#1f6fb2', .6), white: std('#f4f1ea', .5), flag: new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide }), brass: std('#c9a13b', .35, .7) };
+  const M = { wood: std('#6b4a2e'), tint: std('#ffffff', .8), tint2: std('#ffffff', .6), cloth: std('#ffffff', .9), tarp: new THREE.MeshStandardMaterial({ roughness: .7, side: THREE.DoubleSide }), pole: std('#444444'), steel: std('#c9ccd0', .35, .8), black: std('#2a2623', .6, .3), glass: new THREE.MeshStandardMaterial({ color: '#d9eef5', roughness: .1, transparent: true, opacity: .35 }), cart: std('#1f6fb2', .6), white: std('#f4f1ea', .5), flag: new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide }), brass: std('#c9a13b', .35, .7), sack: std('#b89a6a', .95), crate: std('#9c7a4c', .9), momo: std('#f3ead8', .7) };
   const B = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
   const Cy = (r1, r2, h, x = 0, y = 0, z = 0, seg = 10) => new THREE.CylinderGeometry(r1, r2, h, seg).translate(x, y, z);
   // [geometry, material, colour list for per-stall tint or null]
+  const PL = (w, d, x = 0, y = 0, z = 0, tilt = 0) => new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2 + tilt).translate(x, y, z);
+  // A market stall the way they stand on New Road and Asan: a plank table on four legs with a cloth skirt, goods
+  // heaped in rows on top, a back rack with things hanging from it, and a sloping tarp on bamboo poles.
+  const stallParts = () => {
+    const parts = [], rr = rng(11);
+    for (const [lx, lz] of [[-.068, -.04], [.068, -.04], [-.068, .04], [.068, .04]]) parts.push([B(.006, .07, .006, lx, .035, lz), M.wood]);
+    parts.push([B(.15, .007, .092, 0, .072), M.wood]);                                  // table top
+    parts.push([B(.152, .05, .002, 0, .047, .047), M.cloth, 'goods3']);                  // skirt at the front
+    parts.push([B(.002, .05, .09, -.075, .047, 0), M.cloth, 'goods3'], [B(.002, .05, .09, .075, .047, 0), M.cloth, 'goods3']);
+    // goods: 3 rows of heaps, front lower than back, two goods colours with a little shade variation
+    for (let row = 0; row < 3; row++) for (let i = 0; i < 6; i++) {
+      const w = .019 + rr() * .006, h = .008 + rr() * .01 + row * .006, x = -.06 + i * .024 + (rr() - .5) * .004, z = .028 - row * .028;
+      const g = rr() < .4 ? new THREE.SphereGeometry(w * .62, 7, 5).scale(1, h / w * 1.4, 1).translate(x, .0755 + h * .4, z) : B(w, h, .022, x, .0755 + h / 2, z);
+      parts.push([g, M.tint, (i + row) % 3 ? 'goods' : 'goods2', .8 + rr() * .4]);
+    }
+    // back rack: two poles and two bars, with cloth / garlands / bags hanging
+    parts.push([Cy(.0025, .0025, .2, -.072, .1, -.046, 5), M.pole], [Cy(.0025, .0025, .2, .072, .1, -.046, 5), M.pole]);
+    parts.push([new THREE.CylinderGeometry(.002, .002, .146, 5).rotateZ(Math.PI / 2).translate(0, .175, -.046), M.pole]);
+    for (let i = 0; i < 9; i++) {
+      const x = -.064 + i * .016, len = .04 + rr() * .035;
+      parts.push([B(.012, len, .003, x, .175 - len / 2, -.045), M.cloth, i % 2 ? 'goods3' : 'goods', .85 + rr() * .3]);
+    }
+    // sloping tarp, high at the back and low at the front, with a valance strip along the front edge
+    parts.push([PL(.19, .15, 0, .198, .012, -.22), M.tarp, 'tarp']);
+    parts.push([B(.19, .014, .002, 0, .175, .085), M.tarp, 'tarp', .85]);
+    parts.push([Cy(.002, .002, .175, -.088, .0875, .08, 4), M.pole], [Cy(.002, .002, .175, .088, .0875, .08, 4), M.pole]);
+    // a sack and a crate beside the table
+    parts.push([new THREE.SphereGeometry(.016, 8, 6).scale(1, 1.25, 1).translate(.092, .019, .02), M.sack]);
+    parts.push([B(.03, .025, .03, -.09, .0125, .025), M.crate]);
+    return parts;
+  };
   const VARIANTS = {
-    stall: [
-      [B(.14, .062, .085, 0, .031), M.wood], [B(.13, .02, .075, 0, .072), M.tint, 'goods'], [B(.05, .03, .04, .03, .095, -.01), M.tint2, 'goods2'],
-      [B(.12, .04, .004, 0, .14, -.042), M.cloth, 'goods3'],      // garlands, flags or cloth at the back
-      [B(.18, .004, .13, 0, .175, .01), M.tarp, 'tarp'], [Cy(.0035, .0035, .175, .08, .0875, -.05, 4), M.pole],
-    ],
+    stall: stallParts(),
     momo: [
-      [B(.12, .058, .07, 0, .029), M.wood], [Cy(.017, .02, .03, -.025, .073, 0), M.black],
-      [Cy(.021, .021, .013, -.025, .095, 0), M.steel], [Cy(.021, .021, .013, -.025, .109, 0), M.steel], [Cy(.021, .021, .013, -.025, .123, 0), M.steel], [Cy(.012, .021, .008, -.025, .133, 0), M.steel],
-      [B(.05, .012, .04, .03, .064), M.tint, 'goods'],              // a tray of momos
-      [B(.16, .004, .12, 0, .175, .01), M.tarp, 'tarp'], [Cy(.0035, .0035, .175, .07, .0875, -.045, 4), M.pole],
+      [B(.12, .058, .07, 0, .029), M.wood], [B(.122, .004, .072, 0, .06), M.steel], [Cy(.017, .02, .03, -.025, .077, 0), M.black],
+      [Cy(.021, .021, .013, -.025, .099, 0), M.steel], [Cy(.021, .021, .013, -.025, .113, 0), M.steel], [Cy(.021, .021, .013, -.025, .127, 0), M.steel], [Cy(.012, .021, .008, -.025, .137, 0), M.steel],
+      [B(.05, .006, .04, .03, .065), M.steel], ...[0, 1, 2, 3, 4, 5].map(k => [new THREE.SphereGeometry(.0055, 6, 4).scale(1, .8, 1).translate(.014 + (k % 3) * .015, .071, -.008 + Math.floor(k / 3) * .016), M.momo]),
+      [B(.16, .004, .12, 0, .175, .01), M.tarp, 'tarp'], [B(.16, .012, .002, 0, .167, .07), M.tarp, 'tarp', .85], [Cy(.0035, .0035, .175, .07, .0875, -.045, 4), M.pole], [Cy(.0035, .0035, .175, -.07, .0875, -.045, 4), M.pole],
+      [B(.09, .025, .022, 0, .0125, .075), M.wood],                // bench
     ],
     panipuri: [
       [B(.11, .05, .06, 0, .05), M.cart], [new THREE.CylinderGeometry(.02, .02, .006, 12).rotateZ(Math.PI / 2).translate(.058, .02, 0), M.black], [new THREE.CylinderGeometry(.02, .02, .006, 12).rotateZ(Math.PI / 2).translate(-.058, .02, 0), M.black],
-      [B(.09, .04, .05, 0, .095), M.glass], [B(.08, .02, .04, 0, .085), M.tint, 'goods'],     // puris behind the glass
+      [B(.08, .02, .04, 0, .085), M.tint, 'goods'],     // puris behind the glass
       [Cy(.012, .012, .02, .045, .085, 0), M.steel],                // the pani pot
       [Cy(.0025, .0025, .12, -.05, .12, 0, 4), M.pole], [new THREE.ConeGeometry(.07, .03, 10).translate(-.05, .19, 0), M.tarp, 'tarp'],
     ],
     chiya: [
       [B(.11, .058, .07, 0, .029), M.wood], [new THREE.SphereGeometry(.013, 10, 8).scale(1, .9, 1).translate(-.03, .072, 0), M.brass],
-      [Cy(.008, .009, .02, .0, .068, .01), M.black], [B(.05, .012, .012, .03, .064, .015), M.white],    // a row of glasses
+      [Cy(.008, .009, .02, .0, .068, .01), M.black], ...[0, 1, 2, 3, 4].map(k => [Cy(.003, .0025, .008, .018 + k * .008, .062, .015, 6), M.white]),
       [B(.1, .03, .028, 0, .015, .09), M.wood],                     // the bench in front
-      [B(.15, .004, .11, 0, .17, .02), M.tarp, 'tarp'], [Cy(.0035, .0035, .17, .065, .085, -.04, 4), M.pole],
+      [B(.15, .004, .11, 0, .17, .02), M.tarp, 'tarp'], [Cy(.0035, .0035, .17, .065, .085, -.04, 4), M.pole], [Cy(.0035, .0035, .17, -.065, .085, -.04, 4), M.pole],
     ],
     cafe: [
       [Cy(.028, .028, .006, 0, .058, 0, 14), M.white], [Cy(.004, .006, .058, 0, .029, 0, 6), M.pole],
@@ -222,22 +250,55 @@ export function installStreetStalls({ THREE, scene, pedestrians, toWorld, collis
       [B(.012, .012, .012, .008, .067, 0), M.white],                // two cups
     ],
   };
+  // The panipuri cart's glass box stays its own see-through mesh; everything else in a variant is merged.
+  const GLASS = { panipuri: [B(.09, .04, .05, 0, .095), M.glass] };
   const pick = (list, t) => list[Math.floor(t * list.length) % list.length];
   const colourOf = (key, s) => ({ goods: pick(GOODS[s.kind], s.r), goods2: pick(GOODS[s.kind], (s.r * 7.3) % 1), goods3: pick(GOODS[s.kind], (s.r * 3.1) % 1), tarp: pick(TARPS[s.kind], (s.r * 5.7) % 1) })[key];
   const blockedAt = (x, z) => !!collision?.blocked?.(x, z, pedestrians.ground(x, z) + .05);
   const typeFor = (kind, t) => (kind === 'thamel' || (kind === 'food' && t < .25) ? pick(TOURIST, t * 3 % 1) : pick(LOCAL, t));
 
+  // One merged geometry per variant: each part's colour baked into vertex colours, and tinted parts marked by
+  // slot (1 goods, 2 goods2, 3 goods3, 4 tarp) so every stall gets its own colours from per-instance attributes.
+  const SLOTS = { goods: 1, goods2: 2, goods3: 3, tarp: 4 };
+  const merged = {};
+  function mergedFor(name) {
+    if (merged[name]) return merged[name];
+    const pos = [], nor = [], col = [], slot = [], c = new THREE.Color();
+    for (const [g0, mat, tint, shadeK = 1] of VARIANTS[name]) {
+      const g = g0.index ? g0.toNonIndexed() : g0, P = g.attributes.position, N = g.attributes.normal;
+      c.copy(tint ? new THREE.Color(1, 1, 1) : mat.color).multiplyScalar(shadeK);
+      for (let i = 0; i < P.count; i++) { pos.push(P.getX(i), P.getY(i), P.getZ(i)); nor.push(N.getX(i), N.getY(i), N.getZ(i)); col.push(c.r, c.g, c.b); slot.push(tint ? SLOTS[tint] : 0); }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setAttribute('aSlot', new THREE.Float32BufferAttribute(slot, 1));
+    geo.computeBoundingSphere();
+    return (merged[name] = geo);
+  }
+  const stallMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, side: THREE.DoubleSide });
+  stallMat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aSlot; attribute vec3 iT1; attribute vec3 iT2; attribute vec3 iT3; attribute vec3 iT4;')
+      .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= aSlot < 0.5 ? vec3(1.0) : aSlot < 1.5 ? iT1 : aSlot < 2.5 ? iT2 : aSlot < 3.5 ? iT3 : iT4;');
+  };
+  stallMat.customProgramCacheKey = () => 'stall-merged';
+
   function addVariant(name, spots) {
     const n = spots.length; if (!n) return;
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
-    for (const [geo, mat, tint] of VARIANTS[name]) {
-      const mesh = new THREE.InstancedMesh(geo, mat, n);
-      spots.forEach((s, i) => {
-        P.set(s.x, pedestrians.ground(s.x, s.z), s.z); q.setFromAxisAngle(up, s.yaw); m4.compose(P, q, S); mesh.setMatrixAt(i, m4);
-        if (tint) mesh.setColorAt(i, col.set(colourOf(tint, s)));
-      });
-      mesh.castShadow = true; mesh.receiveShadow = true; mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-      mesh.userData.variant = name; group.add(mesh);
+    const geo = mergedFor(name).clone();
+    const tints = [1, 2, 3, 4].map(() => new Float32Array(n * 3));
+    const mesh = new THREE.InstancedMesh(geo, stallMat, n);
+    spots.forEach((s, i) => {
+      P.set(s.x, pedestrians.ground(s.x, s.z), s.z); q.setFromAxisAngle(up, s.yaw); m4.compose(P, q, S); mesh.setMatrixAt(i, m4);
+      ['goods', 'goods2', 'goods3', 'tarp'].forEach((k, j) => { col.set(colourOf(k, s)); tints[j].set([col.r, col.g, col.b], i * 3); });
+    });
+    tints.forEach((t, j) => geo.setAttribute('iT' + (j + 1), new THREE.InstancedBufferAttribute(t, 3)));
+    mesh.castShadow = true; mesh.receiveShadow = true; mesh.instanceMatrix.needsUpdate = true;
+    mesh.userData.variant = name; group.add(mesh);
+    for (const [g, mat] of GLASS[name] ? [GLASS[name]] : []) {
+      const glass = new THREE.InstancedMesh(g, mat, n);
+      for (let i = 0; i < n; i++) { mesh.getMatrixAt(i, m4); glass.setMatrixAt(i, m4); }
+      glass.instanceMatrix.needsUpdate = true; group.add(glass);
     }
   }
 
