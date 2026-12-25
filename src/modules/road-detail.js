@@ -5,10 +5,11 @@ float rdHash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32
 float rdNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(rdHash(i), rdHash(i + vec2(1, 0)), f.x), mix(rdHash(i + vec2(0, 1)), rdHash(i + vec2(1, 1)), f.x), f.y); }
 float rdAsphalt(vec2 w){
-  float grain = rdHash(floor(w * 160.0)) * 0.5 + rdHash(floor(w * 63.0)) * 0.5;      // aggregate, ~8-20 cm
-  float wear = rdNoise(w * 3.1) * 0.6 + rdNoise(w * 0.9) * 0.4;                    // 3-12 m tone variation
-  float patchy = smoothstep(0.62, 0.66, rdNoise(w * 1.7 + 7.3));                     // repaired patches
-  return 0.82 + grain * 0.16 + (wear - 0.5) * 0.22 - patchy * 0.1;
+  float grain = rdHash(floor(w * 38.0)) * 0.6 + rdHash(floor(w * 11.0)) * 0.4;     // aggregate, 2-9 cm
+  float wear = rdNoise(w * 0.33) * 0.55 + rdNoise(w * 0.11) * 0.45;                // 3-9 m tone variation
+  float patchy = smoothstep(0.64, 0.68, rdNoise(w * 0.21 + 7.3));                  // repaired patches, ~5 m
+  float track = rdNoise(vec2(w.x * 0.05, w.y * 0.05)) * 0.5;                       // broad dusty sheen
+  return 0.9 + grain * 0.09 + (wear - 0.5) * 0.16 - patchy * 0.06 + track * 0.05;
 }`;
 /** Adds world-space asphalt detail to a ground material (keeps its colour, lighting and maps). */
 export function detailAsphalt(material, strength = 1) {
