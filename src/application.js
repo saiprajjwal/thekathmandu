@@ -4169,11 +4169,13 @@ class Xl {
     d.rayleigh.value = (.6 + 1.2 * r + c * 1.5) * (1 - .7 * f), d.turbidity.value = 4 + c * 6 + f * 14, d.mieCoefficient.value = .006 + f * .03, this.sky.visible = h < .995;
     const u = t || new Vector3();
     this.sun.intensity = 2.3 * r * (1 - .85 * f), this.sun.color.copy(this.cSunNoon).lerp(this.cSunWarm, Math.min(1, c * 1.3 + (1 - Js(.05, .45, o)) * .6)), this.sun.position.copy(u).addScaledVector(this.sunDir, 400), this.sun.target.position.copy(u);
-    const p = ue.clamp(this.camera.position.distanceTo(u) * 1.3 + 9, 14, 90),
+    // at street level the shadow map covers ~85 m around you (about 8 cm per shadow texel) so shadows are crisp
+    this.streetMix = (this.streetMix ?? 0) + ((this.street ? 1 : 0) - (this.streetMix ?? 0)) * Math.min(1, e * 2);
+    const p = this.street ? 3.6 : ue.clamp(this.camera.position.distanceTo(u) * 1.3 + 9, 14, 90),
       m = this.sun.shadow.camera;
     Math.abs(p - m.right) / m.right > .08 && (m.left = -p, m.right = p, m.top = p, m.bottom = -p, m.updateProjectionMatrix(), this.sun.shadow.normalBias = Math.max(.012, 5 * p / (this.sun.shadow.mapSize.x || 2048))), this.moon.intensity = .35 * h, this.moon.position.copy(u).add(new Vector3(-.4, .8, .3).multiplyScalar(400)), this.moon.target.position.copy(u);
     const g = r * (1 - Js(.15, .55, o));
-    if (this.lowSun = g, this.hemi.intensity = (.2 + .5 * r + .45 * g) * (1 + .25 * f) + this.flash * 4, this.hemi.color.copy(this.cHemiNight).lerp(this.cHemiDay, r), this.hemi.groundColor.copy(this.cGroundNight).lerp(this.cGroundDay, r), this.tmp.copy(this.cNightFog).lerp(this.cDayFog, r).lerp(this.cDuskFog, c * .75), this.tmp.lerp(this.cStormNight.clone().lerp(this.cStorm, r), f * .85), this.flash > 0 && this.tmp.lerp(this.cHemiDay, this.flash * .6), this.scene.fog.color.copy(this.tmp), this.scene.fog.density = 8e-4 + 2e-4 * h + 25e-5 * c + .0011 * f, this.renderer.toneMappingExposure = .5 + .25 * h, this.starMat.opacity = h * .95, this.stars.position.copy(this.camera.position), this.useEnv && (Math.abs(s - this.lastEnvTime) > .012 || Math.abs(f - this.lastEnvCloud) > .1)) {
+    if (this.lowSun = g, this.hemi.intensity = (.2 + .5 * r + .45 * g) * (1 + .25 * f) + this.flash * 4, this.hemi.color.copy(this.cHemiNight).lerp(this.cHemiDay, r).lerp(this.cHemiStreet || (this.cHemiStreet = new Color("#efe6d6")), .55 * (this.streetMix || 0) * r), this.hemi.groundColor.copy(this.cGroundNight).lerp(this.cGroundDay, r), this.tmp.copy(this.cNightFog).lerp(this.cDayFog, r).lerp(this.cDuskFog, c * .75), this.tmp.lerp(this.cStormNight.clone().lerp(this.cStorm, r), f * .85), this.flash > 0 && this.tmp.lerp(this.cHemiDay, this.flash * .6), this.scene.fog.color.copy(this.tmp), this.scene.fog.density = 8e-4 + 2e-4 * h + 25e-5 * c + .0011 * f, this.renderer.toneMappingExposure = .5 + .12 * (this.streetMix || 0) * (1 - h) + .25 * h, this.starMat.opacity = h * .95, this.stars.position.copy(this.camera.position), this.useEnv && (Math.abs(s - this.lastEnvTime) > .012 || Math.abs(f - this.lastEnvCloud) > .1)) {
       this.lastEnvTime = s, this.lastEnvCloud = f;
       const b = this.envSky.material.uniforms;
       for (const v of ["sunPosition", "rayleigh", "turbidity", "mieCoefficient", "mieDirectionalG"]) b[v].value.copy ? b[v].value.copy(d[v].value) : b[v].value = d[v].value;
@@ -14218,6 +14220,7 @@ async function od() {
           (clock >= introTitleAt || opening.mode === "none") && showIntro();
         }
       } else w.update(T);
+      u.street = !!w.walkMode;
       const me = w.controls.target,
         Ft = w.altitude(),
         Vt = u.update(T, me);

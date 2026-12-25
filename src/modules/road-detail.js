@@ -14,6 +14,8 @@ float rdAsphalt(vec2 w){
 export function detailAsphalt(material, strength = 1) {
   if (!material || material.userData.roadDetail) return material;
   material.userData.roadDetail = true;
+  // Kathmandu's roads are a dusty mid grey rather than fresh black asphalt
+  if (material.color && material.color.getHSL({}).l < .32) material.color.lerp(new material.color.constructor(0x77746c), .55);
   const prev = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
     prev && prev.call(material, shader, renderer);
