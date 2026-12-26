@@ -23,7 +23,7 @@ export function streetWalkStart(world,lanes,V,name,[nx,nz],radius=3,avoid=[]){
     for(let i=0;i+1<l.p.length;i++){const a=l.p[i],b=l.p[i+1],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<1e-4)continue;const ux=dx/len,uz=dz/len;
       for(let s=0;s<=len;s+=.25){const px=a.x+ux*s,pz=a.z+uz*s,near=Math.hypot(px-nx,pz-nz);if(near>radius)continue;
         for(const off of [half+.04,half*.6])for(const side of [1,-1]){
-          const x=px-uz*side*off,z=pz+ux*side*off;if(avoid.some(o=>Math.hypot(o.x-x,o.z-z)<.16))continue;const g=world.surfaceHeight(x,z);if(world.walkBlocked?.(x,z,g+.15,g))continue;
+          const x=px-uz*side*off,z=pz+ux*side*off;if(avoid.some(o=>Math.hypot(o.x-x,o.z-z)<(o.r||.16)))continue;const g=world.surfaceHeight(x,z);if(world.walkBlocked?.(x,z,g+.15,g))continue;
           const p=new V(x,g+.15,z);for(const dir of [1,-1]){let d=0;for(let r=.3;r<=6;r+=.3){if(!world.walkClearSegment(p,new V(x+ux*dir*r,p.y,z+uz*dir*r)))break;d=r;}
             const score=d-near*.4;if(d>=1.2&&(!best||score>best.score))best={score,x,z,y:g+.15,heading:Math.atan2(uz*dir,ux*dir)};}
         }}}}
@@ -110,6 +110,8 @@ export function installPlatform(app,store){
   const say=text=>{walkStatus.textContent=text;if(!dialog.open)store.emit('toast',text);};
   // If a walker starts boxed in (a site's walls finished loading after the start was chosen), choose again once.
   const boxedIn=()=>{const p=app.camera.position,V=p.constructor;let free=0;for(let i=0;i<8;i++){const a=i/8*Math.PI*2;if(app.collision.walkClearSegment(p,new V(p.x+Math.cos(a)*.4,p.y,p.z+Math.sin(a)*.4)))free++;}return free<2;};
+  // things standing on the street that the walk start must not land inside: stalls, and New Road's pipal tree with its fence and benches
+  const walkAvoid=()=>{const out=[...(app.stalls?.spots||[])];const pipal=app.scene?.getObjectByName('new-road-pipal-bot')?.children?.[0];if(pipal)out.push({x:pipal.position.x,z:pipal.position.z,r:.5});return out;};
   async function enterWalk(place='current',{fromDialog=false,retry=true}={}){
     if(app.rig.walkMode)exitWalking(false);
     const request=++walkRequest;
@@ -131,7 +133,7 @@ export function installPlatform(app,store){
     }
     const at=selected?[selected.x,selected.z]:destination?.near||[target.x,target.z];
     const facePos=destination?.look?app.landmarks?.get(destination.look)?.position:null,face=facePos?[facePos.x,facePos.z]:null;
-    const start=selected||!app.collision?.surfaceGrid.size?null:(destination?.street&&streetWalkStart(app.collision,app.traffic?.lanes,app.camera.position.constructor,destination.street,destination.near,3,app.stalls?.spots||[]))||bestWalkStart(app.collision,app.terrain,app.camera.position.constructor,at,face,destination?.search??6,destination?.keepOut||0);
+    const start=selected||!app.collision?.surfaceGrid.size?null:(destination?.street&&streetWalkStart(app.collision,app.traffic?.lanes,app.camera.position.constructor,destination.street,destination.near,3,walkAvoid()))||bestWalkStart(app.collision,app.terrain,app.camera.position.constructor,at,face,destination?.search??6,destination?.keepOut||0);
     const open=selected?at:start?[start.x,start.z]:app.collision?.nearestOpen(at[0],at[1],3);
     if(!app.collision?.surfaceGrid.size){say('Walking surfaces are still loading. Please try again shortly.');return;}
     if(!open){say('No open walking space here yet. Try Durbar Square, Bhaktapur or Pashupatinath.');return;}
