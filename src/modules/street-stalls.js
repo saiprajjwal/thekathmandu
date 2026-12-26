@@ -178,7 +178,7 @@ export const tierHeight = (tiers, ground, exclude) => (x, z) => {
 const TOURIST = ['modernMan', 'modernWoman'];
 const LOCAL = ['sari', 'kurta', 'daura', 'haku', 'newarMan', 'modernMan', 'modernWoman', 'sari', 'modernWoman'];
 
-export function installStreetStalls({ THREE, scene, pedestrians, toWorld, collision }) {
+export function installStreetStalls({ THREE, scene, pedestrians, toWorld, collision, viewer = () => null }) {
   const mk = ([lat, lon, radius, kind]) => { const w = toWorld(lat, lon); return { x: w.x, z: w.z, radius, kind, done: false }; };
   const zones = STALL_ZONES.map(mk);
   const flagZones = FLAG_ZONES.map(z => ({ ...mk(z), kind: 'flags' }));
@@ -324,7 +324,8 @@ export function installStreetStalls({ THREE, scene, pedestrians, toWorld, collis
   }
 
   function buildZone(zone, zi) {
-    const spots = planStalls(pedestrians.walks, [zone], { blocked: blockedAt, wallBehind: blockedAt, seed: 7 + zi * 31, avoid: placed, keep: zone.kind === 'food' ? .45 : .55, limit: zone.kind === 'food' ? 26 : 70 });
+    const v = viewer(), keepClear = v ? [...placed, ...[0, 1, 2, 3, 4, 5, 6].map(k => ({ x: v.x + Math.cos(k) * .1 * (k > 0), z: v.z + Math.sin(k) * .1 * (k > 0) }))] : placed;
+    const spots = planStalls(pedestrians.walks, [zone], { blocked: blockedAt, wallBehind: blockedAt, seed: 7 + zi * 31, avoid: keepClear, keep: zone.kind === 'food' ? .45 : .55, limit: zone.kind === 'food' ? 26 : 70 });
     zone.done = true;
     if (!spots.length) return 0;
     placed.push(...spots);
