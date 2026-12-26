@@ -14041,7 +14041,7 @@ async function od() {
           const height = (px, pz) => { let col = null; try { col = Te.collision; } catch {} return col ? col.surfaceHeight(px, pz, p.heightAt(px, pz) + .2) : Math.max(p.heightAt(px, pz), 0) + .015; };
           T.markingLanes = K.lanes.slice(laneStart), T.markings = buildLaneMarkings(Ar, T.markingLanes, height), s.add(T.markings);
           try {
-            streetFurniture ||= installStreetFurniture({ THREE: Ar, scene: s, uNight: $.uNight, loadParked: () => (parkedModels ||= Hs("assets/props/parked.glb").then(g => { const out = []; g.scene.traverse(o => o.isMesh && out.push(o)); out.sort((a, b) => a.name.localeCompare(b.name)); return out; })) });
+            streetFurniture ||= installStreetFurniture({ THREE: Ar, scene: s, uNight: $.uNight, loadParked: () => (parkedModels ||= Hs("assets/props/parked.glb").then(g => { const out = []; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return; const geometry = o.geometry.clone(); geometry.applyMatrix4(o.matrixWorld); geometry.computeBoundingSphere(); out.push({ name: o.name, geometry, material: o.material }); }); out.sort((a, b) => a.name.localeCompare(b.name)); return out; })) });
             const blocked = (px, pz, py) => { let col = null; try { col = Te.collision; } catch {} return !!(col || Q.collision)?.blocked?.(px, pz, py); };
             T.furniture = streetFurniture.addZone(T.id, T.markingLanes, height, blocked);
           } catch (err) { console.warn("street furniture", err); }
