@@ -12,3 +12,16 @@ test('a district ground mesh becomes walkable surface while loaded, walls exclud
  world.addSurfaceSet('zone:core',tris);assert.ok(Math.abs(world.surfaceHeight(.2,.3)-.036)<1e-6);
  world.removeSurfaceSet('zone:core');assert.ok(Math.abs(world.surfaceHeight(.2,.3)+.012)<1e-9);assert.equal(world.surfaceGrid.size,0);
 });
+
+test('flat paving exported under buildings counts as ground; buildings do not', async () => {
+  const { groundTriangles } = await import('../src/modules/collision-world.js');
+  class V { constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; } fromBufferAttribute(a, i) { this.x = a.a[i * 3]; this.y = a.a[i * 3 + 1]; this.z = a.a[i * 3 + 2]; return this; } applyMatrix4() { return this; } }
+  const tri = (y0, y1) => ({ attributes: { position: { a: [0, y0, 0, 0, y0, 1, 1, y1, 0], count: 3 } }, index: null, boundingBox: { min: { y: Math.min(y0, y1) }, max: { y: Math.max(y0, y1) } } });
+  const mesh = (name, mat, geo) => ({ isMesh: true, name, material: { name: mat }, geometry: geo, matrixWorld: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }, parent: null });
+  const plaza = mesh('buildings_r2c1_5', 'W_Knit_LaneBrick', tri(.044, .044)), wall = mesh('buildings_r2c1_6', 'W_Knit_Plaster', tri(.044, .044)), tall = mesh('buildings_r2c1_7', 'W_Knit_LaneBrick', tri(0, .5));
+  const root = { updateMatrixWorld() {}, traverse(fn) { [plaza, wall, tall].forEach(fn); } };
+  for (const m of [plaza, wall, tall]) m.parent = root;
+  const out = groundTriangles(root, V);
+  assert.equal(out.length, 1);
+  assert.equal(out[0][2], .044);
+});

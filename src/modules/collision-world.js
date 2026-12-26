@@ -184,11 +184,19 @@ export class CollisionWorld {
 }
 // Upward-facing triangles of the meshes under a district's "ground_*" nodes, in world space, as surface
 // triangles [x0,z0,y0, x1,z1,y1, x2,z2,y2]. Walls and kerb faces (steeper than ~60°) are left out.
+const PAVED=/LaneBrick|PaveBrick|Sidewalk|Paving|DurbarPave|CutStone|Courtyard|Plaza|Floor/i;
 export function groundTriangles(root,Vector3){
   const out=[],a=new Vector3(),b=new Vector3(),c=new Vector3();root.updateMatrixWorld(true);
   root.traverse(node=>{
     if(!node.isMesh||!node.geometry?.attributes?.position)return;
     let n=node,isGround=false;while(n&&n!==root){if(/^ground_/i.test(n.name||'')){isGround=true;break;}n=n.parent;}
+    // paved plazas and lanes exported under buildings (Asan's brick square, raised courtyards): flat paving
+    // pieces count as ground too, so people stand on them rather than in them
+    if(!isGround&&[].concat(node.material).some(mm=>PAVED.test(mm?.name||''))){
+      if(!node.geometry.boundingBox)node.geometry.computeBoundingBox();
+      const bb=node.geometry.boundingBox,sy=node.matrixWorld.elements[5];
+      isGround=(bb.max.y-bb.min.y)*Math.abs(sy||1)<.12;
+    }
     if(!isGround)return;
     const pos=node.geometry.attributes.position,idx=node.geometry.index,count=idx?idx.count:pos.count,m=node.matrixWorld;
     for(let i=0;i+2<count;i+=3){
