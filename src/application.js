@@ -14036,11 +14036,11 @@ async function od() {
         T.streetsAdded = !0, await K.addStreetsAsync(be), await idleSlice(), Q.addWalks(be, T.id), await idleSlice();
         // painted lane markings on this district's wider streets
         if (T.state === "loaded" && !T.markings) {
-          const height = (px, pz) => Te.collision ? Te.collision.surfaceHeight(px, pz, p.heightAt(px, pz) + .2) : Math.max(p.heightAt(px, pz), 0) + .015;
+          const height = (px, pz) => { let col = null; try { col = Te.collision; } catch {} return col ? col.surfaceHeight(px, pz, p.heightAt(px, pz) + .2) : Math.max(p.heightAt(px, pz), 0) + .015; };
           T.markingLanes = K.lanes.slice(laneStart), T.markings = buildLaneMarkings(Ar, T.markingLanes, height), s.add(T.markings);
           try {
             streetFurniture ||= installStreetFurniture({ THREE: Ar, scene: s, uNight: $.uNight, loadParked: () => (parkedModels ||= Hs("assets/props/parked.glb").then(g => { const out = []; g.scene.traverse(o => o.isMesh && out.push(o)); out.sort((a, b) => a.name.localeCompare(b.name)); return out; })) });
-            const blocked = (px, pz, py) => !!(Te.collision || Q.collision)?.blocked?.(px, pz, py);
+            const blocked = (px, pz, py) => { let col = null; try { col = Te.collision; } catch {} return !!(col || Q.collision)?.blocked?.(px, pz, py); };
             T.furniture = streetFurniture.addZone(T.id, T.markingLanes, height, blocked);
           } catch (err) { console.warn("street furniture", err); }
         }
@@ -14050,12 +14050,12 @@ async function od() {
       console.info("no street data for", T.id);
     }
   }), z.on("zone:unloaded", T => {
-    Te.collision?.removeSurfaceSet("zone:" + T.id),
+    (() => { try { Te.collision?.removeSurfaceSet("zone:" + T.id); } catch {} })(),
     T.markings && (s.remove(T.markings), T.markings.geometry.dispose(), T.markings.material.dispose(), T.markings = null), streetFurniture?.removeZone(T.id),
     xe.removeZone(T.id), m.setHidden(x.loadedRects()), T?.relief && m.refreshBases(T.rect), je.sitesChanged();
   }), z.on("zone:loaded", T => {
     // the district's drawn ground becomes the surface people, vehicles and the walking camera stand on
-    setTimeout(() => { if (T.state === "loaded" && T.root && Te.collision) Te.collision.addSurfaceSet("zone:" + T.id, groundTriangles(T.root, Ar.Vector3)); }, 0),
+    setTimeout(() => { let col = null; try { col = Te.collision; } catch {} if (T.state === "loaded" && T.root && col) col.addSurfaceSet("zone:" + T.id, groundTriangles(T.root, Ar.Vector3)); }, 0),
     T.root?.traverse(o => { for (const mm of o.isMesh ? [].concat(o.material) : []) /asphalt/i.test(mm?.name || "") && detailAsphalt(mm); }),
     m.setHidden(x.loadedRects()), T?.relief && m.refreshBases(T.rect), je.sitesChanged();
   }), Ds(.15, "Building the old city…"), await K.init(d, i.vehicles.url);
