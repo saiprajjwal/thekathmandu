@@ -9,6 +9,13 @@ export const SAMAKHUSI = {
   radius: 18,
   // the city-layer building the model replaces: centre, length/width (units) and yaw, from city-lod
   house: { x: 85.75, z: -246.69, length: .768, width: .981, yaw: 1.298 },
+  // neighbours modelled from Street View (pipeline/house/street.py), each on its city-layer footprint
+  neighbours: [
+    { node: 'N_south', x: 85.5, z: -245.94, length: .59, width: .8, yaw: 1.2, W: 7.1, D: 9.6, lane: 1 },
+    { node: 'N_north', x: 85.88, z: -247.31, length: .51, width: .82, yaw: 1.42, W: 6.1, D: 9.8, lane: 1 },
+    { node: 'N_east', x: 87.31, z: -246.69, length: .74, width: .915, yaw: -1.77, W: 8.9, D: 11.0, lane: -1 },
+  ],
+  lane: 'Saibaba Sadak',
 };
 
 // Which way the house faces: of the building's two short-side normals (either yaw convention), the one pointing
@@ -28,9 +35,10 @@ export function facingYaw(house, lane) {
  * loadGLB(url) -> gltf; ground(x, z) -> height; onStreets(data) is called once with the street data when the
  * camera first comes near (the app adds traffic, walkers, lamps and furniture from it).
  */
-export function installSamakhusi({ THREE, scene, loadGLB, ground, fetchJSON, onStreets }) {
+export function installSamakhusi({ THREE, scene, loadGLB, ground, fetchJSON, onStreets, uNight }) {
+  const uNightRef = uNight || { value: 0 };
   const A = SAMAKHUSI, group = new THREE.Group(); group.name = 'samakhusi'; scene.add(group);
-  let house = null, houseLoading = null, streets = null, streetsLoading = null;
+  let house = null, houseLoading = null, streets = null, streetsLoading = null, neighboursLoading = null;
   const near = (p, r) => Math.hypot(p.x - A.centre.x, p.z - A.centre.z) < r;
 
   function placeHouse(root) {
@@ -44,11 +52,98 @@ export function installSamakhusi({ THREE, scene, loadGLB, ground, fetchJSON, onS
     return body;
   }
 
+  function placeNeighbours(root) {
+    root.updateMatrixWorld(true);
+    for (const n of A.neighbours) {
+      const src = root.getObjectByName(n.node); if (!src) continue;
+      const mesh = src.clone(); mesh.position.set(-n.W / 24, 0, n.D / 24); mesh.rotation.set(0, 0, 0); mesh.scale.set(1, 1, 1);
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      const body = new THREE.Group(); body.add(mesh);
+      body.rotation.y = facingYaw(n, { x: n.x + n.lane * .9, z: n.z });
+      body.position.set(n.x, ground(n.x, n.z), n.z);
+      group.add(body);
+    }
+  }
+
+  // Saibaba Sadak as it is: fresh asphalt with a yellow line along each edge, a narrow concrete gutter strip,
+  // solar street lights on the house side, and the bundle of cables strung on poles along the far side.
+  function dressLane(d) {
+    const road = d.roads.find(r => r.name === A.lane); if (!road) return;
+    const pts = road.pts.map(([x, y]) => ({ x, z: -y })), half = (road.widthMetres || 4.5) / 24;
+    const strip = (off, w, lift, colour, rough = .7) => {
+      const pos = [], idx = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1], L = Math.hypot(b.x - a.x, b.z - a.z); if (L < 1e-4) continue;
+        const nx = -(b.z - a.z) / L, nz = (b.x - a.x) / L, steps = Math.max(1, Math.ceil(L / .1));
+        for (let k = 0; k < steps; k++) {
+          const t0 = k / steps, t1 = (k + 1) / steps, base = pos.length / 3;
+          for (const [t, o] of [[t0, off - w / 2], [t0, off + w / 2], [t1, off + w / 2], [t1, off - w / 2]]) {
+            const x = a.x + (b.x - a.x) * t + nx * o, z = a.z + (b.z - a.z) * t + nz * o;
+            pos.push(x, ground(x, z) + lift, z);
+          }
+          idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+        }
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: colour, roughness: rough, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+      m.receiveShadow = true; group.add(m); return m;
+    };
+    strip(0, half * 2 - .01, .016, 0x2d2e30, .85);                 // the lane's own dark asphalt
+    for (const side of [1, -1]) {
+      strip(side * (half - .02), .012, .018, 0xe2b81f, .6);         // yellow edge line, ~15 cm
+      strip(side * (half + .02), .04, .02, 0x8a877f, .95);          // concrete gutter strip
+    }
+    // solar street lights on the west (house) side, every ~40 m
+    const steel = new THREE.MeshStandardMaterial({ color: 0x8c9196, roughness: .5, metalness: .6 }), panel = new THREE.MeshStandardMaterial({ color: 0x1b2a44, roughness: .2, metalness: .3 });
+    const bulb = new THREE.ShaderMaterial({ uniforms: { uNight: uNightRef }, vertexShader: 'void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float uNight; void main(){ gl_FragColor = vec4(vec3(0.95, 0.97, 1.0) * (0.3 + 8.0 * uNight), 1.0); }' });
+    let run = 0, wireBase = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1], L = Math.hypot(b.x - a.x, b.z - a.z); if (L < 1e-4) continue;
+      const ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, nx = -uz, nz = ux;
+      // which normal points to the house side (west)?
+      const west = nx < 0 ? 1 : -1;
+      for (let t = (3.4 - run % 3.4) % 3.4 * .1; t < L; t += .34) {
+        const x = a.x + ux * t + nx * west * (half + .06), z = a.z + uz * t + nz * west * (half + .06), y = ground(x, z);
+        const lamp = new THREE.Group(); lamp.position.set(x, y, z);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(.004, .006, .58, 6).translate(0, .29, 0), steel); lamp.add(pole);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(.004, .004, .1).translate(0, .55, .05), steel); lamp.add(arm);
+        const pan = new THREE.Mesh(new THREE.BoxGeometry(.06, .004, .1), panel); pan.position.set(0, .6, 0); pan.rotation.x = -.5; lamp.add(pan);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(.03, .008, .014).translate(0, .545, .095), steel); lamp.add(head);
+        const led = new THREE.Mesh(new THREE.PlaneGeometry(.026, .01).rotateX(Math.PI / 2).translate(0, .54, .095), bulb); lamp.add(led);
+        lamp.rotation.y = Math.atan2(-nx * west, -nz * west);
+        lamp.traverse(o => { if (o.isMesh) o.castShadow = true; });
+        group.add(lamp);
+      }
+      // concrete poles for the cables on the east side, every ~30 m
+      const east = -west;
+      for (let t = .1; t < L; t += .26) wireBase.push({ x: a.x + ux * t + nx * east * (half + .05), z: a.z + uz * t + nz * east * (half + .05) });
+      run += L * 10;
+    }
+    const conc = new THREE.MeshStandardMaterial({ color: 0x9a978e, roughness: .9 });
+    const wires = [];
+    wireBase.forEach((p, i) => {
+      const y = ground(p.x, p.z), pole = new THREE.Mesh(new THREE.CylinderGeometry(.006, .009, .75, 6).translate(0, .375, 0), conc);
+      pole.position.set(p.x, y, p.z); pole.castShadow = true; group.add(pole); p.y = y;
+      const q = wireBase[i + 1]; if (!q) return;
+      // a bundle of sagging cables between this pole and the next
+      for (let k = 0; k < 8; k++) {
+        const h0 = .5 + k * .025, sag = .03 + (k % 3) * .012, off = (k % 2 ? .006 : -.006);
+        for (let s2 = 0; s2 < 12; s2++) {
+          const t0 = s2 / 12, t1 = (s2 + 1) / 12, f = t => 4 * t * (1 - t) * sag;
+          wires.push(p.x + (q.x - p.x) * t0 + off, (p.y + h0) + ((ground(q.x, q.z) + h0) - (p.y + h0)) * t0 - f(t0), p.z + (q.z - p.z) * t0,
+                     p.x + (q.x - p.x) * t1 + off, (p.y + h0) + ((ground(q.x, q.z) + h0) - (p.y + h0)) * t1 - f(t1), p.z + (q.z - p.z) * t1);
+        }
+      }
+    });
+    if (wires.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); group.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1a1a1a }))); }
+  }
+
   const api = {
     group, area: A,
     get house() { return house; }, get streets() { return streets; },
     // the city-layer block on the house's footprint is left out of the city render (it still blocks walking)
     hideRect: { minX: A.house.x - .15, maxX: A.house.x + .15, minZ: A.house.z - .15, maxZ: A.house.z + .15 },
+    neighbourRects: A.neighbours.map(n => ({ minX: n.x - .05, maxX: n.x + .05, minZ: n.z - .05, maxZ: n.z + .05 })),
     // city-layer neighbours whose core would stand inside the modelled house or its compound (OSM footprints are a
     // few metres off): left out too, so nothing pokes through the walls. H: city-lod [x, z, length, width, yaw, ...]
     clashes(H, stride = 8) {
@@ -66,11 +161,13 @@ export function installSamakhusi({ THREE, scene, loadGLB, ground, fetchJSON, onS
     },
     async ensure() {
       houseLoading ||= loadGLB('assets/props/samakhusi-house.glb').then(g => (house = placeHouse(g.scene))).catch(e => console.warn('samakhusi house', e));
-      streetsLoading ||= fetchJSON('data/streets-samakhusi.json').then(d => { streets = d; return onStreets?.(d); }).catch(e => console.warn('samakhusi streets', e));
-      await Promise.all([houseLoading, streetsLoading]);
+      streetsLoading ||= fetchJSON('data/streets-samakhusi.json').then(d => { streets = d; dressLane(d); return onStreets?.(d); }).catch(e => console.warn('samakhusi streets', e));
+      neighboursLoading ||= loadGLB('assets/props/samakhusi-street.glb').then(g => placeNeighbours(g.scene)).catch(e => console.warn('samakhusi neighbours', e));
+      await Promise.all([houseLoading, streetsLoading, neighboursLoading]);
       return api;
     },
     update(focus) {
+      if (!neighboursLoading && near(focus, 60)) neighboursLoading = loadGLB('assets/props/samakhusi-street.glb').then(g => placeNeighbours(g.scene)).catch(e => console.warn('samakhusi neighbours', e));
       if (!houseLoading && near(focus, 60)) houseLoading = loadGLB('assets/props/samakhusi-house.glb').then(g => (house = placeHouse(g.scene))).catch(e => console.warn('samakhusi house', e));
       if (!streetsLoading && near(focus, 26)) api.ensure();
     },

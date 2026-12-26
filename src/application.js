@@ -13883,7 +13883,7 @@ async function od() {
     V = new Xc(),
     placeSounds = lazyUpdater(() => import('../place-sounds.js').then(m => m.installPlaceSounds(V, (lat, lon) => Ae(lat, lon)))),
     stalls = installStreetStalls({ THREE: Ar, scene: s, pedestrians: Q, viewer: () => (w.walkMode ? a.position : null), toWorld: (lat, lon) => Ae(lat, lon), collision: { blocked: (x, z, y) => Q.collision?.blocked?.(x, z, y), surfaceHeight: (x, z) => (Te.collision || Q.collision)?.surfaceHeight?.(x, z) ?? Q.ground(x, z) } }),
-    samakhusi = installSamakhusi({ THREE: Ar, scene: s, loadGLB: Hs, fetchJSON: at,
+    samakhusi = installSamakhusi({ THREE: Ar, scene: s, loadGLB: Hs, fetchJSON: at, uNight: $.uNight,
       ground: (x, z) => { let col = null; try { col = Te.collision; } catch {} return col ? col.surfaceHeight(x, z, p.heightAt(x, z) + .5) : p.heightAt(x, z); },
       onStreets: async be => {
         const laneStart = K.lanes.length;
@@ -14365,7 +14365,7 @@ async function od() {
   if(Ce.cars)Ce.cars.masks=K.masks;
   Te.platform=installPlatform(Te,z);
   Te.liveTime=installLiveTime(Te,z);
-  whenIdle(()=>Promise.all([import('../photo-mode.js'),import('../share-clip.js')]).then(([pm,sc])=>{Te.photo=pm.installPhotoMode(Te,z);Te.clip=sc.installShareClip(Te,z,Te.photo);}).catch(error=>console.warn("photo tools unavailable",error)));{ const sh = m.setHidden.bind(m); let extra = null; m.setHidden = r => { if (!extra && m.H) extra = [samakhusi.hideRect, ...samakhusi.clashes(m.H).slice(0, 4)]; const add = extra || [samakhusi.hideRect]; sh([...r.slice(0, 12 - add.length), ...add]); }; m.setHidden(x.loadedRects()); } Te.areas = { samakhusi, ensure: id => id === "samakhusi" ? samakhusi.ensure() : Promise.resolve(null) };Te.placeSounds=placeSounds;Te.stalls=stalls;Te.venueSigns=venueSigns;Te.busPhalchas=busPhalchas;Te.newRoad=newRoad;Te.scooter=scooter;Te.durbarMarg=durbarMarg;Te.audio=V;
+  whenIdle(()=>Promise.all([import('../photo-mode.js'),import('../share-clip.js')]).then(([pm,sc])=>{Te.photo=pm.installPhotoMode(Te,z);Te.clip=sc.installShareClip(Te,z,Te.photo);}).catch(error=>console.warn("photo tools unavailable",error)));{ const sh = m.setHidden.bind(m); let extra = null; m.setHidden = r => { if (!extra && m.H) extra = [samakhusi.hideRect, ...samakhusi.neighbourRects, ...samakhusi.clashes(m.H).slice(0, 2)]; const add = extra || [samakhusi.hideRect]; sh([...r.slice(0, 12 - add.length), ...add]); }; m.setHidden(x.loadedRects()); } Te.areas = { samakhusi, ensure: id => id === "samakhusi" ? samakhusi.ensure() : Promise.resolve(null) };Te.placeSounds=placeSounds;Te.stalls=stalls;Te.venueSigns=venueSigns;Te.busPhalchas=busPhalchas;Te.newRoad=newRoad;Te.scooter=scooter;Te.durbarMarg=durbarMarg;Te.audio=V;
   Te.cityLife=installCityLife(Te,z);
 }
 od().catch(l => {
