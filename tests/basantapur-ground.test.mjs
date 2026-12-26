@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
-const code=(await readFile(new URL('../src/modules/basantapur-cleanup.js',import.meta.url),'utf8')).replace("import {af as Material} from './assets/three-BRjHDDbF.js';",`class Material {constructor(options){Object.assign(this,options);}}`);
+const code=(await readFile(new URL('../src/modules/basantapur-cleanup.js',import.meta.url),'utf8')).replace("import {af as Material} from './assets/three-BRjHDDbF.js';",`class Material {constructor(options){Object.assign(this,options);}}`).replace("'./paving-shader.js'",JSON.stringify(new URL('../src/modules/paving-shader.js',import.meta.url).href));
 const {cleanHeritageGround}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 test('the actual exported plaza receives world-scale paving while roof tiles stay intact',()=>{
  const roof={name:'PBR_TempleTile'},mesh={isMesh:true,material:[{name:'PBR_Paving'},roof]},root={traverse:fn=>fn(mesh)};
