@@ -4727,7 +4727,7 @@ vLoc = transformed * sc; vLN = normal; vSc = sc; vPart = aPart; vInfo = aInfo; v
 `,
   oc = `
 uniform float uNight; uniform float uDay; uniform float uWet; uniform vec3 uPaint[12]; uniform sampler2D uSignTex; uniform sampler2D uGoodsTex;
-float gDH = 0.0; const float gDHk = 0.0035;
+float gDH = 0.0; const float gDHk = 0.0035; float gGlass = 0.0;
 // a shop's signboard and interior from the shop atlases (4x12 signs, 8x6 interiors), mip-correct across tiles
 vec3 signAt(float ti, vec2 st, vec2 dx, vec2 dy){ vec2 cell = vec2(mod(ti, 4.0), floor(ti / 4.0)); vec2 uv = vec2((cell.x + st.x) / 4.0, 1.0 - (cell.y + 1.0 - st.y) / 12.0); return textureGrad(uSignTex, uv, dx / vec2(4.0, 12.0), dy / vec2(4.0, 12.0)).rgb; }
 vec3 goodsAt(float ti, vec2 st, vec2 dx, vec2 dy){ vec2 cell = vec2(mod(ti, 8.0), floor(ti / 8.0)); vec2 uv = vec2((cell.x + st.x) / 8.0, 1.0 - (cell.y + 1.0 - st.y) / 6.0); return textureGrad(uGoodsTex, uv, dx / vec2(8.0, 6.0), dy / vec2(8.0, 6.0)).rgb; }
@@ -4803,7 +4803,7 @@ vec3 houseEmit = vec3(0.0);
             float carve = 0.75 + 0.35 * vn(vec2(cf * 20.0, fy * 20.0));
             c = mix(c, vec3(0.19, 0.11, 0.07) * carve, fr);
             float lattice = step(0.5, fract(cf * 14.0)) * step(0.5, fract(fy * 14.0));
-            c = mix(c, mix(vec3(0.05, 0.04, 0.035), vec3(0.22, 0.14, 0.09), lattice * 0.7), gl);
+            c = mix(c, mix(vec3(0.05, 0.04, 0.035), vec3(0.22, 0.14, 0.09), lattice * 0.7), gl); gGlass = max(gGlass, gl * (1.0 - lattice) * 0.6);
             houseEmit += vec3(1.0, 0.62, 0.3) * gl * uNight * step(0.7, h2(vec2(ci + fi * 7.0, seed))) * 1.2;
           }
           c = mix(c, vec3(0.18, 0.11, 0.07), step(fy, 0.055));   // wooden floor band
@@ -4840,7 +4840,7 @@ vec3 houseEmit = vec3(0.0);
         float grill = step(0.62, fract(cf * 16.0)) * step(h1(seed * 7.3), 0.45);
         glass = mix(glass, vec3(0.08), grill);
         c = mix(c, vec3(0.75, 0.74, 0.7), sill);
-        c = mix(c, frameC, fr); c = mix(c, glass, gl);
+        c = mix(c, frameC, fr); c = mix(c, glass, gl); gGlass = max(gGlass, gl * (1.0 - step(0.55, r) * 0.6));
         float lit = step(0.62, h2(vec2(ci * 1.7 + fi * 5.0, seed + 1.0)));
         houseEmit += mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.86, 0.62), r) * gl * lit * uNight * (1.1 + r);
       }
@@ -4916,7 +4916,9 @@ function on(l, e) {
 ` + oc).replace("#include <color_fragment>", `#include <color_fragment>
 ` + rc).replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
 totalEmissiveRadiance += houseEmit;`).replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
-` + SURFACE_BUMP);
+` + SURFACE_BUMP).replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+roughnessFactor = mix(roughnessFactor, 0.06, gGlass);`).replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>
+metalnessFactor = mix(metalnessFactor, 0.35, gGlass);`);
   }, t.customProgramCacheKey = () => "house" + (l ? "F" : "N"), t;
 }
 class lc {
