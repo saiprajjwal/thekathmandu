@@ -122,6 +122,9 @@ export function installPlatform(app,store){
         const zone=await app.streamer.ensure(destination.zone);
         if(request!==walkRequest||(fromDialog&&!dialog.open))return;
         if(!zone||zone.state!=='loaded'){say('This place could not load. Try again shortly.');return;}
+        // the district's streets, paving surfaces and stalls arrive just after its buildings: give them a moment so the start spot is chosen on the real ground
+        for(let i=0;i<40&&!zone.markings&&request===walkRequest;i++)await new Promise(r=>setTimeout(r,150));
+        if(request!==walkRequest)return;
         if(destination.source){selected=app.collision.findWalkStart(destination.source,destination.near);if(!selected){say('This walking surface is not ready yet. Please try again shortly.');return;}}
       }catch{say('This place could not load. Try again shortly.');return;}
       finally{if(request===walkRequest)walking.disabled=false;}
