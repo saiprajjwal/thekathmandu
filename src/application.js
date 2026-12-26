@@ -3569,6 +3569,16 @@ float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); retu
 float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
 `;
+const SURFACE_BUMP = `
+{ // relief from the surface pattern: joints, mortar and recesses read as lower, so low sun picks out every stone
+  float bh = gDH * gDHk * (1.0 - smoothstep(3.0, 18.0, length(vViewPosition)));
+  vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
+  float dhx = dFdx(bh), dhy = dFdy(bh);
+  vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
+  float det = dot(sx, r1) * faceDirection;
+  normal = normalize(abs(det) * normal - sign(det) * (dhx * r1 + dhy * r2));
+}
+`;
 function ys(l, e, t) {
   l.onBeforeCompile = s => {
     Object.assign(s.uniforms, $), t(s);
@@ -3585,8 +3595,12 @@ function ys(l, e, t) {
 ` + Dl).replace("#include <color_fragment>", `#include <color_fragment>
 ` + (a === "bknit" ? Fl : Ll)).replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
 ` + Nl);
-    } else s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
-` + Ol[a]);
+    } else s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
+float gDH = 0.0; const float gDHk = ${({ pave: .006, stone: .006, brick: .004, roof: .004, asphalt: .003, earth: .004, grass: .003, wood: .002, plaster: .0015 })[a] ?? .002};`).replace("#include <color_fragment>", `#include <color_fragment>
+{ vec3 preC = max(diffuseColor.rgb, vec3(1e-3));
+` + Ol[a] + `
+gDH = log2(max(dot(diffuseColor.rgb / preC, vec3(0.3333)), 1e-3)); }`).replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+` + SURFACE_BUMP);
   }, l.customProgramCacheKey = () => e + ":" + (l.userData.detail || ""), l.userData.patched = !0, l.needsUpdate = !0;
 }
 let ho = {};
@@ -4712,6 +4726,7 @@ vLoc = transformed * sc; vLN = normal; vSc = sc; vPart = aPart; vInfo = aInfo; v
 `,
   oc = `
 uniform float uNight; uniform float uDay; uniform float uWet; uniform vec3 uPaint[12]; uniform sampler2D uSignTex; uniform sampler2D uGoodsTex;
+float gDH = 0.0; const float gDHk = 0.0035;
 // a shop's signboard and interior from the shop atlases (4x12 signs, 8x6 interiors), mip-correct across tiles
 vec3 signAt(float ti, vec2 st, vec2 dx, vec2 dy){ vec2 cell = vec2(mod(ti, 4.0), floor(ti / 4.0)); vec2 uv = vec2((cell.x + st.x) / 4.0, 1.0 - (cell.y + 1.0 - st.y) / 12.0); return textureGrad(uSignTex, uv, dx / vec2(4.0, 12.0), dy / vec2(4.0, 12.0)).rgb; }
 vec3 goodsAt(float ti, vec2 st, vec2 dx, vec2 dy){ vec2 cell = vec2(mod(ti, 8.0), floor(ti / 8.0)); vec2 uv = vec2((cell.x + st.x) / 8.0, 1.0 - (cell.y + 1.0 - st.y) / 6.0); return textureGrad(uGoodsTex, uv, dx / vec2(8.0, 6.0), dy / vec2(8.0, 6.0)).rgb; }
@@ -4870,6 +4885,7 @@ vec3 houseEmit = vec3(0.0);
     c = mix(c, vec3(0.25, 0.24, 0.14), smoothstep(0.65, 0.9, vn(vLoc.xz * 8.0)) * 0.3);       // moss
   } else c = vec3(0.17, 0.1, 0.07) * (0.8 + 0.3 * vn(vec2(u, y) * 60.0));        // carved wood
   c *= 1.0 - 0.14 * uWet;
+  gDH = log2(max(dot(c, vec3(0.3333)) / max(dot(paint, vec3(0.3333)), 0.02), 0.05));
   diffuseColor.rgb = c;
 }
 `;
@@ -4898,7 +4914,8 @@ function on(l, e) {
 ` + nc), s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
 ` + oc).replace("#include <color_fragment>", `#include <color_fragment>
 ` + rc).replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-totalEmissiveRadiance += houseEmit;`);
+totalEmissiveRadiance += houseEmit;`).replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+` + SURFACE_BUMP);
   }, t.customProgramCacheKey = () => "house" + (l ? "F" : "N"), t;
 }
 class lc {
