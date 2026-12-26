@@ -17,13 +17,13 @@ export const WALK_SPOTS={
 export const LANDMARK_WALK={'kathmandu-durbar':'durbar',pashupatinath:'pashupati',swayambhunath:'swayambhu',boudhanath:'boudha','patan-durbar':'patan','bhaktapur-durbar':'bhaktapur-durbar',nyatapola:'bhaktapur'};
 // Start on the footpath of a named street, looking down it: nearest segment of that street's traffic lanes,
 // stepped to its edge, facing whichever way along it is clear for longer.
-export function streetWalkStart(world,lanes,V,name,[nx,nz],radius=3){
+export function streetWalkStart(world,lanes,V,name,[nx,nz],radius=3,avoid=[]){
   let best=null;
   for(const l of lanes||[]){if(l.name!==name)continue;const half=(l.widthMetres||6)/24;
     for(let i=0;i+1<l.p.length;i++){const a=l.p[i],b=l.p[i+1],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<1e-4)continue;const ux=dx/len,uz=dz/len;
       for(let s=0;s<=len;s+=.25){const px=a.x+ux*s,pz=a.z+uz*s,near=Math.hypot(px-nx,pz-nz);if(near>radius)continue;
         for(const off of [half+.04,half*.6])for(const side of [1,-1]){
-          const x=px-uz*side*off,z=pz+ux*side*off,g=world.surfaceHeight(x,z);if(world.walkBlocked?.(x,z,g+.15,g))continue;
+          const x=px-uz*side*off,z=pz+ux*side*off;if(avoid.some(o=>Math.hypot(o.x-x,o.z-z)<.16))continue;const g=world.surfaceHeight(x,z);if(world.walkBlocked?.(x,z,g+.15,g))continue;
           const p=new V(x,g+.15,z);for(const dir of [1,-1]){let d=0;for(let r=.3;r<=6;r+=.3){if(!world.walkClearSegment(p,new V(x+ux*dir*r,p.y,z+uz*dir*r)))break;d=r;}
             const score=d-near*.4;if(d>=1.2&&(!best||score>best.score))best={score,x,z,y:g+.15,heading:Math.atan2(uz*dir,ux*dir)};}
         }}}}
@@ -128,7 +128,7 @@ export function installPlatform(app,store){
     }
     const at=selected?[selected.x,selected.z]:destination?.near||[target.x,target.z];
     const facePos=destination?.look?app.landmarks?.get(destination.look)?.position:null,face=facePos?[facePos.x,facePos.z]:null;
-    const start=selected||!app.collision?.surfaceGrid.size?null:(destination?.street&&streetWalkStart(app.collision,app.traffic?.lanes,app.camera.position.constructor,destination.street,destination.near))||bestWalkStart(app.collision,app.terrain,app.camera.position.constructor,at,face,destination?.search??6,destination?.keepOut||0);
+    const start=selected||!app.collision?.surfaceGrid.size?null:(destination?.street&&streetWalkStart(app.collision,app.traffic?.lanes,app.camera.position.constructor,destination.street,destination.near,3,app.stalls?.spots||[]))||bestWalkStart(app.collision,app.terrain,app.camera.position.constructor,at,face,destination?.search??6,destination?.keepOut||0);
     const open=selected?at:start?[start.x,start.z]:app.collision?.nearestOpen(at[0],at[1],3);
     if(!app.collision?.surfaceGrid.size){say('Walking surfaces are still loading. Please try again shortly.');return;}
     if(!open){say('No open walking space here yet. Try Durbar Square, Bhaktapur or Pashupatinath.');return;}

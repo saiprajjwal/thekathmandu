@@ -75,16 +75,17 @@ export function installStreetFurniture({ THREE, scene, uNight, loadParked }) {
   function build(id, lanes, height, blocked) {
     const r = rnd(id.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0);
     const group = new THREE.Group(); group.name = 'street-furniture:' + id;
-    const junctions = findJunctions(lanes).filter(j => j.maxWidth >= 6 / 12);
+    const junctions = findJunctions(lanes).filter(j => j.maxWidth >= 6 / 12), crossingsAt = junctions.filter(j => j.maxWidth >= 8 / 12);
     const stripes = [], poles = [], heads = [], lampAt = [[], [], []], bollards = [], boards = [];
     const free = (x, z) => !blocked(x, z, height(x, z) + .05);
     for (const j of junctions) {
       const big = j.maxWidth >= 9 / 12;
+      const zebra = j.maxWidth >= 8 / 12;
       j.arms.forEach((a, ai) => {
         if (a.width < 5.5 / 12 || a.len < .15) return;
         const d0 = j.maxWidth / 2 + .1, px = -a.dz, pz = a.dx, half = a.width / 2;
         // zebra stripes: 50 cm bars every metre across the arm, 3 m long
-        for (let s = -half + .03; s <= half - .03; s += .083) {
+        if (zebra && a.width >= 7 / 12) for (let s = -half + .03; s <= half - .03; s += .083) {
           const x = j.x + a.dx * d0 + px * s, z = j.z + a.dz * d0 + pz * s;
           stripes.push({ x, z, y: height(x, z) + .0015, yaw: Math.atan2(a.dx, a.dz) });
         }
@@ -97,8 +98,8 @@ export function installStreetFurniture({ THREE, scene, uNight, loadParked }) {
             [0, 1, 2].forEach(k => lampAt[k].push({ x: x + a.dx * .0042, y: y + .3 + (1 - k) * .0068, z: z + a.dz * .0042, yaw, phase: ai % 2 }));
           }
         }
-        // bollards along the corner between this arm and the next
-        for (let k = 0; k < 4; k++) {
+        // bollards along the corners of the big junctions
+        if (big) for (let k = 0; k < 4; k++) {
           const t = d0 - .02 - k * .045, x = j.x + a.dx * t + px * (half + .012), z = j.z + a.dz * t + pz * (half + .012);
           if (free(x, z)) bollards.push({ x, y: height(x, z), z });
         }
@@ -156,13 +157,13 @@ export function installStreetFurniture({ THREE, scene, uNight, loadParked }) {
       for (let i = 0; i + 1 < pts.length; i++) {
         const a = pts[i], b = pts[i + 1], len = Math.hypot(b.x - a.x, b.z - a.z); if (len < 1e-3) continue;
         const dx = (b.x - a.x) / len, dz = (b.z - a.z) / len, px = -dz, pz = dx;
-        for (let s = 0; s < len; s += .035) if (r() < .3) {
+        for (let s = 0; s < len; s += .035) if (litter.length < 12000 && r() < .1) {
           const side = r() < .5 ? 1 : -1, off = half - .004 - r() * .01, x = a.x + dx * s + px * off * side, z = a.z + dz * s + pz * off * side;
           litter.push({ x, y: height(x, z) + .0006, z, yaw: r() * 6.28, c: r() });
         }
         if (width < 4.5 / 12 || width > 14 / 12) continue;
-        for (let s = .05; s < len - .05; s += .5) {
-          if (r() > .45) continue;
+        for (let s = .05; s < len - .05 && parked.length < 900; s += .5) {
+          if (r() > .3) continue;
           const side = r() < .5 ? 1 : -1, n = 3 + Math.floor(r() * 5), ang = (r() < .5 ? 1 : -1) * (.9 + r() * .3);
           for (let k = 0; k < n && s + k * .068 < len; k++) {
             const t = s + k * .068, off = half - .05, x = a.x + dx * t + px * off * side, z = a.z + dz * t + pz * off * side;
@@ -171,7 +172,6 @@ export function installStreetFurniture({ THREE, scene, uNight, loadParked }) {
             const fx = -px * side, fz = -pz * side, yaw = Math.atan2(-fz, fx) + ang * .55 + (r() - .5) * .25;
             parked.push({ x, y: height(x, z), z, yaw, model: Math.floor(r() * 8), lean: .1 + r() * .05 });
           }
-          if (parked.length > 500) break;
         }
       }
     }
@@ -194,7 +194,7 @@ export function installStreetFurniture({ THREE, scene, uNight, loadParked }) {
       }
     });
     scene.add(group);
-    group.userData.summary = { junctions: junctions.length, crossings: stripes.length, signals: poles.length, bollards: bollards.length, billboards: boards.length, parked: parked.length, litter: litter.length };
+    void crossingsAt; group.userData.summary = { junctions: junctions.length, crossings: stripes.length, signals: poles.length, bollards: bollards.length, billboards: boards.length, parked: parked.length, litter: litter.length };
     return group;
   }
 

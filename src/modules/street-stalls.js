@@ -374,7 +374,7 @@ export function installStreetStalls({ THREE, scene, pedestrians, toWorld, collis
   }
 
   return {
-    group, zones, flagZones, seatSites,
+    group, zones, flagZones, seatSites, spots: placed,
     get count() { return total; }, get flags() { return flags; }, get seated() { return seated; },
     // Walkways arrive area by area as the valley loads; build a zone's stalls once its walkways are in.
     update(dt = .016) {
