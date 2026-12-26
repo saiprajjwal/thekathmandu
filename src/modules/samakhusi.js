@@ -101,7 +101,7 @@ export function installSamakhusi({ THREE, scene, loadGLB, ground, fetchJSON, onS
         }
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: colour, roughness: rough, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: colour, roughness: rough, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
       m.receiveShadow = true; group.add(m); return m;
     };
     strip(0, half * 2 - .01, .016, 0x2d2e30, .85);                 // the lane's own dark asphalt
