@@ -13,7 +13,7 @@ export const SAMAKHUSI = {
   neighbours: [
     { node: 'N_south', x: 85.5, z: -245.94, length: .59, width: .8, yaw: 1.2, W: 7.1, D: 9.6, lane: 1 },
     { node: 'N_north', x: 85.88, z: -247.31, length: .51, width: .82, yaw: 1.42, W: 6.1, D: 9.8, lane: 1 },
-    { node: 'N_east', x: 87.31, z: -246.69, length: .74, width: .915, yaw: -1.77, W: 8.9, D: 11.0, lane: -1 },
+    { node: 'N_east', x: 87.31, z: -246.69, length: .74, width: .915, yaw: -1.77, W: 8.9, D: 11.0, lane: -1, back: .13 },   // set back so its garden wall meets the lane edge
   ],
   lane: 'Saibaba Sadak',
 };
@@ -56,11 +56,14 @@ export function installSamakhusi({ THREE, scene, loadGLB, ground, fetchJSON, onS
     root.updateMatrixWorld(true);
     for (const n of A.neighbours) {
       const src = root.getObjectByName(n.node); if (!src) continue;
-      const mesh = src.clone(); mesh.position.set(-n.W / 24, 0, n.D / 24); mesh.rotation.set(0, 0, 0); mesh.scale.set(1, 1, 1);
+      // meshopt geometry is quantized, with the dequantizing scale/offset on the node: bake it in
+      const geo = src.geometry.clone(); geo.applyMatrix4(src.matrixWorld); geo.computeBoundingSphere();
+      const mesh = new THREE.Mesh(geo, src.material); mesh.position.set(-n.W / 24, 0, n.D / 24);
       mesh.castShadow = true; mesh.receiveShadow = true;
       const body = new THREE.Group(); body.add(mesh);
       body.rotation.y = facingYaw(n, { x: n.x + n.lane * .9, z: n.z });
-      body.position.set(n.x, ground(n.x, n.z), n.z);
+      const fy = body.rotation.y, bx = n.x - Math.sin(fy) * (n.back || 0), bz = n.z - Math.cos(fy) * (n.back || 0);
+      body.position.set(bx, ground(bx, bz), bz);
       group.add(body);
     }
   }
