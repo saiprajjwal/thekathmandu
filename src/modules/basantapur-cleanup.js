@@ -1,3 +1,4 @@
+import {applyStonePaving} from './paving-shader.js';
 import {af as Material} from './assets/three-BRjHDDbF.js';
 
 // Static pigeons were merged into exported city geometry, independent of live flocks.
@@ -28,25 +29,9 @@ export function cleanHeritageGround(root, zone) {
       if(!/DurbarPave|PaveBrick|Basantapur_CutStonePaving|^W_Knit_Sidewalk$|^PBR_Paving(?:\.\d+)?$/.test(mat.name))return mat;
       paving++;
       const m=new Material({name:'Basantapur_CutStonePaving',color:'#a49a87',roughness:.95});
-      m.onBeforeCompile=shader=>{
-        shader.vertexShader='varying vec3 vBasantapurPosition;\n'+shader.vertexShader;
-        shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>', 'vBasantapurPosition = (modelMatrix * vec4(transformed,1.0)).xyz;\n#include <project_vertex>');
-        shader.fragmentShader='varying vec3 vBasantapurPosition;\n'+shader.fragmentShader;
-        shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-          vec2 p=vBasantapurPosition.xz / vec2(0.050,0.033);
-          p.x += mod(floor(p.y),2.0)*0.5;
-          vec2 cell=floor(p), edge=min(fract(p),1.0-fract(p));
-          float variation=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453);
-          // Derivative filtering keeps mortar seams stable while zooming.
-          vec2 pixel=max(fwidth(p),vec2(0.0001));
-          vec2 seam=smoothstep(vec2(0.014)-pixel,vec2(0.014)+pixel,edge);
-          float joint=min(seam.x,seam.y);
-          float detail=1.0-smoothstep(0.25,0.8,max(pixel.x,pixel.y));
-          float stone=mix(0.78,0.94+variation*0.12,joint);
-          diffuseColor.rgb *= mix(0.98,stone,detail);
-        `);
-      };
-      m.customProgramCacheKey=()=> 'basantapur-stone-v2-filtered';return m;
+      applyStonePaving(m,{key:'basantapur'});
+      return m;
+
     });
     mesh.material=Array.isArray(mesh.material)?revised:revised[0];
   });

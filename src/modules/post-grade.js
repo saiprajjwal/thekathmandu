@@ -20,7 +20,7 @@ export const GRADE_SHADER = {
     col *= mix(vec3(1.0), vec3(1.06, 1.01, 0.93), hi * k);
     // soft S-curve around mid grey, in log-ish space so HDR highlights survive for the tone mapper
     vec3 lg = log2(max(col, 1e-4) / 0.18);
-    lg *= 1.0 + 0.1 * k;
+    lg *= 1.0 + 0.16 * k;
     col = 0.18 * exp2(lg);
     // vignette
     vec2 q = vUv - 0.5; q.x *= uAspect;

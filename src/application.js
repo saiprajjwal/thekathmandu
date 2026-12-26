@@ -59,6 +59,7 @@ import { buildStreetLights, buildBeams, createLampLights } from "../street-light
 import { detailAsphalt, buildLaneMarkings } from "../road-detail.js";
 import { makeShopAtlases } from "../shop-atlas.js";
 import { GRADE_SHADER } from "../post-grade.js";
+import { installStreetFurniture } from "../street-furniture.js";
 import {installPlatform,getPreferences} from "../platform.js";
 // Recovered from the working production artifact; not the original authored source.
 import { installTrafficSafety, roadOverlapsRect, boxesOverlap } from "../advanced-traffic.js";
@@ -4889,7 +4890,7 @@ vec3 houseEmit = vec3(0.0);
   diffuseColor.rgb = c;
 }
 `;
-let shopAtlases = null;
+let shopAtlases = null, streetFurniture = null, parkedModels = null;
 const shopAtlas = () => shopAtlases ||= makeShopAtlases(Ar, { size: matchMedia("(pointer: coarse)").matches ? 1024 : 2048 });
 function on(l, e) {
   const t = new I({
@@ -14037,6 +14038,11 @@ async function od() {
         if (T.state === "loaded" && !T.markings) {
           const height = (px, pz) => Te.collision ? Te.collision.surfaceHeight(px, pz, p.heightAt(px, pz) + .2) : Math.max(p.heightAt(px, pz), 0) + .015;
           T.markingLanes = K.lanes.slice(laneStart), T.markings = buildLaneMarkings(Ar, T.markingLanes, height), s.add(T.markings);
+          try {
+            streetFurniture ||= installStreetFurniture({ THREE: Ar, scene: s, uNight: $.uNight, loadParked: () => (parkedModels ||= Hs("assets/props/parked.glb").then(g => { const out = []; g.scene.traverse(o => o.isMesh && out.push(o)); out.sort((a, b) => a.name.localeCompare(b.name)); return out; })) });
+            const blocked = (px, pz, py) => !!(Te.collision || Q.collision)?.blocked?.(px, pz, py);
+            T.furniture = streetFurniture.addZone(T.id, T.markingLanes, height, blocked);
+          } catch (err) { console.warn("street furniture", err); }
         }
       }
       T.state === "loaded" && xe.addZone(T.id, be, f.profile.streetlights);
@@ -14045,7 +14051,7 @@ async function od() {
     }
   }), z.on("zone:unloaded", T => {
     Te.collision?.removeSurfaceSet("zone:" + T.id),
-    T.markings && (s.remove(T.markings), T.markings.geometry.dispose(), T.markings.material.dispose(), T.markings = null),
+    T.markings && (s.remove(T.markings), T.markings.geometry.dispose(), T.markings.material.dispose(), T.markings = null), streetFurniture?.removeZone(T.id),
     xe.removeZone(T.id), m.setHidden(x.loadedRects()), T?.relief && m.refreshBases(T.rect), je.sitesChanged();
   }), z.on("zone:loaded", T => {
     // the district's drawn ground becomes the surface people, vehicles and the walking camera stand on
@@ -14262,6 +14268,7 @@ async function od() {
       const me = w.controls.target,
         Ft = w.altitude(),
         Vt = u.update(T, me);
+      streetFurniture?.update(T);
       { // finishing pass and glow: on foot, a stronger grade, a light street haze and bloom that catches lamps, signs and sunlit walls
         const sm = u.streetMix || 0, nt = $.uNight.value, gu = gradePass.uniforms;
         gu.uStreet.value = sm, gu.uNight.value = nt, gu.uAspect.value = innerWidth / innerHeight;
