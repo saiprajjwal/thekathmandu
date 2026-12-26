@@ -58,6 +58,7 @@ import {CollisionWorld, groundTriangles} from "../collision-world.js";
 import { buildStreetLights, buildBeams, createLampLights } from "../street-lights.js";
 import { detailAsphalt, buildLaneMarkings } from "../road-detail.js";
 import { makeShopAtlases } from "../shop-atlas.js";
+import { GRADE_SHADER } from "../post-grade.js";
 import {installPlatform,getPreferences} from "../platform.js";
 // Recovered from the working production artifact; not the original authored source.
 import { installTrafficSafety, roadOverlapsRect, boxesOverlap } from "../advanced-traffic.js";
@@ -13964,7 +13965,9 @@ async function od() {
     });
   }, Ge.addPass(Xe);
   const Wt = new Gs(new re(innerWidth, innerHeight), .38, .5, 1.8);
-  Ge.addPass(Wt), Ge.addPass(new Ir());
+  Ge.addPass(Wt);
+  const gradePass = new no(GRADE_SHADER);
+  Ge.addPass(gradePass), Ge.addPass(new Ir());
   const es = {
       driving: !1
     },
@@ -14242,6 +14245,12 @@ async function od() {
       const me = w.controls.target,
         Ft = w.altitude(),
         Vt = u.update(T, me);
+      { // finishing pass and glow: on foot, a stronger grade, a light street haze and bloom that catches lamps, signs and sunlit walls
+        const sm = u.streetMix || 0, nt = $.uNight.value, gu = gradePass.uniforms;
+        gu.uStreet.value = sm, gu.uNight.value = nt, gu.uAspect.value = innerWidth / innerHeight;
+        Wt.threshold = ue.lerp(1.8, ue.lerp(1.15, .8, nt), sm), Wt.strength = ue.lerp(.38, ue.lerp(.24, .6, nt), sm), Wt.radius = ue.lerp(.5, .65, sm);
+        s.fog.density += sm * (.009 + .004 * nt);
+      }
       frameProfile?.mark("environmentCamera");
       x.update(T, me, Ft);
       const Qs = x.zoneAt(me);

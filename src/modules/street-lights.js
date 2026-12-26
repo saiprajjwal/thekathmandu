@@ -25,15 +25,22 @@ export function buildStreetLights(THREE, lamps, uNight) {
   const poles = new THREE.InstancedMesh(pole, metal, n), arms = new THREE.InstancedMesh(arm, metal, n);
   const plane = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const pools = new THREE.InstancedMesh(plane, poolMaterial(THREE, uNight), n);
+  // the lamp head: a housing with a bright bulb face underneath that glows (and blooms) at night
+  const head = new THREE.BoxGeometry(.026, .006, .012), bulb = new THREE.PlaneGeometry(.02, .008).rotateX(Math.PI / 2).translate(0, -.0031, 0);
+  const heads = new THREE.InstancedMesh(head, metal, n);
+  const bulbMat = new THREE.ShaderMaterial({ uniforms: { uNight }, vertexShader: 'void main(){ gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform float uNight; void main(){ gl_FragColor = vec4(vec3(1.0, 0.78, 0.5) * (0.35 + 9.0 * uNight), 1.0); }', toneMapped: true });
+  const bulbs = new THREE.InstancedMesh(bulb, bulbMat, n);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
   lamps.forEach((l, i) => {
     const h = Math.max(.05, l.y - l.ground), yaw = Math.atan2(-l.nz, l.nx);
     p.set(l.x - l.nx * .055, l.ground, l.z - l.nz * .055); q.identity(); s.set(1, h, 1); poles.setMatrixAt(i, m.compose(p, q, s));
     p.set(l.x - l.nx * .055, l.y + .004, l.z - l.nz * .055); q.setFromAxisAngle(up, yaw); s.set(1, 1, 1); arms.setMatrixAt(i, m.compose(p, q, s));
+    p.set(l.x + l.nx * .008, l.y + .001, l.z + l.nz * .008); heads.setMatrixAt(i, m.compose(p, q, s)); bulbs.setMatrixAt(i, m);
     const r = .5 + h * .3, cx = l.x + l.nx * .08, cz = l.z + l.nz * .08, top = l.groundAt ? Math.max(l.ground, ...[[0, 0], [r * .4, 0], [-r * .4, 0], [0, r * .4], [0, -r * .4]].map(([dx, dz]) => l.groundAt(cx + dx, cz + dz))) : l.ground;
     p.set(cx, top + .004, cz); q.identity(); s.set(r, 1, r); pools.setMatrixAt(i, m.compose(p, q, s));
   });
-  for (const mesh of [poles, arms, pools]) { mesh.computeBoundingSphere(); mesh.frustumCulled = true; group.add(mesh); }
+  for (const mesh of [poles, arms, pools, heads, bulbs]) { mesh.computeBoundingSphere(); mesh.frustumCulled = true; group.add(mesh); }
   poles.castShadow = true; pools.renderOrder = 2;
   return group;
 }
