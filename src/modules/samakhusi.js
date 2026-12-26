@@ -106,7 +106,7 @@ export function installSamakhusi({ THREE, scene, loadGLB, ground, fetchJSON, onS
     };
     strip(0, half * 2 - .01, .016, 0x2d2e30, .85);                 // the lane's own dark asphalt
     for (const side of [1, -1]) {
-      strip(side * (half - .02), .012, .018, 0xe2b81f, .6);         // yellow edge line, ~15 cm
+      strip(side * (half - .02), .014, .024, 0xe2b81f, .6);         // yellow edge line, ~15 cm
       strip(side * (half + .02), .04, .02, 0x8a877f, .95);          // concrete gutter strip
     }
     // solar street lights on the west (house) side, every ~40 m
@@ -161,7 +161,7 @@ export function installSamakhusi({ THREE, scene, loadGLB, ground, fetchJSON, onS
     // local x -> (cos, -sin), local z -> (sin, cos); the body spans local z from -hd (back) to +hd (front wall)
     const outer = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([lx, lz]) => ({ x: cx + lx * c + lz * s2, z: cz - lx * s2 + lz * c }));
     const xs = outer.map(p => p.x), zs = outer.map(p => p.z), y = ground(cx, cz);
-    return { id: 'samakhusi-' + (n.node || 'house'), bounds: [Math.min(...xs), y - .05, Math.min(...zs), Math.max(...xs), y + 1.15, Math.max(...zs)], footprint: { outer } };
+    return { id: 'samakhusi-' + (n.node || 'house'), bounds: [Math.min(...xs), Math.min(...zs), y - .05, Math.max(...xs), Math.max(...zs), y + 1.15]   /* collision-world order: x0, z0, y0, x1, z1, y1 */, footprint: { outer } };
   }
 
   const api = {

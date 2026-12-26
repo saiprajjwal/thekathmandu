@@ -38,6 +38,6 @@ test('the modelled buildings replace their city blocks and stand as walk collide
   assert.deepEqual(area.replacedIds(H).sort(), [0, 1]);
   const cols = area.colliders();
   assert.equal(cols.length, 1 + n.length);
-  const c = cols[0], [x0, , z0, x1, , z1] = c.bounds;
+  const c = cols[0], [x0, z0, , x1, z1] = c.bounds;
   assert.ok(h.x > x0 && h.x < x1 && h.z > z0 && h.z < z1 && c.footprint.outer.length === 4);
 });
