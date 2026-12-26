@@ -101,10 +101,11 @@ export function installSamakhusi({ THREE, scene, loadGLB, ground, fetchJSON, onS
         }
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      if (g.attributes.normal.count && g.attributes.normal.getY(0) < 0) { for (let i = 0; i < idx.length; i += 3) [idx[i + 1], idx[i + 2]] = [idx[i + 2], idx[i + 1]]; g.setIndex(idx); g.computeVertexNormals(); }   // face up
       const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: colour, roughness: rough, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
       m.receiveShadow = true; group.add(m); return m;
     };
-    strip(0, half * 2 - .01, .016, 0x2d2e30, .85);                 // the lane's own dark asphalt
+    strip(0, half * 2 - .01, .016, 0x4a4b4e, .85);                 // the lane's own dark asphalt
     for (const side of [1, -1]) {
       strip(side * (half - .02), .014, .024, 0xe2b81f, .6);         // yellow edge line, ~15 cm
       strip(side * (half + .02), .04, .02, 0x8a877f, .95);          // concrete gutter strip
