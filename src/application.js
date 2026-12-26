@@ -60,6 +60,7 @@ import { detailAsphalt, buildLaneMarkings } from "../road-detail.js";
 import { makeShopAtlases } from "../shop-atlas.js";
 import { GRADE_SHADER } from "../post-grade.js";
 import { installStreetFurniture } from "../street-furniture.js";
+import { installSamakhusi } from "../samakhusi.js";
 import {installPlatform,getPreferences} from "../platform.js";
 // Recovered from the working production artifact; not the original authored source.
 import { installTrafficSafety, roadOverlapsRect, boxesOverlap } from "../advanced-traffic.js";
@@ -13882,6 +13883,17 @@ async function od() {
     V = new Xc(),
     placeSounds = lazyUpdater(() => import('../place-sounds.js').then(m => m.installPlaceSounds(V, (lat, lon) => Ae(lat, lon)))),
     stalls = installStreetStalls({ THREE: Ar, scene: s, pedestrians: Q, viewer: () => (w.walkMode ? a.position : null), toWorld: (lat, lon) => Ae(lat, lon), collision: { blocked: (x, z, y) => Q.collision?.blocked?.(x, z, y), surfaceHeight: (x, z) => (Te.collision || Q.collision)?.surfaceHeight?.(x, z) ?? Q.ground(x, z) } }),
+    samakhusi = installSamakhusi({ THREE: Ar, scene: s, loadGLB: Hs, fetchJSON: at,
+      ground: (x, z) => { let col = null; try { col = Te.collision; } catch {} return col ? col.surfaceHeight(x, z, p.heightAt(x, z) + .5) : p.heightAt(x, z); },
+      onStreets: async be => {
+        const laneStart = K.lanes.length;
+        await K.addStreetsAsync(be), Q.addWalks(be, "samakhusi"), xe.addZone("samakhusi", be, f.profile.streetlights);
+        const height = (px, pz) => { let col = null; try { col = Te.collision; } catch {} return col ? col.surfaceHeight(px, pz, p.heightAt(px, pz) + .2) : Math.max(p.heightAt(px, pz), 0) + .015; };
+        const lanes = K.lanes.slice(laneStart), marks = buildLaneMarkings(Ar, lanes, height); s.add(marks);
+        streetFurniture ||= installStreetFurniture({ THREE: Ar, scene: s, uNight: $.uNight, loadParked: () => (parkedModels ||= Hs("assets/props/parked.glb").then(g => { const out = []; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return; const geometry = o.geometry.clone(); geometry.applyMatrix4(o.matrixWorld); geometry.computeBoundingSphere(); out.push({ name: o.name, geometry, material: o.material }); }); out.sort((a, b) => a.name.localeCompare(b.name)); return out; })) });
+        streetFurniture.addZone("samakhusi", lanes, height, (px, pz, py) => { let col = null; try { col = Te.collision; } catch {} return !!(col || Q.collision)?.blocked?.(px, pz, py); });
+        try { Te.streetFurniture = streetFurniture; } catch {}
+      } }),
     venueSigns = installVenueSigns({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), collision: () => Te.collision }),
     busPhalchas = installBusPhalchas({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), pedestrians: Q, building: Object.assign((x, z) => buildingTopAt(Te.collision, x, z), { ready: () => !!Te.collision?.chunkGrid }) }),
     newRoad = installNewRoad({ lanes: () => Te.traffic?.lanes || [], THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), pedestrians: Q, loadTree: () => (newRoadTree ||= Hs("assets/trees/tree_broadleaf.glb").then(g => g.scene)), building: Object.assign((x, z) => buildingTopAt(Te.collision, x, z), { ready: () => !!Te.collision?.chunkGrid }) }),
@@ -14310,7 +14322,7 @@ async function od() {
         templeProx: Ka,
         night: Vt.night,
         traffic: Va
-      });placeSounds.update(T, { x: me.x, z: me.z, altitude: Ft });stalls.update(T);venueSigns.update(T);busPhalchas.update(T);newRoad.update(T);durbarMarg.update(T);scooter.update(T);decorCull.update(T);frameProfile?.mark("audio");
+      });placeSounds.update(T, { x: me.x, z: me.z, altitude: Ft });stalls.update(T);samakhusi.update(me);venueSigns.update(T);busPhalchas.update(T);newRoad.update(T);durbarMarg.update(T);scooter.update(T);decorCull.update(T);frameProfile?.mark("audio");
       // Shadows: redraw every other frame while exploring (the sun barely moves between frames; this halves
       // the shadow pass). Film renders update them every frame so videos stay frame-exact.
       t.shadowMap.autoUpdate = !1, Mt.shadowTick = (Mt.shadowTick || 0) + 1, (Be.active || Mt.shadowTick % 2 === 0) && (t.shadowMap.needsUpdate = !0);
@@ -14353,7 +14365,7 @@ async function od() {
   if(Ce.cars)Ce.cars.masks=K.masks;
   Te.platform=installPlatform(Te,z);
   Te.liveTime=installLiveTime(Te,z);
-  whenIdle(()=>Promise.all([import('../photo-mode.js'),import('../share-clip.js')]).then(([pm,sc])=>{Te.photo=pm.installPhotoMode(Te,z);Te.clip=sc.installShareClip(Te,z,Te.photo);}).catch(error=>console.warn("photo tools unavailable",error)));Te.placeSounds=placeSounds;Te.stalls=stalls;Te.venueSigns=venueSigns;Te.busPhalchas=busPhalchas;Te.newRoad=newRoad;Te.scooter=scooter;Te.durbarMarg=durbarMarg;Te.audio=V;
+  whenIdle(()=>Promise.all([import('../photo-mode.js'),import('../share-clip.js')]).then(([pm,sc])=>{Te.photo=pm.installPhotoMode(Te,z);Te.clip=sc.installShareClip(Te,z,Te.photo);}).catch(error=>console.warn("photo tools unavailable",error)));{ const sh = m.setHidden.bind(m); m.setHidden = r => sh([...r, samakhusi.hideRect]); m.setHidden(x.loadedRects()); } Te.areas = { samakhusi, ensure: id => id === "samakhusi" ? samakhusi.ensure() : Promise.resolve(null) };Te.placeSounds=placeSounds;Te.stalls=stalls;Te.venueSigns=venueSigns;Te.busPhalchas=busPhalchas;Te.newRoad=newRoad;Te.scooter=scooter;Te.durbarMarg=durbarMarg;Te.audio=V;
   Te.cityLife=installCityLife(Te,z);
 }
 od().catch(l => {

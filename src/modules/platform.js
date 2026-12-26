@@ -7,6 +7,7 @@ export const WALK_SPOTS={
   asan:{name:'Asan Tole',zone:'kathmandu-core',near:[50.2,-29.8],search:2},
   'new-road':{name:'New Road',zone:'kathmandu-core',near:[55.7,8.3],search:2,street:'New Road'},
   thamel:{name:'Thamel',zone:'thamel',near:[50.3,-103.9],search:2},
+  samakhusi:{name:'Samakhusi, Saibaba Sadak',area:'samakhusi',near:[86.62,-246.25],street:'Saibaba Sadak',search:2},
   pashupati:{name:'Pashupatinath courtyard',zone:'pashupatinath',source:'PSP_Courtyard',near:[347,-61]},
   swayambhu:{name:'Swayambhu stairs',zone:'swayambhu',source:'SWY_Stairs',near:[-106,-96]},
   boudha:{name:'Boudhanath kora',zone:'boudha',near:[459.11,-155],look:'boudhanath',keepOut:4.8},   // the stupa has no walls to stop you
@@ -121,7 +122,8 @@ export function installPlatform(app,store){
     if(destination){
       walking.disabled=true;say(`Taking you to ${destination.name}…`);
       try{
-        const zone=await app.streamer.ensure(destination.zone);
+        if(destination.area){await app.areas?.ensure(destination.area);if(request!==walkRequest)return;await new Promise(r=>setTimeout(r,1200));}
+        const zone=destination.area?{state:'loaded',markings:true}:await app.streamer.ensure(destination.zone);
         if(request!==walkRequest||(fromDialog&&!dialog.open))return;
         if(!zone||zone.state!=='loaded'){say('This place could not load. Try again shortly.');return;}
         // the district's streets, paving surfaces and stalls arrive just after its buildings: give them a moment so the start spot is chosen on the real ground

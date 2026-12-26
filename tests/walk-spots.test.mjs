@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {WALK_SPOTS, LANDMARK_WALK, nearestWalkSpot} from '../src/modules/platform.js';
 
-test('every walking spot names a streamed zone and a start point', () => {
+test('every walking spot names a streamed zone (or a street-data area) and a start point', () => {
   const zones = JSON.parse(fs.readFileSync('public/data/zones.json', 'utf8'));
   const ids = new Set(JSON.stringify(zones).match(/"id":\s*"([^"]+)"/g).map(m => m.split('"')[3]));
   for (const [id, spot] of Object.entries(WALK_SPOTS)) {
-    assert.ok(ids.has(spot.zone), `${id} zone ${spot.zone}`);
+    if (spot.area) assert.ok(fs.existsSync(`public/data/streets-${spot.area}.json`), `${id} area ${spot.area}`);
+    else assert.ok(ids.has(spot.zone), `${id} zone ${spot.zone}`);
     assert.equal(spot.near.length, 2); assert.ok(spot.name);
   }
 });
