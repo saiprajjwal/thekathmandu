@@ -175,10 +175,12 @@ for k in range(9):
     for x in (.45, 1.35, 2.55, 3.45):
         P(sphere(f'stud{k}_{x}', C['gold'], .035, (x, WY - .06, .27 + k * .18), (1, .5, 1), segs=8, rings=5))
 # gold swastika and a Ganesh plaque on the gate, as in the photo
-cx, cz = 2.0, 1.55
-P(box('svast_v', C['gold'], (.05, .03, .3), (cx, WY - .07, cz - .15))); P(box('svast_h', C['gold'], (.3, .03, .05), (cx, WY - .07, cz - .025)))
-for dx, dz, sx, sz in ((.125, .125, .05, .05), (-.125, -.125, .05, .05)): P(box(f'svast_a{dx}', C['gold'], (sx, .03, .15), (cx + dx, WY - .07, cz + (0 if dz > 0 else -.15))))
-P(box('svast_t', C['gold'], (.15, .03, .05), (cx + .075, WY - .07, cz + .125))); P(box('svast_b', C['gold'], (.15, .03, .05), (cx - .075, WY - .07, cz - .175)))
+cx, cz, sw, th = 2.0, 1.55, .15, .045
+def gbar(n, x0, z0, x1, z1):   # a gold bar between two points on the gate face
+    P(box(n, C['gold'], (abs(x1 - x0) + th, .03, abs(z1 - z0) + th), ((x0 + x1) / 2, WY - .07, min(z0, z1) - th / 2)))
+gbar('sv_v', cx, cz - sw, cx, cz + sw); gbar('sv_h', cx - sw, cz, cx + sw, cz)
+gbar('sv_t', cx, cz + sw, cx + sw, cz + sw); gbar('sv_r', cx + sw, cz, cx + sw, cz - sw)
+gbar('sv_b', cx, cz - sw, cx - sw, cz - sw); gbar('sv_l', cx - sw, cz, cx - sw, cz + sw)
 P(sphere('ganesh', C['gold'], .14, (.9, WY - .07, 1.2), (1, .35, 1.3), segs=10, rings=6))
 P(sphere('lakshmi', C['gold'], .11, (3.0, WY - .07, 1.45), (1, .35, 1.3), segs=10, rings=6))
 for k in range(16):
