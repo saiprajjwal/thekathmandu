@@ -14043,7 +14043,7 @@ async function od() {
           try {
             streetFurniture ||= installStreetFurniture({ THREE: Ar, scene: s, uNight: $.uNight, loadParked: () => (parkedModels ||= Hs("assets/props/parked.glb").then(g => { const out = []; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return; const geometry = o.geometry.clone(); geometry.applyMatrix4(o.matrixWorld); geometry.computeBoundingSphere(); out.push({ name: o.name, geometry, material: o.material }); }); out.sort((a, b) => a.name.localeCompare(b.name)); return out; })) });
             const blocked = (px, pz, py) => { let col = null; try { col = Te.collision; } catch {} return !!(col || Q.collision)?.blocked?.(px, pz, py); };
-            T.furniture = streetFurniture.addZone(T.id, T.markingLanes, height, blocked);
+            T.furniture = streetFurniture.addZone(T.id, T.markingLanes, height, blocked); try { Te.streetFurniture = streetFurniture; } catch {}
           } catch (err) { console.warn("street furniture", err); }
         }
       }

@@ -111,7 +111,7 @@ export function installPlatform(app,store){
   // If a walker starts boxed in (a site's walls finished loading after the start was chosen), choose again once.
   const boxedIn=()=>{const p=app.camera.position,V=p.constructor;let free=0;for(let i=0;i<8;i++){const a=i/8*Math.PI*2;if(app.collision.walkClearSegment(p,new V(p.x+Math.cos(a)*.4,p.y,p.z+Math.sin(a)*.4)))free++;}return free<2;};
   // things standing on the street that the walk start must not land inside: stalls, and New Road's pipal tree with its fence and benches
-  const walkAvoid=()=>{const out=[...(app.stalls?.spots||[])];const pipal=app.scene?.getObjectByName('new-road-pipal-bot')?.children?.[0];if(pipal)out.push({x:pipal.position.x,z:pipal.position.z,r:.5});return out;};
+  const walkAvoid=()=>{const out=[...(app.stalls?.spots||[]),...(app.streetFurniture?.spots||[])];const pipal=app.scene?.getObjectByName('new-road-pipal-bot')?.children?.[0];if(pipal)out.push({x:pipal.position.x,z:pipal.position.z,r:.5});return out;};
   async function enterWalk(place='current',{fromDialog=false,retry=true}={}){
     if(app.rig.walkMode)exitWalking(false);
     const request=++walkRequest;

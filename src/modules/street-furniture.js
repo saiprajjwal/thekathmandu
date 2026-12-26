@@ -162,14 +162,19 @@ export function installStreetFurniture({ THREE, scene, uNight, loadParked }) {
           litter.push({ x, y: height(x, z) + .0006, z, yaw: r() * 6.28, c: r() });
         }
         if (width < 4.5 / 12 || width > 14 / 12) continue;
-        for (let s = .05; s < len - .05 && parked.length < 900; s += .5) {
-          if (r() > .3) continue;
+        // two-wheelers parked in rows against the shop fronts: from the lane edge, find the building line and
+        // park just in front of it, nose out toward the street
+        for (let s = .05; s < len - .05 && parked.length < 600; s += .45) {
+          if (r() > .35) continue;
           const side = r() < .5 ? 1 : -1, n = 3 + Math.floor(r() * 5), ang = (r() < .5 ? 1 : -1) * (.9 + r() * .3);
           for (let k = 0; k < n && s + k * .068 < len; k++) {
-            const t = s + k * .068, off = half - .05, x = a.x + dx * t + px * off * side, z = a.z + dz * t + pz * off * side;
-            if (nearJunction(x, z) || !free(x, z) || !free(x + px * side * .05, z + pz * side * .05)) continue;
-            // nose out into the road, rear to the kerb, at an angle; a little random so the row looks parked by people
-            const fx = -px * side, fz = -pz * side, yaw = Math.atan2(-fz, fx) + ang * .55 + (r() - .5) * .25;
+            const t = s + k * .068, cx = a.x + dx * t, cz = a.z + dz * t;
+            let wall = null;
+            for (let o = half + .02; o <= half + .4; o += .02) if (!free(cx + px * o * side, cz + pz * o * side)) { wall = o; break; }
+            if (wall === null || wall - half < .1) continue;                // no frontage close by, or no room to park
+            const off = wall - .045, x = cx + px * off * side, z = cz + pz * off * side;
+            if (nearJunction(x, z) || !free(x, z)) continue;
+            const fx = -px * side, fz = -pz * side, yaw = Math.atan2(-fz, fx) + ang * .5 + (r() - .5) * .2;
             parked.push({ x, y: height(x, z), z, yaw, model: Math.floor(r() * 8), lean: .1 + r() * .05 });
           }
         }
@@ -200,6 +205,7 @@ export function installStreetFurniture({ THREE, scene, uNight, loadParked }) {
 
   return {
     zones,
+    get spots() { const out = []; for (const g of zones.values()) for (const o of g.userData.parked || []) out.push({ x: o.x, z: o.z, r: .09 }); return out; },
     addZone(id, lanes, height, blocked) { this.removeZone(id); const g = build(id, lanes, height, blocked); zones.set(id, g); return g.userData.summary; },
     removeZone(id) {
       const g = zones.get(id); if (!g) return; zones.delete(id); scene.remove(g);
