@@ -28,3 +28,16 @@ test('a city block overlapping the modelled compound is left out; neighbours bes
   assert.equal(out.length, 1);
   assert.ok(Math.abs(out[0].minX + .05 - 85.88) < 1e-9);
 });
+
+test('the modelled buildings replace their city blocks and stand as walk colliders', async () => {
+  const { installSamakhusi } = await import('../src/modules/samakhusi.js');
+  const THREE = { Group: class { constructor() { this.children = []; } add() {} } };
+  const area = installSamakhusi({ THREE, scene: { add() {} }, loadGLB: async () => ({}), ground: () => 0, fetchJSON: async () => ({}) });
+  const h = SAMAKHUSI.house, n = SAMAKHUSI.neighbours;
+  const H = [h.x, h.z, .77, .98, 1.3, 1.26, 0, 0, n[0].x, n[0].z, .59, .8, 1.2, 2.1, 0, 0, 95, -246, .5, .5, 0, 1, 0, 0];
+  assert.deepEqual(area.replacedIds(H).sort(), [0, 1]);
+  const cols = area.colliders();
+  assert.equal(cols.length, 1 + n.length);
+  const c = cols[0], [x0, , z0, x1, , z1] = c.bounds;
+  assert.ok(h.x > x0 && h.x < x1 && h.z > z0 && h.z < z1 && c.footprint.outer.length === 4);
+});

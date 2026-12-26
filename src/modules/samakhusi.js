@@ -72,7 +72,20 @@ export function installSamakhusi({ THREE, scene, loadGLB, ground, fetchJSON, onS
   // solar street lights on the house side, and the bundle of cables strung on poles along the far side.
   function dressLane(d) {
     const road = d.roads.find(r => r.name === A.lane); if (!road) return;
-    const pts = road.pts.map(([x, y]) => ({ x, z: -y })), half = (road.widthMetres || 4.5) / 24;
+    let pts = road.pts.map(([x, y]) => ({ x, z: -y }));
+    const half = (road.widthMetres || 4.5) / 24;
+    // the mapped centreline runs a couple of metres off the real lane: shift it so the lane edge meets the
+    // house's compound wall, which stands on the lane (Street View)
+    {
+      const yaw = facingYaw(A.house, { x: A.centre.x - .12, z: A.centre.z }), wall = { x: A.house.x + Math.sin(yaw) * .69, z: A.house.z + Math.cos(yaw) * .69 };
+      let best = null;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz; if (!L2) continue;
+        const t = Math.max(0, Math.min(1, ((wall.x - a.x) * dx + (wall.z - a.z) * dz) / L2)), qx = a.x + dx * t, qz = a.z + dz * t, d = Math.hypot(wall.x - qx, wall.z - qz);
+        if (!best || d < best.d) best = { d, ux: (wall.x - qx) / (d || 1), uz: (wall.z - qz) / (d || 1) };
+      }
+      if (best) { const k = best.d - (half + .03); pts = pts.map(p => ({ x: p.x + best.ux * k, z: p.z + best.uz * k })); }
+    }
     const strip = (off, w, lift, colour, rough = .7) => {
       const pos = [], idx = [];
       for (let i = 0; i < pts.length - 1; i++) {
@@ -119,13 +132,13 @@ export function installSamakhusi({ THREE, scene, loadGLB, ground, fetchJSON, onS
       }
       // concrete poles for the cables on the east side, every ~30 m
       const east = -west;
-      for (let t = .1; t < L; t += .26) wireBase.push({ x: a.x + ux * t + nx * east * (half + .05), z: a.z + uz * t + nz * east * (half + .05) });
+      for (let t = .1; t < L; t += .26) wireBase.push({ x: a.x + ux * t + nx * east * (half + .045), z: a.z + uz * t + nz * east * (half + .045) });
       run += L * 10;
     }
     const conc = new THREE.MeshStandardMaterial({ color: 0x9a978e, roughness: .9 });
     const wires = [];
     wireBase.forEach((p, i) => {
-      const y = ground(p.x, p.z), pole = new THREE.Mesh(new THREE.CylinderGeometry(.006, .009, .75, 6).translate(0, .375, 0), conc);
+      const y = ground(p.x, p.z), pole = new THREE.Mesh(new THREE.CylinderGeometry(.0045, .0065, .72, 6).translate(0, .36, 0), conc);
       pole.position.set(p.x, y, p.z); pole.castShadow = true; group.add(pole); p.y = y;
       const q = wireBase[i + 1]; if (!q) return;
       // a bundle of sagging cables between this pole and the next
@@ -141,8 +154,31 @@ export function installSamakhusi({ THREE, scene, loadGLB, ground, fetchJSON, onS
     if (wires.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); group.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1a1a1a }))); }
   }
 
+  // footprints of the modelled buildings (their body, not the yard) as walk colliders, world units
+  function footprint(n, W, D, back = 0) {
+    const yaw = facingYaw(n, { x: n.x + (n.lane ?? 1) * .9, z: n.z }), c = Math.cos(yaw), s2 = Math.sin(yaw);
+    const cx = n.x - s2 * back, cz = n.z - c * back, hw = W / 24, hd = D / 24;
+    // local x -> (cos, -sin), local z -> (sin, cos); the body spans local z from -hd (back) to +hd (front wall)
+    const outer = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([lx, lz]) => ({ x: cx + lx * c + lz * s2, z: cz - lx * s2 + lz * c }));
+    const xs = outer.map(p => p.x), zs = outer.map(p => p.z), y = ground(cx, cz);
+    return { id: 'samakhusi-' + (n.node || 'house'), bounds: [Math.min(...xs), y - .05, Math.min(...zs), Math.max(...xs), y + 1.15, Math.max(...zs)], footprint: { outer } };
+  }
+
   const api = {
     group, area: A,
+    colliders() {
+      return [footprint({ ...A.house, lane: 1 }, 9.2, 11.8), ...A.neighbours.map(n => footprint(n, n.W, n.D, n.back || 0))];
+    },
+    // city-layer buildings replaced by the models (matched by centre), plus any whose core clashes with them
+    replacedIds(H, stride = 8) {
+      const want = [A.house, ...A.neighbours], ids = new Set();
+      for (let i = 0; i < H.length; i += stride) {
+        if (Math.abs(H[i] - A.house.x) > 2 || Math.abs(H[i + 1] - A.house.z) > 2) continue;
+        if (want.some(w => Math.abs(H[i] - w.x) < .02 && Math.abs(H[i + 1] - w.z) < .02)) ids.add(i / stride);
+      }
+      for (const r of api.clashes(H, stride)) for (let i = 0; i < H.length; i += stride) if (Math.abs(H[i] - (r.minX + .05)) < 1e-6 && Math.abs(H[i + 1] - (r.minZ + .05)) < 1e-6) ids.add(i / stride);
+      return [...ids];
+    },
     get house() { return house; }, get streets() { return streets; },
     // the city-layer block on the house's footprint is left out of the city render (it still blocks walking)
     hideRect: { minX: A.house.x - .15, maxX: A.house.x + .15, minZ: A.house.z - .15, maxZ: A.house.z + .15 },
