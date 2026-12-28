@@ -125,3 +125,4 @@ body.ui-idle #topbar .wordmark{opacity:.55}
   body.walking .walk-hud.quiet .walk-hint{opacity:0;max-width:0;overflow:hidden;white-space:nowrap}
 }
 body.ui-idle:not(.walking) .minimap{opacity:0;visibility:hidden;transition:opacity 1.2s ease,visibility 0s 1.2s}
+body.walking .label-layer{opacity:0;pointer-events:none}

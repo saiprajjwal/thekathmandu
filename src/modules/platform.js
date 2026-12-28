@@ -8,7 +8,7 @@ export const WALK_SPOTS={
   asan:{name:'Asan Tole',zone:'kathmandu-core',near:[50.2,-29.8],search:2},
   'new-road':{name:'New Road',zone:'kathmandu-core',near:[55.7,8.3],search:2,street:'New Road'},
   thamel:{name:'Thamel',zone:'thamel',near:[50.3,-103.9],search:2},
-  dharahara:{name:'Dharahara, Sundhara',zone:'kathmandu-core',near:[47.06,36.3],look:'dharahara',faceXZ:[47.06,31.0],search:2},
+  dharahara:{name:'Dharahara, Sundhara',zone:'kathmandu-core',near:[49.7,34.7],look:'dharahara',faceXZ:[47.06,31.0],search:2},
   'ghanta-ghar':{name:'Ghanta Ghar & Rani Pokhari',zone:'kathmandu-core',near:[71.2,-31.0],look:'ghanta-ghar',faceXZ:[70.14,-31.57],search:2},
   samakhusi:{name:'Samakhusi, Saibaba Sadak',area:'samakhusi',near:[86.72,-246.05],faceXZ:[85.75,-246.69],search:1},
   pashupati:{name:'Pashupatinath courtyard',zone:'pashupatinath',source:'PSP_Courtyard',near:[347,-61]},

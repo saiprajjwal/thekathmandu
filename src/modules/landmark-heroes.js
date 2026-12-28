@@ -10,7 +10,7 @@ export const HEROES = [
     strip: [
       { outer: { cx: 47.06, cz: 31.0, r: 2.6 } },                                              // the stacked-cylinder stand-in
       { outer: { cx: 43.46, cz: 30.4, r: .8 } },                                                // and the netted drum for the stump
-      { mat: /W_Glass_Window/, inner: { cx: 47.06, cz: 31.0, r: 2.3 }, ymin: .3 },             // its window slots
+      { mat: /W_Glass_Window/, inner: { cx: 47.06, cz: 31.0, r: 3.5 }, ymin: .05 },            // its window slots and glass screens
     ],
     colliders: [
       { id: 'hero:dharahara', x: 47.06, z: 31.0, half: .82, h: 6.1 },
