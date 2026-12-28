@@ -33,7 +33,10 @@ export const HEROES = [
     id: 'rani-pokhari', name: 'Balgopaleshwar, Rani Pokhari', zone: 'kathmandu-core', glb: 'assets/props/balgopaleshwar.glb',
     // the temple on its island in the middle of the pond; the model's z = 0 is the water line
     nodes: [{ node: 'Balgopaleshwar', x: 76.63, z: -36.47, y: .305, yaw: 0 }],
-    strip: [{ mesh: /^ground_/, mat: /PalaceWhite/, inner: { x0: 75.95, x1: 77.3, z0: -37.15, z1: -35.8 }, ymin: .36, whole: true }],   // whole: keep the causeway's long triangles
+    // the old temple and its causeway were one mesh, the causeway level with the water (it flickered): both go,
+    // and a raised white causeway with low rails runs north from the island to the bank
+    strip: [{ mesh: /^ground_/, outer: { x0: 75.9, x1: 77.35, z0: -37.25, z1: -32.0 } }],
+    decks: [{ x: 76.63, z0: -35.92, z1: -32.1, w: .2, top: .345, depth: .06, rail: .07, color: 0xe9e6df }],
     colliders: [{ id: 'hero:balgopaleshwar', x: 76.63, z: -36.47, half: .32, h: 1.9 }],
     night: .3,
   },
@@ -92,6 +95,13 @@ export function installLandmarkHeroes({ THREE, scene, loadGLB, ground, uNight, h
         const ms = [].concat(o.material).map(m => { const c = m.clone(); if (!/gold/.test(c.name)) { c.emissive = new THREE.Color(1, .9, .74); c.emissiveIntensity = 0; lit.push({ m: c, k: hero.night || .25 }); } else c.envMapIntensity = .9; return c; });
         o.material = Array.isArray(o.material) ? ms : ms[0]; });
       group.add(holder);
+    }
+    for (const d of hero.decks || []) {
+      const len = Math.abs(d.z1 - d.z0), cz = (d.z0 + d.z1) / 2, mat = new THREE.MeshStandardMaterial({ color: d.color, roughness: .85 });
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(d.w, d.depth, len), mat); deck.position.set(d.x, d.top - d.depth / 2, cz);
+      deck.castShadow = deck.receiveShadow = true; group.add(deck);
+      for (const sx of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(.012, d.rail, len), mat); r.position.set(d.x + sx * (d.w / 2 - .006), d.top + d.rail / 2, cz); r.castShadow = true; group.add(r); }
+      lit.push({ m: mat, k: hero.night || .25 }); mat.emissive = new THREE.Color(1, .9, .74); mat.emissiveIntensity = 0;
     }
   }
   function ensure(hero) {
