@@ -61,6 +61,7 @@ import { makeShopAtlases } from "../shop-atlas.js";
 import { GRADE_SHADER } from "../post-grade.js";
 import { installStreetFurniture } from "../street-furniture.js";
 import { installSamakhusi } from "../samakhusi.js";
+import { installLandmarkHeroes, stripCrudeLandmarks, heroColliders } from "../landmark-heroes.js";
 import {installPlatform,getPreferences} from "../platform.js";
 // Recovered from the working production artifact; not the original authored source.
 import { installTrafficSafety, roadOverlapsRect, boxesOverlap } from "../advanced-traffic.js";
@@ -4404,7 +4405,7 @@ class Zl {
         console.warn("relief", s);
       }
       lap("relief");
-      if (Kl(e.root), lap("materials"), cleanHeritageGround(e.root, e.id), polishHeritage(e.root), lap("ground+polish"), e.anchor && (e.bytes || 0) < 1e6) {
+      if (Kl(e.root), lap("materials"), cleanHeritageGround(e.root, e.id), stripCrudeLandmarks(e.root, e.id), polishHeritage(e.root), lap("ground+polish"), e.anchor && (e.bytes || 0) < 1e6) {
         const s = new ki();
         e.root.updateMatrixWorld(!0), e.root.traverse(a => {
           a.isMesh && a.userData.category === "landmarks" && s.expandByObject(a);
@@ -13894,6 +13895,7 @@ async function od() {
         streetFurniture.addZone("samakhusi", lanes, height, (px, pz, py) => { let col = null; try { col = Te.collision; } catch {} return !!(col || Q.collision)?.blocked?.(px, pz, py); });
         try { Te.streetFurniture = streetFurniture; } catch {}
       } }),
+    landmarkHeroes = installLandmarkHeroes({ THREE: Ar, scene: s, loadGLB: Hs, ground: (x, z) => p.heightAt(x, z), uNight: $.uNight }),
     venueSigns = installVenueSigns({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), collision: () => Te.collision }),
     busPhalchas = installBusPhalchas({ THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), pedestrians: Q, building: Object.assign((x, z) => buildingTopAt(Te.collision, x, z), { ready: () => !!Te.collision?.chunkGrid }) }),
     newRoad = installNewRoad({ lanes: () => Te.traffic?.lanes || [], THREE: Ar, scene: s, toWorld: (lat, lon) => Ae(lat, lon), ground: (x, z) => Q.ground(x, z), roads: (x, z) => streetLines(x, z), pedestrians: Q, loadTree: () => (newRoadTree ||= Hs("assets/trees/tree_broadleaf.glb").then(g => g.scene)), building: Object.assign((x, z) => buildingTopAt(Te.collision, x, z), { ready: () => !!Te.collision?.chunkGrid }) }),
@@ -14322,7 +14324,7 @@ async function od() {
         templeProx: Ka,
         night: Vt.night,
         traffic: Va
-      });placeSounds.update(T, { x: me.x, z: me.z, altitude: Ft });stalls.update(T);samakhusi.update(me);venueSigns.update(T);busPhalchas.update(T);newRoad.update(T);durbarMarg.update(T);scooter.update(T);decorCull.update(T);frameProfile?.mark("audio");
+      });placeSounds.update(T, { x: me.x, z: me.z, altitude: Ft });stalls.update(T);samakhusi.update(me);landmarkHeroes.update(me);venueSigns.update(T);busPhalchas.update(T);newRoad.update(T);durbarMarg.update(T);scooter.update(T);decorCull.update(T);frameProfile?.mark("audio");
       // Shadows: redraw every other frame while exploring (the sun barely moves between frames; this halves
       // the shadow pass). Film renders update them every frame so videos stay frame-exact.
       t.shadowMap.autoUpdate = !1, Mt.shadowTick = (Mt.shadowTick || 0) + 1, (Be.active || Mt.shadowTick % 2 === 0) && (t.shadowMap.needsUpdate = !0);
@@ -14367,8 +14369,8 @@ async function od() {
   Te.liveTime=installLiveTime(Te,z);
   whenIdle(()=>Promise.all([import('../photo-mode.js'),import('../share-clip.js')]).then(([pm,sc])=>{Te.photo=pm.installPhotoMode(Te,z);Te.clip=sc.installShareClip(Te,z,Te.photo);}).catch(error=>console.warn("photo tools unavailable",error)));{ // the city-layer blocks where the Samakhusi models stand come out of the city (render and walk collision); the
   // models' own footprints become walk colliders instead
-  let done = false; const replace = () => { if (done || !m.H) return; done = true; for (const i of samakhusi.replacedIds(m.H)) { m.H[i * 8 + 2] = 0; m.H[i * 8 + 3] = 0; m.H[i * 8 + 5] = 0; } m.nearCentre?.set(1e9, 1e9); try { Te.collision?.loadDetailed(samakhusi.colliders()); } catch {} };
-  const sh = m.setHidden.bind(m); m.setHidden = r => { replace(); sh(r); }; replace(); } Te.areas = { samakhusi, ensure: id => id === "samakhusi" ? samakhusi.ensure() : Promise.resolve(null) };Te.placeSounds=placeSounds;Te.stalls=stalls;Te.venueSigns=venueSigns;Te.busPhalchas=busPhalchas;Te.newRoad=newRoad;Te.scooter=scooter;Te.durbarMarg=durbarMarg;Te.audio=V;
+  let done = false; const replace = () => { if (done || !m.H) return; done = true; for (const i of samakhusi.replacedIds(m.H)) { m.H[i * 8 + 2] = 0; m.H[i * 8 + 3] = 0; m.H[i * 8 + 5] = 0; } m.nearCentre?.set(1e9, 1e9); try { Te.collision?.loadDetailed(samakhusi.colliders()); } catch {} try { Te.collision?.loadDetailed(heroColliders((x, z) => p.heightAt(x, z))); } catch {} };
+  const sh = m.setHidden.bind(m); m.setHidden = r => { replace(); sh(r); }; replace(); } Te.heroes = landmarkHeroes; Te.areas = { samakhusi, ensure: id => id === "samakhusi" ? samakhusi.ensure() : Promise.resolve(null) };Te.placeSounds=placeSounds;Te.stalls=stalls;Te.venueSigns=venueSigns;Te.busPhalchas=busPhalchas;Te.newRoad=newRoad;Te.scooter=scooter;Te.durbarMarg=durbarMarg;Te.audio=V;
   Te.cityLife=installCityLife(Te,z);
 }
 od().catch(l => {

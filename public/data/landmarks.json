@@ -401,6 +401,86 @@
     "https://www.openstreetmap.org/node/12287948902"
    ],
    "verified": false
+  },
+  {
+   "id": "dharahara",
+   "name": "Dharahara",
+   "local_name": "धरहरा",
+   "subtitle": "Bhimsen Stambha · Sundhara",
+   "lat": 27.7007,
+   "lon": 85.3119,
+   "coord_confidence": "wikipedia",
+   "zone": "kathmandu-core",
+   "camera": {
+    "distance": 16,
+    "elevation": 18,
+    "azimuth": 210
+   },
+   "summary": "The white tower at Sundhara, rebuilt to 72 metres after the 2015 earthquake beside the stump of the old Bhimsen Tower.",
+   "facts": [
+    "First built in 1832 by Mukhtiyar Bhimsen Thapa, commissioned by Queen Lalit Tripurasundari.",
+    "The 2015 earthquake brought the old tower down, leaving only a stump of its base.",
+    "The new tower, in the same style but wider, stands 72 metres tall with 22 storeys and a bronze gajur on top."
+   ],
+   "image": null,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dharahara",
+    "https://myrepublica.nagariknetwork.com/news/pm-oli-inaugurates-rebuilt-dharahara-tower/"
+   ],
+   "verified": false
+  },
+  {
+   "id": "ghanta-ghar",
+   "name": "Ghanta Ghar",
+   "local_name": "घण्टाघर",
+   "subtitle": "Trichandra clock tower",
+   "lat": 27.70747,
+   "lon": 85.31471,
+   "coord_confidence": "wikipedia",
+   "zone": "kathmandu-core",
+   "camera": {
+    "distance": 9,
+    "elevation": 16,
+    "azimuth": 250
+   },
+   "summary": "Nepal's oldest public clock tower, at Trichandra College facing Rani Pokhari. Its name means 'hour house'.",
+   "facts": [
+    "Built in 1894 under Rana Prime Minister Bir Shumsher; the first tower was modelled on Big Ben.",
+    "The 1934 earthquake destroyed the original tower, though the clock survived; the tower was rebuilt to a new design."
+   ],
+   "image": null,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Ghanta_Ghar_(Kathmandu)",
+    "https://kathmandupost.com/valley/2019/04/21/time-is-ticking"
+   ],
+   "verified": false
+  },
+  {
+   "id": "rani-pokhari",
+   "name": "Rani Pokhari",
+   "local_name": "रानीपोखरी",
+   "subtitle": "Queen's Pond · Balgopaleshwar",
+   "lat": 27.70785,
+   "lon": 85.31545,
+   "coord_confidence": "wikipedia",
+   "zone": "kathmandu-core",
+   "camera": {
+    "distance": 18,
+    "elevation": 28,
+    "azimuth": 200
+   },
+   "summary": "The Queen's Pond, with a causeway to the Balgopaleshwar temple at its centre, in the middle of the modern city.",
+   "facts": [
+    "Built in 1670 by King Pratap Malla to console his queen after the death of their son.",
+    "After the 2015 earthquake the pond was restored and the temple rebuilt in its original Shikhara style, completed in 2020.",
+    "Traditionally opened once a year, on Bhai Tika during Tihar."
+   ],
+   "image": null,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Rani_Pokhari",
+    "https://kathmandupost.com/valley/2020/09/29/rani-pokhari-regains-its-lost-glory-nearly-after-half-a-decade-but-there-is-question-regarding-its-sustainable-preservation"
+   ],
+   "verified": false
   }
  ]
 }

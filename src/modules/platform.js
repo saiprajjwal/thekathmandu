@@ -1,4 +1,5 @@
 import {resolveWalk} from "./walking-motion.js";
+import {installCalmChrome} from "./ui-calm.js";
 const key='explore-kathmandu-comfort-v1';
 // Places to walk, in world units (1 = 12 m). `source` starts on a named heritage walking surface,
 // `near` on the nearest open ground to that point, and `face` turns the walker toward a landmark.
@@ -7,6 +8,8 @@ export const WALK_SPOTS={
   asan:{name:'Asan Tole',zone:'kathmandu-core',near:[50.2,-29.8],search:2},
   'new-road':{name:'New Road',zone:'kathmandu-core',near:[55.7,8.3],search:2,street:'New Road'},
   thamel:{name:'Thamel',zone:'thamel',near:[50.3,-103.9],search:2},
+  dharahara:{name:'Dharahara, Sundhara',zone:'kathmandu-core',near:[47.06,33.2],look:'dharahara',faceXZ:[47.06,31.0],search:2},
+  'ghanta-ghar':{name:'Ghanta Ghar & Rani Pokhari',zone:'kathmandu-core',near:[71.2,-31.0],look:'ghanta-ghar',faceXZ:[70.14,-31.57],search:2},
   samakhusi:{name:'Samakhusi, Saibaba Sadak',area:'samakhusi',near:[86.72,-246.05],faceXZ:[85.75,-246.69],search:1},
   pashupati:{name:'Pashupatinath courtyard',zone:'pashupatinath',source:'PSP_Courtyard',near:[347,-61]},
   swayambhu:{name:'Swayambhu stairs',zone:'swayambhu',source:'SWY_Stairs',near:[-106,-96]},
@@ -15,7 +18,7 @@ export const WALK_SPOTS={
   bhaktapur:{name:'Taumadhi Square, Bhaktapur',zone:'bhaktapur',near:[1008,296],look:'nyatapola',keepOut:1.8},
   'bhaktapur-durbar':{name:'Bhaktapur Durbar Square',zone:'bhaktapur',near:[1000.5,291],look:'bhaktapur-durbar'},
 };
-export const LANDMARK_WALK={'kathmandu-durbar':'durbar',pashupatinath:'pashupati',swayambhunath:'swayambhu',boudhanath:'boudha','patan-durbar':'patan','bhaktapur-durbar':'bhaktapur-durbar',nyatapola:'bhaktapur'};
+export const LANDMARK_WALK={'kathmandu-durbar':'durbar',pashupatinath:'pashupati',swayambhunath:'swayambhu',boudhanath:'boudha','patan-durbar':'patan','bhaktapur-durbar':'bhaktapur-durbar',nyatapola:'bhaktapur',dharahara:'dharahara','ghanta-ghar':'ghanta-ghar','rani-pokhari':'ghanta-ghar'};
 // Start on the footpath of a named street, looking down it: nearest segment of that street's traffic lanes,
 // stepped to its edge, facing whichever way along it is clear for longer.
 export function streetWalkStart(world,lanes,V,name,[nx,nz],radius=3,avoid=[]){
@@ -57,6 +60,7 @@ try{if(typeof window!=='undefined')preferences={...defaults,...JSON.parse(localS
 export function getPreferences(){return preferences;}
 export function percentile(values,p){if(!values.length)return 0;const sorted=[...values].sort((a,b)=>a-b);return sorted[Math.min(sorted.length-1,Math.floor((sorted.length-1)*p))];}
 export function installPlatform(app,store){
+  try{app.calm=installCalmChrome({busy:()=>!!app.tour?.active||!!document.body.classList.contains('photo-mode')});}catch{}
   const canvas=app.renderer.domElement,frameTimes=[];
   const stats={heritage:{},frames:0,failures:[],zones:[],lastFrame:performance.now(),started:performance.now(),contextLost:false,contextLosses:0,contextRestores:0,lastRecoveryMs:null};
   const listener=(type,fn)=>{store.on(type,fn);};

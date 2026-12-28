@@ -102,3 +102,25 @@ html[lang="ne"] *:not(.intro-title):not(.intro-title *):not(.intro-local) { lett
   body.walking .walk-hud.quiet .walk-hint{opacity:0;max-width:0;overflow:hidden;white-space:nowrap}
   body.walking .walk-hud button{padding:7px 12px;font-size:12px}
 }
+/* Calm chrome: one slim navigation pill instead of a full-width bar, icon-only tools (names stay as tooltips),
+   and everything but the wordmark and Walk fades out while you just look at or orbit the city. It comes back
+   the moment the pointer moves without dragging, a key is pressed, or a panel opens. */
+@media(min-width:861px){
+  .topbar .nav{flex:0 0 auto!important;width:auto!important;max-width:calc(100vw - 48px)!important;margin:0 auto!important;padding:3px 8px!important;background:#100e1252!important;box-shadow:none!important;border:1px solid #ffffff14!important}
+  .topbar .nav button{font-size:10.5px;padding:7px 11px;letter-spacing:.14em}
+  .top-tools{gap:6px}
+  .top-tools .icon-btn:not(.walk-btn) .lbl{display:none}
+  .top-tools .comfort-open{font-size:0;min-width:40px}
+  .top-tools .comfort-open::before{content:'⚙';font-size:16px;letter-spacing:0}
+}
+#topbar .nav,#topbar .top-tools>*,#topbar .wordmark,#bottombar,.minimap{transition:opacity .9s ease,visibility 0s}
+body.ui-idle #topbar .nav,body.ui-idle #topbar .top-tools>:not(.walk-btn),body.ui-idle #bottombar{opacity:0;visibility:hidden;transition:opacity 1.2s ease,visibility 0s 1.2s}
+body.ui-idle #topbar .wordmark{opacity:.55}
+/* Walking on a computer: only the place pill, the Walk/Photo tools and the minimap if you opened it */
+@media (pointer:fine) and (min-width:761px){
+  body.walking #topbar .nav,body.walking #bottombar,body.walking #card,body.walking #tourbar{display:none!important}
+  body.walking #topbar .top-tools>:not(.walk-btn):not(.photo-btn){opacity:0;visibility:hidden}
+  body.walking .walk-hud{top:78px}
+  body.walking .walk-hud .walk-hint{transition:opacity .6s,max-width .6s}
+  body.walking .walk-hud.quiet .walk-hint{opacity:0;max-width:0;overflow:hidden;white-space:nowrap}
+}
