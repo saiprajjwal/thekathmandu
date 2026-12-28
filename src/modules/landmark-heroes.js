@@ -33,7 +33,7 @@ export const HEROES = [
     id: 'rani-pokhari', name: 'Balgopaleshwar, Rani Pokhari', zone: 'kathmandu-core', glb: 'assets/props/balgopaleshwar.glb',
     // the temple on its island in the middle of the pond; the model's z = 0 is the water line
     nodes: [{ node: 'Balgopaleshwar', x: 76.63, z: -36.47, y: .305, yaw: 0 }],
-    strip: [{ mesh: /^ground_/, mat: /PalaceWhite/, inner: { x0: 75.95, x1: 77.3, z0: -37.15, z1: -35.8 }, ymin: .36 }],
+    strip: [{ mesh: /^ground_/, mat: /PalaceWhite/, inner: { x0: 75.95, x1: 77.3, z0: -37.15, z1: -35.8 }, ymin: .36, whole: true }],   // whole: keep the causeway's long triangles
     colliders: [{ id: 'hero:balgopaleshwar', x: 76.63, z: -36.47, half: .32, h: 1.9 }],
     night: .3,
   },
@@ -53,13 +53,14 @@ export function stripCrudeLandmarks(root, zone, heroes = HEROES) {
     const I = g.index, n = I ? I.count / 3 : P.count / 3, e = mesh.matrixWorld.elements, matName = [].concat(mesh.material)[0]?.name || '';
     const world = i => { const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
       v[0] = e[0] * x + e[4] * y + e[8] * z + e[12]; v[1] = e[1] * x + e[5] * y + e[9] * z + e[13]; v[2] = e[2] * x + e[6] * y + e[10] * z + e[14]; return v; };
-    const cent = new Float32Array(n * 3);
-    for (let t = 0; t < n; t++) for (let k = 0; k < 3; k++) { const w = world(I ? I.getX(3 * t + k) : 3 * t + k); cent[3 * t] += w[0] / 3; cent[3 * t + 1] += w[1] / 3; cent[3 * t + 2] += w[2] / 3; }
+    const cent = new Float32Array(n * 3), corners = new Float32Array(n * 9);
+    for (let t = 0; t < n; t++) for (let k = 0; k < 3; k++) { const w = world(I ? I.getX(3 * t + k) : 3 * t + k); cent[3 * t] += w[0] / 3; cent[3 * t + 1] += w[1] / 3; cent[3 * t + 2] += w[2] / 3; corners.set(w, 9 * t + 3 * k); }
+    const allIn = (R, t) => inside(R, corners[9 * t], corners[9 * t + 2]) && inside(R, corners[9 * t + 3], corners[9 * t + 5]) && inside(R, corners[9 * t + 6], corners[9 * t + 8]);
     // a mesh that lies wholly inside an outer region is the stand-in itself
     for (const r of rules) if (r.outer && (r.mesh || /^landmarks_/).test(mesh.name)) { let all = true; for (let t = 0; t < n && all; t++) all = inside(r.outer, cent[3 * t], cent[3 * t + 2]); if (all) { hide.push(mesh); stats.meshes++; return; } }
     const drop = new Uint8Array(n); let dropped = 0;
     for (const r of rules) if (r.inner && (r.mesh || /^landmarks_/).test(mesh.name) && (!r.mat || r.mat.test(matName)))
-      for (let t = 0; t < n; t++) if (!drop[t] && cent[3 * t + 1] > (r.ymin ?? -1e9) && inside(r.inner, cent[3 * t], cent[3 * t + 2])) { drop[t] = 1; dropped++; }
+      for (let t = 0; t < n; t++) if (!drop[t] && cent[3 * t + 1] > (r.ymin ?? -1e9) && (r.whole ? allIn(r.inner, t) : inside(r.inner, cent[3 * t], cent[3 * t + 2]))) { drop[t] = 1; dropped++; }
     if (!dropped) return;
     const keep = []; for (let t = 0; t < n; t++) if (!drop[t]) for (let k = 0; k < 3; k++) keep.push(I ? I.getX(3 * t + k) : 3 * t + k);
     const ng = g.clone(); ng.setIndex(keep); ng.clearGroups(); mesh.geometry = ng; stats.tris += dropped;
